@@ -306,3 +306,17 @@ Run `./deploy.sh` from the project root for local build verification.
 
 **Last Updated:** March 2026
 **Project Version:** 1.1.0
+
+## Agent skills
+
+### Issue tracker
+
+Issues tracked via GitHub Issues (AlvaGonz/A-prayer-request-app) using the gh CLI. See docs/agents/issue-tracker.md.
+
+### Triage labels
+
+Five canonical triage roles map 1:1 to default labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See docs/agents/triage-labels.md.
+
+### Domain docs
+
+Single-context layout: one CONTEXT.md + docs/adr/ at the repo root. See docs/agents/domain.md.
