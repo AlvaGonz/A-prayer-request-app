@@ -1,10 +1,11 @@
 const Comment = require('../models/Comment');
 const PrayerRequest = require('../models/PrayerRequest');
 
-// Guests prove identity with the same guestId they commented with (query on GET, body on writes).
+// Guests prove identity with the same guestId they commented with. The header
+// keeps it out of URLs; body and query remain for older clients.
 const actorFromRequest = (req) => {
   if (req.user) return { user: req.user };
-  const guestId = req.body?.guestId || req.query?.guestId;
+  const guestId = req.headers?.['x-guest-id'] || req.body?.guestId || req.query?.guestId;
   return guestId ? { guestId } : null;
 };
 

@@ -143,6 +143,50 @@ describe('status transition table', () => {
         expect(persisted.answeredBy.toString()).toBe(authorId.toString());
     });
 
+    it('preserves testimony and first-answer metadata when re-answering', async () => {
+        const authorId = new mongoose.Types.ObjectId();
+        const originalAnsweredAt = new Date('2026-01-01T00:00:00.000Z');
+        const doc = await PrayerRequest.create({
+            body: BODY,
+            author: authorId,
+            status: 'answered',
+            testimony: TESTIMONY,
+            answeredAt: originalAnsweredAt,
+            answeredBy: authorId
+        });
+
+        const result = await applyStatusChange(doc, { status: 'answered' }, actorFor('author', authorId));
+        const persisted = await PrayerRequest.findById(doc._id).lean();
+
+        expect(result.ok).toBe(true);
+        expect(persisted.testimony).toBe(TESTIMONY);
+        expect(persisted.answeredAt.getTime()).toBe(originalAnsweredAt.getTime());
+        expect(persisted.answeredBy.toString()).toBe(authorId.toString());
+    });
+
+    it('records a new testimony on re-answer without moving the first answer', async () => {
+        const authorId = new mongoose.Types.ObjectId();
+        const originalAnsweredAt = new Date('2026-01-01T00:00:00.000Z');
+        const doc = await PrayerRequest.create({
+            body: BODY,
+            author: authorId,
+            status: 'answered',
+            testimony: TESTIMONY,
+            answeredAt: originalAnsweredAt,
+            answeredBy: authorId
+        });
+
+        await applyStatusChange(
+            doc,
+            { status: 'answered', testimony: 'A later reflection.' },
+            actorFor('author', authorId)
+        );
+        const persisted = await PrayerRequest.findById(doc._id).lean();
+
+        expect(persisted.testimony).toBe('A later reflection.');
+        expect(persisted.answeredAt.getTime()).toBe(originalAnsweredAt.getTime());
+    });
+
     it('returns a 400 for testimony longer than 1000 characters', async () => {
         const authorId = new mongoose.Types.ObjectId();
         const doc = await createDocument(authorId);

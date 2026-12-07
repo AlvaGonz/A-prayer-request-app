@@ -2,6 +2,7 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const app = require('../server');
 const PrayerRequest = require('../models/PrayerRequest');
+const { recordPrayerResponse } = require('../services/prayerResponse');
 
 const PRAY_MESSAGE = 'Your prayer has been noted. Thank you for lifting this up.';
 const UNPRAY_MESSAGE = 'Praise removed.';
@@ -78,6 +79,21 @@ describe.each(transports)('prayer response over the $name', (transport) => {
 
         expect(res.status).toBe(404);
         expect(res.body).toEqual({ error: 'Request not found' });
+    });
+});
+
+describe('recordPrayerResponse concurrency', () => {
+    it('adds two parallel prayers to the same request', async () => {
+        const doc = await createRequest({ prayedCount: 0 });
+        const id = doc._id.toString();
+
+        const results = await Promise.all([
+            recordPrayerResponse({ id }, 'pray'),
+            recordPrayerResponse({ id }, 'pray')
+        ]);
+
+        expect(results.map((result) => result.prayedCount).sort()).toEqual([1, 2]);
+        expect((await PrayerRequest.findById(doc._id).lean()).prayedCount).toBe(2);
     });
 });
 

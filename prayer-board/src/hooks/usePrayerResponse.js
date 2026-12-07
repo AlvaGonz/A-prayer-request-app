@@ -85,8 +85,10 @@ export const usePrayerResponse = ({ requestId, initialCount = 0, transport = req
         setHasPrayed(context.hasPrayed);
       }
     },
-    onSuccess: (data, { prayed }) => {
-      const prayedCount = data.prayedCount ?? count;
+    onSuccess: (data, { prayed }, context) => {
+      // The server count is authoritative; without one, keep the count from
+      // before the optimistic increment rather than the optimistic value.
+      const prayedCount = data.prayedCount ?? context?.count ?? count;
       setCount(prayedCount);
       setHasPrayed(!prayed);
       writePrayedRequests(requestId, !prayed);

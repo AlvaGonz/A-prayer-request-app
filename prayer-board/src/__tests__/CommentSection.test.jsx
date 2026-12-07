@@ -92,6 +92,21 @@ describe('CommentSection - UI Logic', () => {
     expect(await screen.findByText('Existing comment')).toBeInTheDocument();
   });
 
+  it('renders the guest name a guest typed instead of the anonymous label', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('g1', 'A guest comment', {
+        authorName: 'Maria',
+        authorId: null,
+        canEdit: false,
+      })],
+    });
+
+    await renderSection();
+
+    expect(await screen.findByText('Maria')).toBeInTheDocument();
+    expect(screen.queryByText('comments.anonymous_author')).not.toBeInTheDocument();
+  });
+
   it('submits a comment with the guest identity and shows it in the list', async () => {
     commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
     commentsAPI.create.mockResolvedValue({

@@ -65,6 +65,13 @@ const createComment = async (req, res) => {
       });
     }
 
+    // Guest names are display data, bounded here so the input cannot bypass it.
+    if (!req.user && authorName && authorName.length > 50) {
+      return res.status(400).json({
+        error: 'Author name must not exceed 50 characters'
+      });
+    }
+
     if (!isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid request ID' });
     }
