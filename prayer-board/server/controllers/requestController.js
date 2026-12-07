@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const PrayerRequest = require('../models/PrayerRequest');
 const Comment = require('../models/Comment');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { recordPrayerResponse } = require('../services/prayerResponse');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -111,68 +112,32 @@ const createRequest = async (req, res) => {
   }
 };
 
-// @desc    Increment prayer count
-// @route   POST /api/requests/:id/pray
+// @desc    Record or remove a prayer response
+// @route   POST /api/requests/:id/(un)pray, POST /api/shared/:token/(un)pray
 // @access  Public
-const pray = async (req, res) => {
+const prayerResponse = (action) => async (req, res) => {
   try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
+    const result = await recordPrayerResponse(
+      { id: req.params.id, token: req.params.token },
+      action
+    );
 
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Increment count safely
-    const currentCount = typeof request.prayedCount === 'number' ? request.prayedCount : 0;
-    request.prayedCount = currentCount + 1;
-
-    await request.save();
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Your prayer has been noted. Thank you for lifting this up.'
-    });
-  } catch (error) {
-    console.error('Pray error:', error);
-    res.status(500).json({ error: 'Failed to record prayer', details: error.message });
-  }
-};
-
-// @desc    Decrement prayer count
-// @route   POST /api/requests/:id/unpray
-// @access  Public
-const unpray = async (req, res) => {
-  try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
-
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Decrement count safely
-    const currentCount = typeof request.prayedCount === 'number' ? request.prayedCount : 0;
-    if (currentCount > 0) {
-      request.prayedCount = currentCount - 1;
-      await request.save();
+    if (result.error) {
+      return res.status(result.status).json({ error: result.error });
     }
 
     res.json({
-      prayedCount: request.prayedCount,
-      message: 'Praise removed.'
+      prayedCount: result.prayedCount,
+      message: result.message
     });
   } catch (error) {
-    console.error('Unpray error:', error);
-    res.status(500).json({ error: 'Failed to record unpray', details: error.message });
+    console.error('Prayer response error:', error);
+    res.status(500).json({ error: 'Failed to record prayer' });
   }
 };
+
+const pray = prayerResponse('pray');
+const unpray = prayerResponse('unpray');
 
 // @desc    Update request status
 // @route   PATCH /api/requests/:id/status
@@ -331,62 +296,6 @@ const getSharedRequest = async (req, res) => {
   }
 };
 
-// @desc    Pray for a shared request by token
-// @route   POST /api/shared/:token/pray
-// @access  Public
-const prayShared = async (req, res) => {
-  try {
-    const request = await PrayerRequest.findOne({
-      shareToken: req.params.token,
-      isDeleted: false
-    });
-
-    if (!request) {
-      return res.status(404).json({ error: 'Shared prayer request not found' });
-    }
-
-    request.prayedCount += 1;
-    await request.save();
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Your prayer has been noted. Thank you for lifting this up.'
-    });
-  } catch (error) {
-    console.error('Pray shared error:', error.message);
-    res.status(500).json({ error: 'Failed to record prayer' });
-  }
-};
-
-// @desc    Unpray for a shared request by token
-// @route   POST /api/shared/:token/unpray
-// @access  Public
-const unprayShared = async (req, res) => {
-  try {
-    const request = await PrayerRequest.findOne({
-      shareToken: req.params.token,
-      isDeleted: false
-    });
-
-    if (!request) {
-      return res.status(404).json({ error: 'Shared prayer request not found' });
-    }
-
-    if (request.prayedCount > 0) {
-      request.prayedCount -= 1;
-      await request.save();
-    }
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Praise removed.'
-    });
-  } catch (error) {
-    console.error('Unpray shared error:', error.message);
-    res.status(500).json({ error: 'Failed to record unpray' });
-  }
-};
-
 // @desc    Add a guest comment to a shared request
 // @route   POST /api/shared/:token/comments
 // @access  Public
@@ -499,8 +408,6 @@ module.exports = {
   deleteRequest,
   generateShareLink,
   getSharedRequest,
-  prayShared,
-  unprayShared,
   commentShared,
   markAnswered
 };
