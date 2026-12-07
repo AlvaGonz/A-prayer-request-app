@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const PrayerRequest = require('../models/PrayerRequest');
 const Comment = require('../models/Comment');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { reconcileCommentCount } = require('../modules/commentAuthority');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -421,8 +422,7 @@ const commentShared = async (req, res) => {
       prayerRequest: request._id
     });
 
-    request.commentCount = (request.commentCount || 0) + 1;
-    await request.save();
+    await reconcileCommentCount(request._id);
 
     res.status(201).json({
       comment: {

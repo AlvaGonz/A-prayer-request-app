@@ -1,9 +1,13 @@
 const sanitizeHtml = require('sanitize-html');
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
 const Comment = require('../models/Comment');
 const PrayerRequest = require('../models/PrayerRequest');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const {
+  actorFromRequest,
+  canModifyComment,
+  commentView,
+  reconcileCommentCount
+} = require('../modules/commentAuthority');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -30,15 +34,8 @@ const getComments = async (req, res) => {
       .sort({ createdAt: 1 })
       .lean();
 
-    const formattedComments = comments.map(c => ({
-      id: c._id,
-      body: c.body,
-      authorName: c.authorName,
-      authorId: c.author ? c.author.toString() : null,
-      guestId: c.guestId,
-      isEdited: c.isEdited,
-      createdAt: c.createdAt
-    }));
+    const actor = actorFromRequest(req);
+    const formattedComments = comments.map(c => commentView(c, actor));
 
     res.json({
       comments: formattedComments,
@@ -55,7 +52,7 @@ const getComments = async (req, res) => {
 // @access  Public (supports both authenticated and anonymous)
 const createComment = async (req, res) => {
   try {
-    let { body, authorName, isAnonymous, guestId } = req.body;
+    let { body, authorName } = req.body;
 
     // Sanitize input
     body = sanitizeInput(body);
@@ -82,53 +79,25 @@ const createComment = async (req, res) => {
       return res.status(404).json({ error: 'Prayer request not found' });
     }
 
-    // Optional Auth Support
-    let user = null;
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      try {
-        const token = req.headers.authorization.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        user = await User.findById(decoded.id).select('-password');
-      } catch (err) { }
-    }
-
-    const isUserAuthenticated = !!user;
-    const commentAuthorName = isUserAuthenticated
-      ? user.displayName
-      : (authorName && authorName.trim() ? authorName.trim() : 'Anonymous');
-
-    // Create comment
+    const actor = actorFromRequest(req);
     const commentData = {
       prayerRequest: req.params.id,
       body,
-      authorName: commentAuthorName,
-      guestId: guestId || null
+      authorName: actor?.user
+        ? actor.user.displayName
+        : (authorName && authorName.trim() ? authorName.trim() : 'Anonymous'),
+      guestId: actor?.user ? null : (actor?.guestId || null)
     };
 
-    // Add author ID only if authenticated
-    if (isUserAuthenticated) {
-      commentData.author = user._id;
+    if (actor?.user) {
+      commentData.author = actor.user._id;
     }
 
     const comment = await Comment.create(commentData);
-
-    // Update comment count
-    const commentCount = await Comment.countDocuments({
-      prayerRequest: req.params.id,
-      isDeleted: false
-    });
-    await PrayerRequest.findByIdAndUpdate(req.params.id, { commentCount });
+    await reconcileCommentCount(req.params.id);
 
     res.status(201).json({
-      comment: {
-        id: comment._id,
-        body: comment.body,
-        authorName: comment.authorName,
-        authorId: comment.author ? comment.author.toString() : null,
-        guestId: comment.guestId,
-        isEdited: comment.isEdited,
-        createdAt: comment.createdAt
-      },
+      comment: commentView(comment, actor),
       message: 'Comment added successfully'
     });
   } catch (error) {
@@ -139,7 +108,7 @@ const createComment = async (req, res) => {
 
 // @desc    Delete comment (soft delete)
 // @route   DELETE /api/comments/:id
-// @access  Private
+// @access  Public (user author/admin or guest owner)
 const deleteComment = async (req, res) => {
   try {
     if (!isValidObjectId(req.params.id)) {
@@ -152,26 +121,19 @@ const deleteComment = async (req, res) => {
       return res.status(404).json({ error: 'Comment not found' });
     }
 
-    // Check permissions
-    const isAuthor = comment.author.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const actor = actorFromRequest(req);
 
-    if (!isAuthor && !isAdmin) {
+    if (!canModifyComment(actor, comment)) {
       return res.status(403).json({ error: 'Not authorized to delete this comment' });
     }
 
-    // Soft delete
-    comment.isDeleted = true;
-    comment.deletedBy = req.user._id;
-    comment.deletedAt = new Date();
-    await comment.save();
-
-    // Update comment count on prayer request
-    const commentCount = await Comment.countDocuments({
-      prayerRequest: comment.prayerRequest,
-      isDeleted: false
-    });
-    await PrayerRequest.findByIdAndUpdate(comment.prayerRequest, { commentCount });
+    if (!comment.isDeleted) {
+      comment.isDeleted = true;
+      comment.deletedBy = actor?.user ? actor.user._id : null;
+      comment.deletedAt = new Date();
+      await comment.save();
+      await reconcileCommentCount(comment.prayerRequest);
+    }
 
     res.json({ message: 'Comment removed' });
   } catch (error) {
@@ -182,10 +144,10 @@ const deleteComment = async (req, res) => {
 
 // @desc    Update comment
 // @route   PUT /api/comments/:id
-// @access  Public (conditionally Private)
+// @access  Public (user author/admin or guest owner)
 const updateComment = async (req, res) => {
   try {
-    let { body, guestId } = req.body;
+    let { body } = req.body;
     body = sanitizeInput(body);
 
     if (!body || body.length < 1 || body.length > 500) {
@@ -201,24 +163,9 @@ const updateComment = async (req, res) => {
       return res.status(404).json({ error: 'Comment not found' });
     }
 
-    let isAuthorized = false;
-    let user = null;
+    const actor = actorFromRequest(req);
 
-    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
-      try {
-        const token = req.headers.authorization.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        user = await User.findById(decoded.id);
-      } catch (err) { }
-    }
-
-    if (user && (user.role === 'admin' || (comment.author && comment.author.toString() === user._id.toString()))) {
-      isAuthorized = true;
-    } else if (!user && comment.guestId && comment.guestId === guestId) {
-      isAuthorized = true;
-    }
-
-    if (!isAuthorized) {
+    if (!canModifyComment(actor, comment)) {
       return res.status(403).json({ error: 'Not authorized to edit this comment' });
     }
 
@@ -226,18 +173,7 @@ const updateComment = async (req, res) => {
     comment.isEdited = true;
     await comment.save();
 
-    res.json({
-      comment: {
-        id: comment._id,
-        body: comment.body,
-        authorName: comment.authorName,
-        authorId: comment.author ? comment.author.toString() : null,
-        guestId: comment.guestId,
-        isEdited: comment.isEdited,
-        createdAt: comment.createdAt
-      }
-    });
-
+    res.json({ comment: commentView(comment, actor) });
   } catch (error) {
     console.error('Update comment error:', error.message);
     res.status(500).json({ error: 'Failed to update comment' });
