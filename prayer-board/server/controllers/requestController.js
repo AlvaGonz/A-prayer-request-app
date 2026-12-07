@@ -6,6 +6,7 @@ const { isValidObjectId } = require('../middleware/validateObjectId');
 const { recordPrayerResponse } = require('../services/prayerResponse');
 const { wallView, sharedView } = require('../services/requestView');
 const { reconcileCommentCount } = require('../modules/commentAuthority');
+const { applyStatusChange } = require('../modules/statusTransition');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -119,13 +120,12 @@ const prayerResponse = (action) => async (req, res) => {
 const pray = prayerResponse('pray');
 const unpray = prayerResponse('unpray');
 
-// @desc    Update request status
-// @route   PATCH /api/requests/:id/status
+// @desc    Change request status
+// @route   PATCH /api/requests/:id/status, PATCH /api/requests/:id/answer
 // @access  Private
-const updateStatus = async (req, res) => {
+// Both status routes are thin adapters over the transition module.
+const statusChange = (targetStatus) => async (req, res) => {
   try {
-    const { status } = req.body;
-
     if (!isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid request ID' });
     }
@@ -136,33 +136,32 @@ const updateStatus = async (req, res) => {
       return res.status(404).json({ error: 'Request not found' });
     }
 
-    const isAuthor = request.author && request.author.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const body = req.body || {};
+    const testimony = typeof body.testimony === 'string'
+      ? sanitizeInput(body.testimony) || null
+      : null;
 
-    if (!isAuthor && !isAdmin) {
-      return res.status(403).json({ error: 'Not authorized' });
+    const result = await applyStatusChange(
+      request,
+      { status: targetStatus || body.status, testimony },
+      req.user
+    );
+
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
     }
-
-    // Validate transitions
-    if (status === 'answered' && !isAuthor) {
-      return res.status(403).json({ error: 'Only the author can mark as answered' });
-    }
-
-    if (['hidden', 'archived'].includes(status) && !isAdmin) {
-      return res.status(403).json({ error: 'Only admins can hide or archive' });
-    }
-
-    request.status = status;
-    await request.save();
 
     res.json({
-      request: wallView(request)
+      request: wallView(result.request)
     });
   } catch (error) {
     console.error('Update status error:', error.message);
     res.status(500).json({ error: 'Failed to update status' });
   }
 };
+
+const updateStatus = statusChange();
+const markAnswered = statusChange('answered');
 
 // @desc    Soft delete request
 // @route   DELETE /api/requests/:id
@@ -314,53 +313,6 @@ const commentShared = async (req, res) => {
   } catch (error) {
     console.error('Comment shared error:', error.message);
     res.status(500).json({ error: 'Failed to add comment' });
-  }
-};
-
-// @desc    Mark prayer request as answered with optional testimony
-// @route   PATCH /api/requests/:id/answer
-// @access  Private (author only)
-const markAnswered = async (req, res) => {
-  try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
-
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Only the author can mark as answered
-    if (!request.author || request.author.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ error: 'Only the author can mark a prayer as answered' });
-    }
-
-    // Sanitize optional testimony
-    let testimony = null;
-    if (req.body.testimony && typeof req.body.testimony === 'string') {
-      testimony = sanitizeInput(req.body.testimony);
-      if (testimony && testimony.length > 1000) {
-        return res.status(400).json({ error: 'Testimony must not exceed 1000 characters' });
-      }
-      if (testimony && !testimony.trim()) {
-        testimony = null;
-      }
-    }
-
-    request.status = 'answered';
-    request.testimony = testimony;
-    request.answeredAt = new Date();
-    request.answeredBy = req.user._id;
-    await request.save();
-
-    res.json({
-      request: wallView(request)
-    });
-  } catch (error) {
-    console.error('Mark answered error:', error.message);
-    res.status(500).json({ error: 'Failed to mark prayer as answered' });
   }
 };
 
