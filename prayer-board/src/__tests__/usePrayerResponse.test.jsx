@@ -122,6 +122,20 @@ describe('usePrayerResponse', () => {
     expect(observedCount(queryClient, 'answered')).toBe(9);
   });
 
+  it('keeps the previous authoritative count when the server omits it', async () => {
+    requestsAPI.pray.mockResolvedValue({ message: 'noted' });
+    const { result, queryClient } = setup({ initialCount: 4 });
+    queryClient.setQueryData(queryKeys.prayerRequests('open'), wallPage(4));
+
+    await act(async () => {
+      await result.current.togglePray();
+    });
+
+    expect(result.current.count).toBe(4);
+    expect(observedCount(queryClient, 'open')).toBe(4);
+    expect(result.current.hasPrayed).toBe(true);
+  });
+
   it('keeps the viewer response through a remount', async () => {
     requestsAPI.pray.mockResolvedValue({ prayedCount: 1, message: 'noted' });
     const first = setup({ initialCount: 0 });

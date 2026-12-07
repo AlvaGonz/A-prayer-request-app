@@ -29,12 +29,12 @@ const apiCall = async (endpoint, options = {}) => {
              || safeStorage.getItem('prayerBoard_token');
 
   const config = {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
       ...(token && { 'Authorization': `Bearer ${token}` }),
       ...options.headers
-    },
-    ...options
+    }
   };
 
   // Ensure fresh data from server, relying on SW for cache
@@ -118,11 +118,14 @@ export const requestsAPI = {
 };
 
 // Comments API
-const guestQuery = (guestId) =>
-  guestId ? `?${new URLSearchParams({ guestId })}` : '';
+// Guest identity travels in a header so it stays out of URLs, logs, and cache keys.
+const guestHeaders = (guestId) => (guestId ? { headers: { 'X-Guest-Id': guestId } } : {});
 
 export const commentsAPI = {
-  getByRequest: async (requestId, guestId) => apiCall(`/api/requests/${requestId}/comments${guestQuery(guestId)}`),
+  getByRequest: async (requestId, guestId) => apiCall(
+    `/api/requests/${requestId}/comments`,
+    guestHeaders(guestId)
+  ),
 
   create: async (requestId, commentData) => apiCall(`/api/requests/${requestId}/comments`, {
     method: 'POST',
@@ -134,8 +137,9 @@ export const commentsAPI = {
     body: JSON.stringify(data)
   }),
 
-  delete: async (commentId, guestId) => apiCall(`/api/comments/${commentId}${guestQuery(guestId)}`, {
-    method: 'DELETE'
+  delete: async (commentId, guestId) => apiCall(`/api/comments/${commentId}`, {
+    method: 'DELETE',
+    ...guestHeaders(guestId)
   })
 };
 

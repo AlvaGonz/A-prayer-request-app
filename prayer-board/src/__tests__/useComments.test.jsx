@@ -35,7 +35,7 @@ const comment = (id, body, overrides = {}) => ({
   ...overrides,
 });
 
-const setup = () => {
+const setup = ({ isOpen = true, fallbackCount = 0 } = {}) => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -48,8 +48,8 @@ const setup = () => {
   );
 
   const hook = renderHook(() => ({
-    list: useComments(REQUEST_ID, true, GUEST_ID),
-    count: useCommentCount(REQUEST_ID, 0),
+    list: useComments(REQUEST_ID, isOpen, GUEST_ID),
+    count: useCommentCount(REQUEST_ID, fallbackCount),
     create: useCreateComment(REQUEST_ID, GUEST_ID),
     update: useUpdateComment(REQUEST_ID, GUEST_ID),
     remove: useDeleteComment(REQUEST_ID, GUEST_ID),
@@ -107,6 +107,35 @@ describe('comment hooks', () => {
       REQUEST_ID,
       expect.objectContaining({ body: 'New comment', guestId: GUEST_ID })
     );
+  });
+
+  it('adds an optimistic comment to the stored count before the list loads', async () => {
+    let resolveCreate;
+    commentsAPI.create.mockReturnValue(new Promise((resolve) => {
+      resolveCreate = resolve;
+    }));
+    const { result } = setup({ isOpen: false, fallbackCount: 5 });
+
+    expect(result.current.count).toBe(5);
+    expect(commentsAPI.getByRequest).not.toHaveBeenCalled();
+
+    let request;
+    act(() => {
+      request = result.current.create.mutateAsync({
+        text: 'New comment',
+        authorName: 'Guest',
+        isAnonymous: true,
+      });
+    });
+
+    await waitFor(() => expect(result.current.count).toBe(6));
+
+    await act(async () => {
+      resolveCreate({ comment: comment('new-1', 'New comment') });
+      await request;
+    });
+
+    expect(result.current.count).toBe(6);
   });
 
   it('rolls the optimistic comment back when create fails', async () => {

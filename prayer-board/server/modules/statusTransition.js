@@ -77,9 +77,13 @@ const applyStatusChange = async (request, { status, testimony = null }, actor) =
 
   request.status = status;
   if (status === 'answered') {
-    request.testimony = testimony || null;
-    request.answeredAt = new Date();
-    request.answeredBy = actor._id;
+    // Re-answering may add a new testimony, but it must not erase the first one.
+    if (testimony) request.testimony = testimony;
+    // The answer happened once: keep its original time and actor.
+    if (!request.answeredAt) {
+      request.answeredAt = new Date();
+      request.answeredBy = actor._id;
+    }
   }
   await request.save();
 

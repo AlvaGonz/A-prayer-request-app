@@ -101,6 +101,18 @@ describe('comment authority module', () => {
     expect(actorFromRequest({ body: {}, query: {} })).toBeNull();
   });
 
+  it('reads the guest identity header before the body and query fallbacks', () => {
+    expect(actorFromRequest({
+      headers: { 'x-guest-id': 'header-guest' },
+      body: { guestId: 'body-guest' },
+      query: { guestId: 'query-guest' }
+    })).toEqual({ guestId: 'header-guest' });
+    expect(actorFromRequest({
+      headers: { 'x-guest-id': 'header-guest' },
+      query: { guestId: 'query-guest' }
+    })).toEqual({ guestId: 'header-guest' });
+  });
+
   it('recomputes the count from live comments instead of trusting the stored value', async () => {
     const prayerRequest = await createPrayerRequest({ commentCount: 42 });
     await Comment.create({ prayerRequest: prayerRequest._id, body: 'one', authorName: 'A' });
@@ -225,9 +237,15 @@ describe('comment routes actor matrix', () => {
     expect(created.body.comment).not.toHaveProperty('guestId');
     expect(JSON.stringify(created.body)).not.toContain('guest-1');
 
-    const asOwner = await request(app).get(`/api/requests/${prayerRequest._id}/comments?guestId=guest-1`);
+    const asOwner = await request(app)
+      .get(`/api/requests/${prayerRequest._id}/comments`)
+      .set('X-Guest-Id', 'guest-1');
     expect(asOwner.body.comments[0].canEdit).toBe(true);
     expect(JSON.stringify(asOwner.body)).not.toContain('guest-1');
+
+    const asOwnerByQuery = await request(app)
+      .get(`/api/requests/${prayerRequest._id}/comments?guestId=guest-1`);
+    expect(asOwnerByQuery.body.comments[0].canEdit).toBe(true);
 
     const asOtherGuest = await request(app).get(`/api/requests/${prayerRequest._id}/comments?guestId=guest-2`);
     expect(asOtherGuest.body.comments[0].canEdit).toBe(false);
@@ -255,7 +273,7 @@ describe('comment routes actor matrix', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const ownDelete = await request(app)
       .delete(`/api/comments/${created.body.comment.id}`)
-      .send({ guestId: 'guest-1' });
+      .set('X-Guest-Id', 'guest-1');
     expect(ownDelete.status).toBe(200);
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
@@ -265,6 +283,17 @@ describe('comment routes actor matrix', () => {
     expect(stored.deletedBy).toBeNull();
     const requestAfter = await PrayerRequest.findById(prayerRequest._id).lean();
     expect(requestAfter.commentCount).toBe(0);
+  });
+
+  it('rejects a guest author name longer than 50 characters', async () => {
+    const res = await postComment(prayerRequest._id, 'Too long', null, {
+      authorName: 'a'.repeat(51),
+      guestId: 'guest-1'
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Author name must not exceed 50 characters' });
+    expect(await Comment.countDocuments({ prayerRequest: prayerRequest._id })).toBe(0);
   });
 
   it('keeps the comment count equal to the live comments after create and delete', async () => {

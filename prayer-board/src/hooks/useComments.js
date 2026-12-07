@@ -20,14 +20,17 @@ export const useComments = (requestId, isOpen, guestId) => {
 };
 
 // Reads the list's cache without fetching, so the card count and the rendered
-// list can never disagree. Falls back to the request's stored count until the
-// list has loaded once.
+// list can never disagree. A cache holding only optimistic comments is not the
+// whole list, so the request's stored count still supplies the rest.
 export const useCommentCount = (requestId, fallbackCount = 0) => {
     const { data } = useQuery({
         ...commentsQueryOptions(requestId),
         enabled: false,
     });
-    return data?.length ?? fallbackCount;
+    if (!data) return fallbackCount;
+    if (data.length === 0) return 0;
+    const pendingCount = data.filter((comment) => comment.isPending).length;
+    return data.length === pendingCount ? fallbackCount + pendingCount : data.length;
 };
 
 export const useCreateComment = (requestId, guestId) => {
@@ -59,11 +62,12 @@ export const useCreateComment = (requestId, guestId) => {
             return { previousComments, tempId };
         },
         onError: (err, variables, context) => {
-            if (context?.previousComments) {
-                queryClient.setQueryData(key, context.previousComments);
-            }
+            queryClient.setQueryData(key, context?.previousComments);
         },
         onSuccess: (data, variables, context) => {
+            // Without a loaded list the cache is only this optimistic comment;
+            // the list fetch replaces it with the authoritative page.
+            if (context?.previousComments === undefined) return;
             queryClient.setQueryData(key, (prev = []) => prev.map(c =>
                 c.id === context?.tempId ? data.comment : c
             ));

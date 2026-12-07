@@ -38,7 +38,7 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
             </div>
           ) : null}
           <span className="comment-author-name">
-            {!comment.authorId ? t('comments.anonymous_author') : comment.authorName}
+            {comment.authorName || t('comments.anonymous_author')}
           </span>
         </div>
         <span className="comment-time">
