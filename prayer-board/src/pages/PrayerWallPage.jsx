@@ -11,6 +11,7 @@ import NewPrayerRequestForm from '../components/NewPrayerRequestForm';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { usePrayerRequests, useUpdatePrayerStatus, useDeletePrayerRequest } from '../hooks/usePrayerRequests';
+import { queryKeys } from '../lib/queryKeys';
 import { TextLoop } from '../components/ui/text-loop';
 import './PrayerWallPage.css';
 
@@ -101,23 +102,8 @@ const PrayerWallPage = () => {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   // --- Custom Mutation Handlers ---
-  const handlePrayed = (requestId, newCount) => {
-    queryClient.setQueryData(['prayerRequests'], (oldData) => {
-      if (!oldData) return oldData;
-      return {
-        ...oldData,
-        pages: oldData.pages.map((page) => ({
-          ...page,
-          requests: page.requests.map((req) =>
-            req.id === requestId ? { ...req, prayedCount: newCount } : req
-          ),
-        })),
-      };
-    });
-  };
-
   const handleNewRequest = () => {
-    queryClient.invalidateQueries({ queryKey: ['prayerRequests'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
   };
 
   const handleUpdateStatus = async (requestId, reqStatus) => {
@@ -219,7 +205,7 @@ const PrayerWallPage = () => {
         {status === 'error' && (
           <div className="error-banner">
             {error?.message || t('errors.loading')}
-            <button onClick={() => queryClient.invalidateQueries({ queryKey: ['prayerRequests'] })}>
+            <button onClick={() => queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() })}>
               {t('prayerWall.retry')}
             </button>
           </div>
@@ -292,7 +278,6 @@ const PrayerWallPage = () => {
                             <PrayerRequestCard
                               key={request.id}
                               request={request}
-                              onPrayed={handlePrayed}
                               onUpdateStatus={handleUpdateStatus}
                               onDelete={handleDelete}
                               index={itemIndex}
