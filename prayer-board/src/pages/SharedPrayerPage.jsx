@@ -6,11 +6,20 @@ import { shareAPI } from '../api';
 import { motion as m } from 'framer-motion';
 import Header from '../components/Header';
 import RequestDisplay from '../components/RequestDisplay';
+import { usePageMeta } from '../hooks/usePageMeta';
 import './SharedPrayerPage.css';
 
 const SharedPrayerPage = () => {
     const { token } = useParams();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+
+    usePageMeta({
+        title: 'Shared Prayer Request | Prayer Board',
+        description: 'A prayer request shared with you. Pray and encourage one another.',
+        path: `/shared/${token}`,
+        noindex: true,
+        language: i18n.language,
+    });
     const [request, setRequest] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);

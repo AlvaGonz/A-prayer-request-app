@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Version bump to force cache refresh - change this number when deploying updates
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 
 export default defineConfig({
   build: {
-    target: 'es2015',
+    target: 'es2020',
   },
 
   plugins: [

@@ -15,6 +15,7 @@ node_modules
 prayer-board-plan/
 prayer-board-plan
 *.txt
+!prayer-board/public/robots.txt
 .agent/skills/
 _tmp_skills/
 tasks/
@@ -22,3 +23,4 @@ tasks
 graphify-out/
 .secrets.local
 .archify/
+.memsearch/
