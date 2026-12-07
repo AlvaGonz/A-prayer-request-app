@@ -4,6 +4,7 @@ const PrayerRequest = require('../models/PrayerRequest');
 const Comment = require('../models/Comment');
 const { isValidObjectId } = require('../middleware/validateObjectId');
 const { recordPrayerResponse } = require('../services/prayerResponse');
+const { wallView, sharedView } = require('../services/requestView');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -39,19 +40,7 @@ const getRequests = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const formattedRequests = requests.map(req => ({
-      id: req._id,
-      body: req.body,
-      authorName: req.authorName,
-      isAnonymous: req.isAnonymous,
-      prayedCount: req.prayedCount,
-      commentCount: req.commentCount || 0,
-      status: req.status,
-      testimony: req.testimony || null,
-      answeredAt: req.answeredAt || null,
-      createdAt: req.createdAt,
-      author: req.author ? req.author.toString() : null
-    }));
+    const formattedRequests = requests.map(wallView);
 
     res.json({
       requests: formattedRequests,
@@ -94,17 +83,7 @@ const createRequest = async (req, res) => {
     });
 
     res.status(201).json({
-      request: {
-        id: request._id,
-        body: request.body,
-        authorName: request.authorName,
-        isAnonymous: request.isAnonymous,
-        prayedCount: request.prayedCount,
-        commentCount: request.commentCount || 0,
-        status: request.status,
-        createdAt: request.createdAt,
-        author: request.author ? request.author.toString() : null
-      }
+      request: wallView(request)
     });
   } catch (error) {
     console.error('Create request error:', error.message);
@@ -176,10 +155,7 @@ const updateStatus = async (req, res) => {
     await request.save();
 
     res.json({
-      request: {
-        id: request._id,
-        status: request.status
-      }
+      request: wallView(request)
     });
   } catch (error) {
     console.error('Update status error:', error.message);
@@ -266,7 +242,10 @@ const getSharedRequest = async (req, res) => {
       return res.status(404).json({ error: 'Shared prayer request not found' });
     }
 
-    const comments = await Comment.find({ prayerRequest: request._id })
+    const comments = await Comment.find({
+      prayerRequest: request._id,
+      isDeleted: false
+    })
       .sort({ createdAt: 1 })
       .lean();
 
@@ -278,16 +257,7 @@ const getSharedRequest = async (req, res) => {
     }));
 
     res.json({
-      request: {
-        id: request._id,
-        body: request.body,
-        authorName: request.authorName,
-        isAnonymous: request.isAnonymous,
-        prayedCount: request.prayedCount,
-        commentCount: request.commentCount || 0,
-        status: request.status,
-        createdAt: request.createdAt
-      },
+      request: sharedView(request),
       comments: formattedComments
     });
   } catch (error) {
@@ -386,12 +356,7 @@ const markAnswered = async (req, res) => {
     await request.save();
 
     res.json({
-      request: {
-        id: request._id,
-        status: request.status,
-        testimony: request.testimony,
-        answeredAt: request.answeredAt
-      }
+      request: wallView(request)
     });
   } catch (error) {
     console.error('Mark answered error:', error.message);
