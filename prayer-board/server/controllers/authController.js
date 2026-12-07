@@ -1,6 +1,14 @@
 const jwt = require('jsonwebtoken');
-const sanitizeHtml = require('sanitize-html');
 const User = require('../models/User');
+const {
+  EMAIL_PATTERN,
+  sanitizeInput,
+  displayNameError,
+  emailError,
+  passwordError
+} = require('../validation/user');
+
+const { userView } = User;
 
 // Generate JWT
 const generateToken = (id) => {
@@ -12,21 +20,6 @@ const generateToken = (id) => {
       algorithm: 'HS256',        // Explicit algorithm — prevents alg:none attack
     }
   );
-};
-
-// Email validation regex
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Password validation (min 8 chars, at least 1 uppercase, 1 lowercase, 1 number)
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d@$!%*?&]{8,}$/;
-
-// Sanitize input to prevent XSS
-const sanitizeInput = (input) => {
-  if (typeof input !== 'string') return input;
-  return sanitizeHtml(input.trim(), {
-    allowedTags: [],
-    allowedAttributes: {}
-  });
 };
 
 // @desc    Register new user
@@ -45,28 +38,9 @@ const register = async (req, res) => {
       return res.status(400).json({ error: 'Please provide all required fields' });
     }
 
-    // Email format validation
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ error: 'Please provide a valid email address' });
-    }
-
-    if (displayName.length < 2 || displayName.length > 50) {
-      return res.status(400).json({ error: 'Display name must be between 2 and 50 characters' });
-    }
-
-    // Password validation
-    if (password.length < 8) {
-      return res.status(400).json({ error: 'Password must be at least 8 characters' });
-    }
-
-    if (password.length > 128) {
-      return res.status(400).json({ error: 'Password must not exceed 128 characters' });
-    }
-
-    if (!passwordRegex.test(password)) {
-      return res.status(400).json({ 
-        error: 'Password must contain at least one uppercase letter, one lowercase letter, and one number' 
-      });
+    const invalid = emailError(email) || displayNameError(displayName) || passwordError(password);
+    if (invalid) {
+      return res.status(400).json({ error: invalid });
     }
 
     // Check if user exists
@@ -76,23 +50,14 @@ const register = async (req, res) => {
     }
 
     // Create user
-    const user = await User.create({
-      displayName,
-      email,
-      password
-    });
+    const user = new User({ displayName, email });
+    user.setPassword(password);
+    await user.save();
 
-    if (user) {
-      res.status(201).json({
-        token: generateToken(user._id),
-        user: {
-          id: user._id,
-          displayName: user.displayName,
-          email: user.email,
-          role: user.role
-        }
-      });
-    }
+    res.status(201).json({
+      token: generateToken(user._id),
+      user: userView(user)
+    });
   } catch (error) {
     console.error('Register error:', error.message);
     res.status(500).json({ error: 'Server error during registration' });
@@ -115,7 +80,7 @@ const login = async (req, res) => {
     }
 
     // Email format validation
-    if (!emailRegex.test(email)) {
+    if (!EMAIL_PATTERN.test(email)) {
       return res.status(400).json({ error: 'Invalid email format' });
     }
 
@@ -140,12 +105,7 @@ const login = async (req, res) => {
 
     res.json({
       token: generateToken(user._id),
-      user: {
-        id: user._id,
-        displayName: user.displayName,
-        email: user.email,
-        role: user.role
-      }
+      user: userView(user)
     });
   } catch (error) {
     console.error('Login error:', error.message);
@@ -159,19 +119,12 @@ const login = async (req, res) => {
 const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('-password');
-    
+
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json({
-      user: {
-        id: user._id,
-        displayName: user.displayName,
-        email: user.email,
-        role: user.role
-      }
-    });
+    res.json({ user: userView(user) });
   } catch (error) {
     console.error('GetMe error:', error.message);
     res.status(500).json({ error: 'Server error' });
@@ -193,18 +146,20 @@ const updateProfile = async (req, res) => {
 
     if (displayName) {
       displayName = sanitizeInput(displayName);
-      if (displayName.length < 2 || displayName.length > 50) {
-        return res.status(400).json({ error: 'Display name must be between 2 and 50 characters' });
+      const invalid = displayNameError(displayName);
+      if (invalid) {
+        return res.status(400).json({ error: invalid });
       }
       user.displayName = displayName;
     }
 
     if (email) {
       email = sanitizeInput(email)?.toLowerCase();
-      if (!emailRegex.test(email)) {
-        return res.status(400).json({ error: 'Please provide a valid email address' });
+      const invalid = emailError(email);
+      if (invalid) {
+        return res.status(400).json({ error: invalid });
       }
-      
+
       // Check if email is already taken by another user
       const emailExists = await User.findOne({ email });
       if (emailExists && emailExists._id.toString() !== user._id.toString()) {
@@ -214,24 +169,16 @@ const updateProfile = async (req, res) => {
     }
 
     if (password) {
-      if (!passwordRegex.test(password)) {
-        return res.status(400).json({ 
-          error: 'Password must contain at least one uppercase letter, one lowercase letter, and one number' 
-        });
+      const invalid = passwordError(password);
+      if (invalid) {
+        return res.status(400).json({ error: invalid });
       }
-      user.password = password;
+      user.setPassword(password);
     }
 
     await user.save();
 
-    res.json({
-      user: {
-        id: user._id,
-        displayName: user.displayName,
-        email: user.email,
-        role: user.role
-      }
-    });
+    res.json({ user: userView(user) });
   } catch (error) {
     console.error('UpdateProfile error:', error.message);
     res.status(500).json({ error: 'Server error during profile update' });
