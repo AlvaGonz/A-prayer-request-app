@@ -1,0 +1,437 @@
+import React, { useState } from 'react';
+import { formatDistanceToNow } from 'date-fns';
+import { enUS, es } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
+import { Flame, CheckCircle2, Trash2, Archive, ChevronsDown, User } from 'lucide-react';
+import { EyeToggleIcon } from './ui/animated-state-icons';
+import { motion as m, AnimatePresence } from 'framer-motion';
+import RipplePrayedButton from './RipplePrayedButton';
+import RippleShareButton from './RippleShareButton';
+import RippleCommentButton from './RippleCommentButton';
+import RippleMarkAnsweredButton from './RippleMarkAnsweredButton';
+import CommentSection from './CommentSection';
+import PrayerDetailModal from './PrayerDetailModal';
+import Celebration from './ui/Celebration';
+import * as AlertDialog from '@radix-ui/react-alert-dialog';
+import { useToast } from '../hooks/useToast';
+import { useMarkAnswered } from '../hooks/usePrayerRequests';
+import { useCommentCount } from '../hooks/useComments';
+import './PrayerRequestCard.css';
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 40,
+    scale: 0.95,
+    rotateX: 5
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotateX: 0,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 15,
+      mass: 1
+    }
+  }
+};
+
+const TEXT_CLAMP_THRESHOLD = 200;
+
+/**
+ * One request display for every surface.
+ * capabilities: { canPray, canComment, canMarkAnswered, canShare, canModerate, viewerName }
+ * Surfaces differ only in capabilities and the prayer transport.
+ */
+const RequestDisplay = ({
+  request,
+  capabilities,
+  prayTransport,
+  onUpdateStatus,
+  onDelete,
+  index = 0,
+  initialCommentsOpen = false,
+}) => {
+  const { t, i18n } = useTranslation();
+  const { showToast } = useToast();
+  const locale = i18n.language.startsWith('es') ? es : enUS;
+  const markAnsweredMutation = useMarkAnswered();
+  const {
+    canPray,
+    canComment,
+    canMarkAnswered,
+    canShare,
+    canModerate,
+    viewerName,
+  } = capabilities;
+
+  const [showComments, setShowComments] = useState(initialCommentsOpen);
+  const commentCount = useCommentCount(request.id, request.commentCount || 0);
+  const [showTestimonyForm, setShowTestimonyForm] = useState(false);
+  const [testimonyText, setTestimonyText] = useState('');
+  const [celebrate, setCelebrate] = useState(false);
+  const [isSuccessState, setIsSuccessState] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const isAnswered = request.status === 'answered';
+
+  const timeAgo = formatDistanceToNow(new Date(request.createdAt), {
+    addSuffix: true,
+    locale
+  });
+
+  const handleStatusUpdate = (newStatus) => {
+    if (onUpdateStatus) {
+      onUpdateStatus(request.id, newStatus);
+    }
+  };
+
+  const handleDelete = () => {
+    if (onDelete) {
+      onDelete(request.id);
+    }
+  };
+
+  const handleMarkAnswered = () => {
+    setShowTestimonyForm(true);
+  };
+
+  const handleSaveTestimony = () => {
+    markAnsweredMutation.mutate(
+      { requestId: request.id, testimony: testimonyText || null },
+      {
+        onSuccess: () => {
+          setCelebrate(true);
+          setIsSuccessState(true);
+
+          // Show celebration/success for 2 seconds before closing
+          setTimeout(() => {
+            setShowTestimonyForm(false);
+            setTestimonyText('');
+            setCelebrate(false);
+            setIsSuccessState(false);
+          }, 2500);
+        },
+        onError: (err) => {
+          showToast(err.message || 'Failed to mark as answered', 'error');
+        }
+      }
+    );
+  };
+
+  const handleCancelTestimony = () => {
+    setShowTestimonyForm(false);
+    setTestimonyText('');
+  };
+
+  return (
+    <m.article
+      variants={cardVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+      transition={{ delay: index * 0.08 }}
+      className={`prayer-card ${isAnswered ? 'answered' : ''}`}
+      aria-labelledby={`prayer-author-${request.id}`}
+      style={{ perspective: 1000 }}
+    >
+      <header className="prayer-card-header">
+        <div className="prayer-card-author">
+          {request.isAnonymous ? (
+            <>
+              <div className="author-avatar anonymous" aria-hidden="true">
+                <User size={18} strokeWidth={2.5} className="user-icon" />
+              </div>
+              <span id={`prayer-author-${request.id}`} className="author-name">{t('prayerCard.anonymous')}</span>
+            </>
+          ) : (
+            <>
+              <div className="author-avatar" aria-hidden="true">
+                {request.authorName.charAt(0).toUpperCase()}
+              </div>
+              <span id={`prayer-author-${request.id}`} className="author-name">{request.authorName}</span>
+            </>
+          )}
+        </div>
+
+        <div className="prayer-card-meta">
+          {isAnswered && (
+            <span className="status-badge answered" aria-label={t('prayerCard.answered')}>
+              <CheckCircle2 size={14} aria-hidden="true" />
+              {t('prayerCard.answered')}
+            </span>
+          )}
+          <time className="time-ago" dateTime={request.createdAt}>
+            {timeAgo}
+          </time>
+        </div>
+      </header>
+
+      <div
+        className="prayer-card-body"
+        onClick={() => {
+          if (request.body.length > TEXT_CLAMP_THRESHOLD) {
+            setIsModalOpen(true);
+          }
+        }}
+        style={{ cursor: request.body.length > TEXT_CLAMP_THRESHOLD ? 'pointer' : 'default' }}
+      >
+        <p className={`prayer-text ${request.body.length > TEXT_CLAMP_THRESHOLD ? 'clamped' : ''}`}>
+          {request.body}
+        </p>
+        {request.body.length > TEXT_CLAMP_THRESHOLD && (
+          <button
+            className="read-more-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsModalOpen(true);
+            }}
+          >
+            <span>{t('prayerCard.tapToRead')}</span>
+            <ChevronsDown
+              size={16}
+              strokeWidth={2.5}
+              className="read-more-icon"
+            />
+          </button>
+        )}
+      </div>
+
+      {/* Testimony display for answered prayers */}
+      <AnimatePresence>
+        {isAnswered && request.testimony && (
+          <m.div
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1, duration: 0.3 }}
+            className={`prayer-card__testimony-text ${request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'clamped-container' : ''}`}
+            onClick={(e) => {
+              if (request.testimony.length > TEXT_CLAMP_THRESHOLD) {
+                e.stopPropagation();
+                setIsModalOpen(true);
+              }
+            }}
+            style={{ cursor: request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'pointer' : 'default' }}
+          >
+            <strong><Flame size={16} strokeWidth={2.5} /> {t('prayerCard.testimony')}</strong>
+            <p className={`prayer-text ${request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'clamped' : ''}`}>
+              {request.testimony}
+            </p>
+            {request.testimony.length > TEXT_CLAMP_THRESHOLD && (
+              <button
+                className="read-more-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsModalOpen(true);
+                }}
+              >
+                <span>{t('prayerCard.tapToRead')}</span>
+                <ChevronsDown
+                  size={16}
+                  strokeWidth={2.5}
+                  className="read-more-icon"
+                />
+              </button>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      {/* Inline testimony form */}
+      <AnimatePresence>
+        {canMarkAnswered && showTestimonyForm && (
+          <m.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="prayer-card__testimony-form"
+          >
+            {isSuccessState ? (
+              <m.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="testimony-success-message"
+              >
+                <div className="success-icon-ring">
+                  <CheckCircle2 size={32} color="var(--color-accent-gold)" />
+                </div>
+                <p>{t('prayerCard.answeredSuccess') || 'Praise God! Testimony saved.'}</p>
+                <Celebration isVisible={celebrate} />
+              </m.div>
+            ) : (
+              <>
+                <textarea
+                  className="prayer-card__testimony-textarea"
+                  placeholder={t('prayerCard.testimonyPlaceholder')}
+                  value={testimonyText}
+                  onChange={(e) => setTestimonyText(e.target.value)}
+                  maxLength={1000}
+                  rows={3}
+                  disabled={markAnsweredMutation.isPending}
+                />
+                <div className="prayer-card__testimony-actions">
+                  <button
+                    data-testid="save-testimony-btn"
+                    className="action-btn mark-answered"
+                    onClick={handleSaveTestimony}
+                    disabled={markAnsweredMutation.isPending || !testimonyText.trim()}
+                  >
+                    {markAnsweredMutation.isPending ? (
+                      <m.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1 }}>
+                        <CheckCircle2 size={16} />
+                      </m.div>
+                    ) : t('prayerCard.save')}
+                  </button>
+                  <button
+                    className="action-btn"
+                    onClick={handleCancelTestimony}
+                    disabled={markAnsweredMutation.isPending}
+                  >
+                    {t('prayerCard.cancel')}
+                  </button>
+                </div>
+              </>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      <footer className="prayer-card-footer">
+        <div className="prayer-card-actions-left">
+          {canPray && (
+            <RipplePrayedButton
+              requestId={request.id}
+              initialCount={request.prayedCount}
+              transport={prayTransport}
+            />
+          )}
+
+          {canComment && (
+            <RippleCommentButton
+              commentCount={commentCount}
+              isOpen={showComments}
+              onClick={() => setShowComments(!showComments)}
+            />
+          )}
+
+          {canShare && <RippleShareButton requestId={request.id} />}
+
+          {canMarkAnswered && !isAnswered && !showTestimonyForm && (
+            <RippleMarkAnsweredButton
+              onClick={handleMarkAnswered}
+            />
+          )}
+        </div>
+
+        {canModerate && (
+          <div className="prayer-card-actions" role="group" aria-label="Prayer request actions">
+            <button
+              className="action-btn hide"
+              onClick={() => handleStatusUpdate('hidden')}
+              aria-label={t('prayerCard.hide')}
+            >
+              <EyeToggleIcon size={18} isHidden={true} />
+            </button>
+
+            <button
+              className="action-btn archive"
+              onClick={() => handleStatusUpdate('archived')}
+              aria-label={t('prayerCard.archive')}
+            >
+              <Archive size={16} aria-hidden="true" />
+            </button>
+
+            <AlertDialog.Root>
+              <AlertDialog.Trigger asChild>
+                <button
+                  className="action-btn delete"
+                  aria-label={t('prayerCard.delete')}
+                >
+                  <Trash2 size={16} aria-hidden="true" />
+                </button>
+              </AlertDialog.Trigger>
+              <AlertDialog.Portal>
+                <AlertDialog.Overlay className="alert-dialog-overlay" asChild>
+                  <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+                </AlertDialog.Overlay>
+                <AlertDialog.Content asChild>
+                  <m.div
+                    initial={{ scale: 0.95, opacity: 0, y: '-50%', x: '-50%' }}
+                    animate={{ scale: 1, opacity: 1, y: '-50%', x: '-50%' }}
+                    exit={{ scale: 0.95, opacity: 0, y: '-50%', x: '-50%' }}
+                    className="alert-dialog-content"
+                  >
+                    <AlertDialog.Title className="alert-dialog-title">
+                      {t('prayerCard.deleteConfirm')}
+                    </AlertDialog.Title>
+                    <AlertDialog.Description className="alert-dialog-description">
+                      {t('prayerCard.deleteWarning') || "This action cannot be undone."}
+                    </AlertDialog.Description>
+                    <div className="alert-dialog-actions">
+                      <AlertDialog.Cancel asChild>
+                        <button className="action-btn" style={{ height: 'auto', padding: '10px 16px', width: 'auto' }}>
+                          {t('prayerCard.cancel')}
+                        </button>
+                      </AlertDialog.Cancel>
+                      <AlertDialog.Action asChild>
+                        <button
+                          className="action-btn delete"
+                          style={{ height: 'auto', padding: '10px 16px', width: 'auto' }}
+                          onClick={handleDelete}
+                        >
+                          {t('prayerCard.delete')}
+                        </button>
+                      </AlertDialog.Action>
+                    </div>
+                  </m.div>
+                </AlertDialog.Content>
+              </AlertDialog.Portal>
+            </AlertDialog.Root>
+          </div>
+        )}
+      </footer>
+
+      {canComment && (
+        <CommentSection
+          requestId={request.id}
+          viewerName={viewerName}
+          isOpen={showComments}
+          onToggle={() => setShowComments(!showComments)}
+          id={`comments-${request.id}`}
+        />
+      )}
+
+      <PrayerDetailModal
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        request={request}
+        timeAgo={timeAgo}
+        isAnswered={isAnswered}
+      >
+        {canPray && (
+          <RipplePrayedButton
+            requestId={request.id}
+            initialCount={request.prayedCount}
+            transport={prayTransport}
+          />
+        )}
+        {canComment && (
+          <RippleCommentButton
+            commentCount={commentCount}
+            isOpen={showComments}
+            onClick={() => {
+              setIsModalOpen(false);
+              setShowComments(true);
+            }}
+          />
+        )}
+        {canShare && <RippleShareButton requestId={request.id} />}
+      </PrayerDetailModal>
+    </m.article>
+  );
+};
+
+export default RequestDisplay;
