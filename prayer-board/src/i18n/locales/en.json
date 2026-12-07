@@ -139,7 +139,6 @@
     }
   },
   "notifications": {
-    "newComment": "{{name}} commented on your prayer request",
     "prayed": "Your prayer has been noted. Thank you for lifting this up."
   },
   "prayerCard": {

@@ -3,7 +3,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { X } from 'lucide-react';
 import { SendIcon } from './ui/animated-state-icons';
 import { useTranslation } from 'react-i18next';
-import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion as m, AnimatePresence } from 'framer-motion';
@@ -13,10 +12,9 @@ import { safeStorage } from '../utils/storage';
 import { useToast } from '../hooks/useToast';
 import './CommentSection.css';
 
-const CommentSection = ({ requestId, isOpen, onToggle, requestAuthorId, id, onCommentCountUpdate }) => {
+const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate }) => {
   const [hasLoaded, setHasLoaded] = useState(false);
 
-  const { socket, joinRequest, leaveRequest, emitToRequest } = useSocket();
   const { user, isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -68,63 +66,10 @@ const CommentSection = ({ requestId, isOpen, onToggle, requestAuthorId, id, onCo
     { text: t('comments.quick.not_alone') }
   ];
 
-  // Join/leave rooms based on open state
+  // Track the first open so the comment count is reported once comments have loaded
   useEffect(() => {
-    if (isOpen) {
-      joinRequest(requestId);
-      setHasLoaded(true);
-    } else {
-      leaveRequest(requestId);
-    }
-
-    return () => {
-      leaveRequest(requestId);
-    };
-  }, [isOpen, requestId, joinRequest, leaveRequest]);
-
-  // Listen for real-time events, update React Query cache
-  useEffect(() => {
-    if (!socket) return;
-
-    const handleNewComment = (data) => {
-      if (data.requestId === requestId) {
-        queryClient.setQueryData(['comments', requestId], (prev = []) => {
-          if (prev.some(c => c.id === data.id)) return prev;
-
-          return [...prev, {
-            id: data.id,
-            body: data.body,
-            authorName: data.authorName,
-            authorId: data.authorId,
-            createdAt: data.createdAt,
-            canDelete: data.authorId === user?.id || user?.role === 'admin'
-          }];
-        });
-      }
-    };
-
-    const handleCommentDeleted = (data) => {
-      if (data.requestId === requestId) {
-        queryClient.setQueryData(['comments', requestId], (prev = []) => prev.filter(c => c.id !== data.commentId));
-      }
-    };
-
-    const handleNotification = (notification) => {
-      if (notification.targetUserId === user?.id && notification.requestId === requestId) {
-        showToast(notification.message || t('notifications.newComment', { name: notification.authorName }), 'info');
-      }
-    };
-
-    socket.on('new-comment', handleNewComment);
-    socket.on('comment-deleted', handleCommentDeleted);
-    socket.on('notification', handleNotification);
-
-    return () => {
-      socket.off('new-comment', handleNewComment);
-      socket.off('comment-deleted', handleCommentDeleted);
-      socket.off('notification', handleNotification);
-    };
-  }, [socket, requestId, user, queryClient, showToast, t]);
+    if (isOpen) setHasLoaded(true);
+  }, [isOpen]);
 
   // Auto-scroll to bottom when new comments arrive
   useEffect(() => {
@@ -169,7 +114,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, requestAuthorId, id, onCo
 
     try {
       // Optimistic update handled in useCreateComment via onMutate
-      const result = await createMutation.mutateAsync({
+      await createMutation.mutateAsync({
         text,
         authorName: isAuthenticated ? user.displayName : t('comments.anonymous_author'),
         isAnonymous: !isAuthenticated,
@@ -179,15 +124,6 @@ const CommentSection = ({ requestId, isOpen, onToggle, requestAuthorId, id, onCo
       try {
         safeStorage.setItem(storeKey, (userComments + 1).toString());
       } catch { /* empty */ }
-
-      emitToRequest(requestId, 'new-comment', {
-        id: result.comment.id,
-        body: result.comment.body,
-        authorName: result.comment.authorName,
-        authorId: result.comment.authorId,
-        createdAt: result.comment.createdAt,
-        targetUserId: requestAuthorId
-      });
 
       return true;
     } catch (error) {
@@ -220,7 +156,6 @@ const CommentSection = ({ requestId, isOpen, onToggle, requestAuthorId, id, onCo
 
     try {
       await deleteMutation.mutateAsync(commentId);
-      emitToRequest(requestId, 'comment-deleted', { commentId });
       showToast(t('comments.deletedLabel', { defaultValue: 'Comment deleted' }), 'success');
     } catch {
       showToast(t('comments.deleteError'), 'error');

@@ -1,6 +1,6 @@
 # Prayer Board 🙏
 
-A meaningful Progressive Web App (PWA) designed for communities to share prayer requests, offer encouragement, and support one another in a privacy-focused digital space.Built with a modern tech stack to ensure responsiveness, accessibility, and real-time interaction.
+A meaningful Progressive Web App (PWA) designed for communities to share prayer requests, offer encouragement, and support one another in a privacy-focused digital space.Built with a modern tech stack to ensure responsiveness, accessibility, and reliable interaction.
 
 ## 🚀 Live Demo
 
@@ -16,11 +16,12 @@ A meaningful Progressive Web App (PWA) designed for communities to share prayer 
 - **Responsive Design**: A reverent, gold-accented dark theme that works beautifully on mobile and desktop.
 - **UI & Micro-interactions**: Smooth page transitions, animated SVG components (like a flickering candle and glowing cross), and ethereal particle effects that elevate the user experience.
 
-### Community & Real-Time
+### Community
 - **Comments**: Offer words of encouragement on specific requests. Users can edit or delete their own comments.
 - **Shareable Links**: Generate private, secure links to share specific prayer requests. Guests can pray and comment without creating an account.
 - **Answered Prayers**: A meaningful way to mark requests as answered and celebrate with the community.
 - **PWA Support**: Install the app on your home screen for a native-like experience with offline capabilities.
+- **No Push Notifications**: Push notifications are not implemented. Successful prayers and comments are confirmed with a local on-screen toast.
 
 ### Performance & Reliability
 - **Instant Loads (<100ms)**: Implements aggressive Service Worker caching (`StaleWhileRevalidate`) to serve cached prayer requests instantly while updating in the background.
@@ -41,7 +42,6 @@ A meaningful Progressive Web App (PWA) designed for communities to share prayer 
 - **Styling & Animations**: Vanilla CSS3 & Framer Motion (Optimized with `LazyMotion`)
 - **State Management**: React Context API & React Query
 - **Routing**: React Router v7
-- **Real-Time**: Socket.IO Client
 - **PWA**: Vite PWA Plugin + Workbox
 - **Internationalization**: i18next & react-i18next
 - **Icons**: Lucide React
@@ -72,7 +72,7 @@ prayer-board/
 ├── src/
 │   ├── api/              # API integration (fetch wrapper)
 │   ├── components/       # Reusable UI components
-│   ├── context/          # Global State (Auth, Socket)
+│   ├── context/          # Global State (Auth, Theme, Toast)
 │   ├── locales/          # i18n JSON files (en, es)
 │   ├── pages/            # Application views
 │   ├── App.jsx           # Main layout

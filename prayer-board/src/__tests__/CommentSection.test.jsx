@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CommentSection from '../components/CommentSection';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider } from '../context/ThemeContext';
-import { SocketProvider } from '../context/SocketContext';
 import { ToastProvider } from '../context/ToastProvider';
 
 // Force immediate resolution
@@ -62,17 +61,14 @@ describe('CommentSection - UI Logic', () => {
         <QueryClientProvider client={testQueryClient}>
           <AuthProvider>
             <ThemeProvider>
-              <SocketProvider>
-                <ToastProvider>
-                  <CommentSection 
-                      requestId="req-123" 
-                      isOpen={true} 
-                      onToggle={() => {}} 
-                      requestAuthorId="author-1" 
-                      {...props}
-                  />
-                </ToastProvider>
-              </SocketProvider>
+              <ToastProvider>
+                <CommentSection 
+                    requestId="req-123" 
+                    isOpen={true} 
+                    onToggle={() => {}} 
+                    {...props}
+                />
+              </ToastProvider>
             </ThemeProvider>
           </AuthProvider>
         </QueryClientProvider>

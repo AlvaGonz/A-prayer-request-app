@@ -2,7 +2,6 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
-import { SocketProvider } from './context/SocketContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastProvider';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -44,11 +43,9 @@ function App() {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <SocketProvider>
-              <Router>
-                <AnimatedRoutes />
-              </Router>
-            </SocketProvider>
+            <Router>
+              <AnimatedRoutes />
+            </Router>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>
