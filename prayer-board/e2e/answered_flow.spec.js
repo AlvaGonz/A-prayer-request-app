@@ -9,14 +9,10 @@ test.describe('Answered Prayer Flow', () => {
     // Increase timeout for this complex flow
     test.setTimeout(90000);
 
-    // Setup consistent environment: Spanish locale and no notification banner
+    // Setup consistent environment: Spanish locale
     await page.addInitScript(() => {
       localStorage.setItem('prayerBoard_language', 'es');
-      localStorage.setItem('prayerBoard_notificationDismissed', 'true');
     });
-
-    // Hide banner via CSS just in case localStorage is slow or missed
-    await page.addStyleTag({ content: '.notification-banner { display: none !important; }' });
 
     // 1. Register a new user
     await page.goto('/register');

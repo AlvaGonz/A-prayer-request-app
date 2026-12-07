@@ -8,7 +8,6 @@ import Header from '../components/Header';
 import PrayerRequestCard from '../components/PrayerRequestCard';
 import PrayerRequestSkeleton from '../components/PrayerRequestSkeleton';
 import NewPrayerRequestForm from '../components/NewPrayerRequestForm';
-import NotificationBanner from '../components/NotificationBanner';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { usePrayerRequests, useUpdatePrayerStatus, useDeletePrayerRequest } from '../hooks/usePrayerRequests';
@@ -341,8 +340,6 @@ const PrayerWallPage = () => {
         onClose={() => setIsModalOpen(false)}
         onSuccess={handleNewRequest}
       />
-
-      <NotificationBanner />
     </m.div>
   );
 };

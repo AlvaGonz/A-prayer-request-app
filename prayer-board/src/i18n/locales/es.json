@@ -215,8 +215,7 @@
     "createAccountBtn": "Crear Cuenta"
   },
   "notifications": {
-    "prayed": "Tu oración ha sido registrada. Gracias por elevarla.",
-    "newComment": "{{name}} comentó en tu petición de oración"
+    "prayed": "Tu oración ha sido registrada. Gracias por elevarla."
   },
   "errors": {
     "loading": "Error al cargar las peticiones. Por favor intenta de nuevo.",

@@ -24,10 +24,6 @@ const userSchema = new mongoose.Schema({
     enum: ['member', 'admin'],
     default: 'member'
   },
-  pushSubscription: {
-    type: mongoose.Schema.Types.Mixed,
-    default: null
-  },
   isActive: {
     type: Boolean,
     default: true

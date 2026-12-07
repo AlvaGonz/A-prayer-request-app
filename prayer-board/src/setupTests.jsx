@@ -32,16 +32,6 @@ beforeEach(() => {
   });
 });
 
-vi.mock('./context/SocketContext', () => ({
-  SocketProvider: ({ children }) => children,
-  useSocket: () => ({
-    socket: null,
-    joinRequest: vi.fn(),
-    leaveRequest: vi.fn(),
-    emitToRequest: vi.fn()
-  })
-}));
-
 // Mock framer-motion to avoid 'undefined' opacity errors in jsdom
 vi.mock('framer-motion', async () => {
   const React = await import('react');

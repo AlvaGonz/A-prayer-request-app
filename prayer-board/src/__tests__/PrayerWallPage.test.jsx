@@ -24,17 +24,6 @@ vi.mock('../hooks/usePrayerRequests', () => ({
   useMarkAnswered: (...args) => mockUseMarkAnswered(...args),
 }));
 
-// Mock SocketContext
-vi.mock('../context/SocketContext', () => ({
-  SocketProvider: ({ children }) => children,
-  useSocket: () => ({
-    socket: null,
-    joinRequest: vi.fn(),
-    leaveRequest: vi.fn(),
-    emitToRequest: vi.fn()
-  })
-}));
-
 // Mock react-i18next
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
