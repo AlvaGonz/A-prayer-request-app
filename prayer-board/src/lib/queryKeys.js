@@ -3,4 +3,5 @@
 export const queryKeys = {
   prayerRequests: (status) => ['prayerRequests', status],
   allPrayerRequests: () => ['prayerRequests'],
+  comments: (requestId) => ['comments', requestId],
 };
