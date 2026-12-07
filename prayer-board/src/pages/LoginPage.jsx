@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { motion as m } from 'framer-motion';
 import './AuthPages.css';
 
@@ -15,7 +16,15 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  usePageMeta({
+    title: 'Sign In | Prayer Board',
+    description: 'Sign in to Prayer Board to share prayer requests and encourage your community.',
+    path: '/login',
+    noindex: true,
+    language: i18n.language,
+  });
 
   const handleSubmit = async (e) => {
     e.preventDefault();

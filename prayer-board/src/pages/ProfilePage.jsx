@@ -6,13 +6,22 @@ import {
   Eye, EyeOff, AlertCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { m, AnimatePresence } from 'framer-motion';
 import './AuthPages.css';
 
 const ProfilePage = () => {
   const { user, updateProfile } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+
+  usePageMeta({
+    title: 'Your Profile | Prayer Board',
+    description: 'Manage your Prayer Board profile, display name, email, and password.',
+    path: '/profile',
+    noindex: true,
+    language: i18n.language,
+  });
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');

@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# API is not content
+Disallow: /api/
+
+# Private or token-scoped surfaces
+Disallow: /shared/
+Disallow: /login
+Disallow: /register
+Disallow: /profile
+
+Sitemap: https://prayer-board-virid.vercel.app/sitemap.xml

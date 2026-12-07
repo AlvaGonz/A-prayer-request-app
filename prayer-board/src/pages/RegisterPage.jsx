@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { motion as m } from 'framer-motion';
 import './AuthPages.css';
 
@@ -17,7 +18,15 @@ const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  usePageMeta({
+    title: 'Create Account | Prayer Board',
+    description: 'Create a Prayer Board account to share prayer requests and pray for others.',
+    path: '/register',
+    noindex: true,
+    language: i18n.language,
+  });
 
   const validatePassword = (pass) => {
     if (pass.length < 8) return t('auth.errors.passwordMinLength');

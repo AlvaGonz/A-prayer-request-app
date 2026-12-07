@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { usePrayerRequests, useUpdatePrayerStatus, useDeletePrayerRequest } from '../hooks/usePrayerRequests';
 import { queryKeys } from '../lib/queryKeys';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { TextLoop } from '../components/ui/text-loop';
 import './PrayerWallPage.css';
 
@@ -32,9 +33,16 @@ const PrayerWallPage = () => {
   const [columnCount, setColumnCount] = useState(3);
   const [statusFilter, setStatusFilter] = useState('open');
   const { user } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const queryClient = useQueryClient();
+
+  usePageMeta({
+    title: 'Prayer Board — Community Prayer Wall',
+    description: 'Share prayer requests and pray for one another. A bilingual community prayer wall in English and Spanish.',
+    path: '/',
+    language: i18n.language,
+  });
 
   const {
     data,
