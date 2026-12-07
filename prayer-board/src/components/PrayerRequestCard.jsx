@@ -41,7 +41,6 @@ const cardVariants = {
 
 const PrayerRequestCard = ({
   request,
-  onPrayed,
   onUpdateStatus,
   onDelete,
   index = 0
@@ -296,7 +295,6 @@ const PrayerRequestCard = ({
           <RipplePrayedButton
             requestId={request.id}
             initialCount={request.prayedCount}
-            onPrayed={onPrayed}
           />
 
           <RippleCommentButton
@@ -402,7 +400,6 @@ const PrayerRequestCard = ({
         <RipplePrayedButton
           requestId={request.id}
           initialCount={request.prayedCount}
-          onPrayed={onPrayed}
         />
         <RippleCommentButton
           commentCount={localCommentCount}
