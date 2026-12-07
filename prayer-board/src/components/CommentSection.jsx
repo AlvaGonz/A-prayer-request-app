@@ -12,7 +12,7 @@ import { safeStorage } from '../utils/storage';
 import { useToast } from '../hooks/useToast';
 import './CommentSection.css';
 
-const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
+const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) => {
   const { user, isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -20,6 +20,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
   // Created on mount, before the first comment, and reused by the editor
   // from the persisted identity on every later visit.
   const [guestId] = useState(getGuestIdentity);
+  const [guestName, setGuestName] = useState(viewerName);
 
   const { data: comments = [], isLoading: loading } = useComments(requestId, isOpen, guestId);
 
@@ -87,7 +88,9 @@ const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
       // Optimistic update handled in useCreateComment via onMutate
       await createMutation.mutateAsync({
         text,
-        authorName: isAuthenticated ? user.displayName : t('comments.anonymous_author'),
+        authorName: isAuthenticated
+          ? (viewerName || user.displayName)
+          : (guestName.trim() || t('comments.anonymous_author')),
         isAnonymous: !isAuthenticated
       });
 
@@ -168,6 +171,17 @@ const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
             </div>
 
             <form className="comment-form" onSubmit={handleSubmit(onFormSubmit)}>
+              {!isAuthenticated && (
+                <input
+                  type="text"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder={t('comments.namePlaceholder')}
+                  maxLength={50}
+                  className="guest-name-input"
+                />
+              )}
+
               <div className="comment-section__quick-replies">
                 {quickOptions.map((option, index) => (
                   <button
@@ -186,6 +200,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
                 <div className="comment-input-row">
                   <textarea
                     {...register('newComment', { required: true, maxLength: 300 })}
+                    maxLength={300}
                     placeholder={t('comments.placeholder')}
                     rows={2}
                     disabled={isSubmitting || createMutation.isPending}

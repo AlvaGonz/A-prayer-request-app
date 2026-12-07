@@ -10,11 +10,13 @@ import './RipplePrayedButton.css';
 /**
  * RipplePrayedButton - prayer control with ripple effect and heart animation.
  * Adapter over usePrayerResponse; it only renders and reports the outcome.
+ * Surfaces pass their transport: the wall's request API or a share token.
  */
-const RipplePrayedButton = ({ requestId, initialCount }) => {
+const RipplePrayedButton = ({ requestId, initialCount, transport }) => {
   const { count, hasPrayed, isPending, togglePray } = usePrayerResponse({
     requestId,
     initialCount,
+    transport,
   });
   const [showSparkles, setShowSparkles] = useState(false);
   const { t } = useTranslation();

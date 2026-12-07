@@ -35,15 +35,19 @@ beforeEach(() => {
 // Mock framer-motion to avoid 'undefined' opacity errors in jsdom
 vi.mock('framer-motion', async () => {
   const React = await import('react');
+  const motionComponents = new Map();
   const dummy = new Proxy({}, {
     get: (target, prop) => {
-      return React.forwardRef(({ 
-        children, _transition, _initial, _animate, _exit, 
-        _whileHover, _whileTap, _whileInView, _variants, _viewport, _layout, _layoutId,
-        ...props 
-      }, ref) => 
-        React.createElement(prop, { ...props, ref }, children)
-      );
+      if (!motionComponents.has(prop)) {
+        motionComponents.set(prop, React.forwardRef(({
+          children, _transition, _initial, _animate, _exit,
+          _whileHover, _whileTap, _whileInView, _variants, _viewport, _layout, _layoutId,
+          ...props
+        }, ref) =>
+          React.createElement(prop, { ...props, ref }, children)
+        ));
+      }
+      return motionComponents.get(prop);
     }
   });
   return {

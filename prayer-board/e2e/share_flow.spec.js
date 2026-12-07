@@ -85,7 +85,7 @@ test.describe('Shared Prayer Flow', () => {
     await expect(guestPage.locator('article')).toContainText('Share Tester');
     
     // 6. Verify guest interactive elements
-    await expect(guestPage.locator('button:has-text("I Prayed for This")')).toBeVisible();
+    await expect(guestPage.locator('button.ripple-prayed-button')).toBeVisible();
     await expect(guestPage.locator('textarea[placeholder*="encouragement"]')).toBeVisible();
   });
 });
