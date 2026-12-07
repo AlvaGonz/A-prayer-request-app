@@ -16,6 +16,7 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { useMarkAnswered } from '../hooks/usePrayerRequests';
+import { useCommentCount } from '../hooks/useComments';
 import './PrayerRequestCard.css';
 
 const cardVariants = {
@@ -52,7 +53,7 @@ const PrayerRequestCard = ({
   const markAnsweredMutation = useMarkAnswered();
 
   const [showComments, setShowComments] = useState(false);
-  const [localCommentCount, setLocalCommentCount] = useState(request.commentCount);
+  const commentCount = useCommentCount(request.id, request.commentCount || 0);
   const [showTestimonyForm, setShowTestimonyForm] = useState(false);
   const [testimonyText, setTestimonyText] = useState('');
   const [celebrate, setCelebrate] = useState(false);
@@ -61,9 +62,6 @@ const PrayerRequestCard = ({
 
   const TEXT_CLAMP_THRESHOLD = 200;
 
-  React.useEffect(() => {
-    setLocalCommentCount(request.commentCount);
-  }, [request.commentCount]);
 
   const isAuthor = isAuthenticated && request.author === user?.id;
   const isAdmin = isAuthenticated && user?.role === 'admin';
@@ -298,7 +296,7 @@ const PrayerRequestCard = ({
           />
 
           <RippleCommentButton
-            commentCount={localCommentCount}
+            commentCount={commentCount}
             isOpen={showComments}
             onClick={() => setShowComments(!showComments)}
           />
@@ -382,10 +380,9 @@ const PrayerRequestCard = ({
 
       <CommentSection
         requestId={request.id}
-        initialCommentCount={request.commentCount}
+
         isOpen={showComments}
         onToggle={() => setShowComments(!showComments)}
-        onCommentCountUpdate={setLocalCommentCount}
         id={`comments-${request.id}`}
       />
 
@@ -401,7 +398,7 @@ const PrayerRequestCard = ({
           initialCount={request.prayedCount}
         />
         <RippleCommentButton
-          commentCount={localCommentCount}
+          commentCount={commentCount}
           isOpen={showComments}
           onClick={() => {
             setIsModalOpen(false);

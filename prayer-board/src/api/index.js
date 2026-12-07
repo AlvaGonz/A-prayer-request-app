@@ -118,8 +118,11 @@ export const requestsAPI = {
 };
 
 // Comments API
+const guestQuery = (guestId) =>
+  guestId ? `?${new URLSearchParams({ guestId })}` : '';
+
 export const commentsAPI = {
-  getByRequest: async (requestId) => apiCall(`/api/requests/${requestId}/comments`),
+  getByRequest: async (requestId, guestId) => apiCall(`/api/requests/${requestId}/comments${guestQuery(guestId)}`),
 
   create: async (requestId, commentData) => apiCall(`/api/requests/${requestId}/comments`, {
     method: 'POST',
@@ -131,7 +134,7 @@ export const commentsAPI = {
     body: JSON.stringify(data)
   }),
 
-  delete: async (commentId) => apiCall(`/api/comments/${commentId}`, {
+  delete: async (commentId, guestId) => apiCall(`/api/comments/${commentId}${guestQuery(guestId)}`, {
     method: 'DELETE'
   })
 };

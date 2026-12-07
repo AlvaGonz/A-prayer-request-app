@@ -4,38 +4,28 @@ import { X } from 'lucide-react';
 import { SendIcon } from './ui/animated-state-icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { useQueryClient } from '@tanstack/react-query';
 import { motion as m, AnimatePresence } from 'framer-motion';
 import CommentItem from './CommentItem';
 import { useComments, useCreateComment, useUpdateComment, useDeleteComment } from '../hooks/useComments';
+import { getGuestIdentity } from '../lib/guestIdentity';
 import { safeStorage } from '../utils/storage';
 import { useToast } from '../hooks/useToast';
 import './CommentSection.css';
 
-const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate }) => {
-  const [hasLoaded, setHasLoaded] = useState(false);
-
+const CommentSection = ({ requestId, isOpen, onToggle, id }) => {
   const { user, isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const { showToast } = useToast();
   const commentsEndRef = useRef(null);
+  // Created on mount, before the first comment, and reused by the editor
+  // from the persisted identity on every later visit.
+  const [guestId] = useState(getGuestIdentity);
 
-  const queryClient = useQueryClient();
-  const { data: comments = [], isLoading: loading } = useComments(requestId, isOpen);
+  const { data: comments = [], isLoading: loading } = useComments(requestId, isOpen, guestId);
 
-  // Generate guestId mirroring PrayedButton logic
-  const guestId = React.useMemo(() => {
-    let id;
-    try {
-      id = localStorage.getItem('prayer_guest_comment_id');
-    } catch { /* empty */ }
-    // eslint-disable-next-line react-hooks/purity
-    return id || Date.now().toString(36);
-  }, []);
-
-  const createMutation = useCreateComment(requestId);
+  const createMutation = useCreateComment(requestId, guestId);
   const updateMutation = useUpdateComment(requestId, guestId);
-  const deleteMutation = useDeleteComment(requestId, user);
+  const deleteMutation = useDeleteComment(requestId, guestId);
 
   const {
     register,
@@ -51,14 +41,6 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate 
 
   const newCommentContent = useWatch({ control, name: 'newComment', defaultValue: '' });
 
-  useEffect(() => {
-    let id = safeStorage.getItem('prayer_guest_comment_id');
-    if (!id) {
-      id = window.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36);
-      safeStorage.setItem('prayer_guest_comment_id', id);
-    }
-  }, []);
-
   // Quick comment options
   const quickOptions = [
     { text: t('comments.quick.praying') },
@@ -66,23 +48,12 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate 
     { text: t('comments.quick.not_alone') }
   ];
 
-  // Track the first open so the comment count is reported once comments have loaded
-  useEffect(() => {
-    if (isOpen) setHasLoaded(true);
-  }, [isOpen]);
-
   // Auto-scroll to bottom when new comments arrive
   useEffect(() => {
     if (commentsEndRef.current && isOpen) {
       commentsEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [comments, isOpen]);
-
-  useEffect(() => {
-    if (hasLoaded && onCommentCountUpdate && !loading) {
-      onCommentCountUpdate(comments.length);
-    }
-  }, [comments.length, hasLoaded, onCommentCountUpdate, loading]);
 
   const handleQuickOption = (optionText) => {
     const currentText = newCommentContent || '';
@@ -117,8 +88,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate 
       await createMutation.mutateAsync({
         text,
         authorName: isAuthenticated ? user.displayName : t('comments.anonymous_author'),
-        isAnonymous: !isAuthenticated,
-        guestId
+        isAnonymous: !isAuthenticated
       });
 
       try {
@@ -138,14 +108,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate 
 
   const handleEdit = async (commentId, newText) => {
     try {
-      const result = await updateMutation.mutateAsync({ commentId, newText });
-      queryClient.setQueryData(['comments', requestId], (prev = []) => prev.map(c =>
-        c.id === commentId ? {
-          ...c,
-          body: result.comment.body,
-          isEdited: true
-        } : c
-      ));
+      await updateMutation.mutateAsync({ commentId, newText });
     } catch {
       showToast(t('comments.error_send'), 'error');
     }
@@ -196,11 +159,8 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, onCommentCountUpdate 
                     comment={comment}
                     onDelete={handleDelete}
                     onEdit={handleEdit}
-                    canDelete={comment.authorId === user?.id || user?.role === 'admin'}
-                    canEdit={
-                      (comment.authorId && comment.authorId === user?.id) ||
-                      (!comment.authorId && comment.guestId === guestId)
-                    }
+                    canDelete={Boolean(comment.canEdit)}
+                    canEdit={Boolean(comment.canEdit)}
                   />
                 ))
               )}
