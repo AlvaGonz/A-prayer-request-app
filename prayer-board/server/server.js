@@ -50,7 +50,7 @@ const corsOptions = {
     }
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma', 'Origin', 'Accept', 'X-Requested-With']
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma', 'Origin', 'Accept', 'X-Requested-With', 'X-Guest-Id']
 };
 
 // Security: Helmet — HTTP security headers (before CORS)
@@ -153,6 +153,9 @@ const prayerLimiter = rateLimit({
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/requests/:id/pray', prayerLimiter);
+app.use('/api/requests/:id/unpray', prayerLimiter);
+app.use('/api/shared/:token/pray', prayerLimiter);
+app.use('/api/shared/:token/unpray', prayerLimiter);
 app.use('/api', apiLimiter);
 
 // ADV-004: Body size limit reduced from 10mb to 50kb

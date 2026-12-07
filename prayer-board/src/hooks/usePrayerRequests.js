@@ -1,9 +1,10 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestsAPI } from '../api/index.js';
+import { queryKeys } from '../lib/queryKeys.js';
 
 export const usePrayerRequests = (statusFilter = 'open') => {
     return useInfiniteQuery({
-        queryKey: ['prayerRequests', statusFilter],
+        queryKey: queryKeys.prayerRequests(statusFilter),
         queryFn: async ({ pageParam = 1 }) => {
             return await requestsAPI.getAll({
                 page: pageParam,
@@ -32,7 +33,7 @@ export const useCreatePrayerRequest = () => {
             return await requestsAPI.create(data, user);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['prayerRequests'] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
         }
     });
 };
@@ -45,7 +46,7 @@ export const useUpdatePrayerStatus = () => {
             return await requestsAPI.updateStatus(requestId, data, user);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['prayerRequests'] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
         }
     });
 };
@@ -58,7 +59,7 @@ export const useMarkAnswered = () => {
             return await requestsAPI.markAnswered(requestId, { testimony });
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['prayerRequests'] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
         }
     });
 };
@@ -71,7 +72,7 @@ export const useDeletePrayerRequest = () => {
             return await requestsAPI.delete(requestId, user);
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['prayerRequests'] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
         }
     });
 };

@@ -6,14 +6,14 @@ const {
   updateComment,
   deleteComment
 } = require('../controllers/commentController');
-const { protect } = require('../middleware/auth');
+const { optionalAuth } = require('../middleware/auth');
 
-// Public routes
-router.get('/requests/:id/comments', getComments);
-router.post('/requests/:id/comments', createComment); // Allow anonymous comments
+// Public routes - optional auth resolves the actor, guests use guestId
+router.get('/requests/:id/comments', optionalAuth, getComments);
+router.post('/requests/:id/comments', optionalAuth, createComment);
 
-// Protected routes - only delete requires authentication
-router.put('/comments/:id', updateComment); // Inside logic handles optional auth/guestId
-router.delete('/comments/:id', protect, deleteComment);
+// Edit/delete are decided by the comment authority module
+router.put('/comments/:id', optionalAuth, updateComment);
+router.delete('/comments/:id', optionalAuth, deleteComment);
 
 module.exports = router;

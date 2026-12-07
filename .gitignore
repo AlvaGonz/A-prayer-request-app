@@ -19,3 +19,6 @@ prayer-board-plan
 _tmp_skills/
 tasks/
 tasks
+graphify-out/
+.secrets.local
+.archify/

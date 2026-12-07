@@ -4,142 +4,226 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import CommentSection from '../components/CommentSection';
 import { AuthProvider } from '../context/AuthContext';
-import { ThemeProvider } from '../context/ThemeContext';
-import { SocketProvider } from '../context/SocketContext';
 import { ToastProvider } from '../context/ToastProvider';
+import { commentsAPI } from '../api/index.js';
+import { safeStorage } from '../utils/storage';
 
-// Force immediate resolution
-const mockMutate = vi.fn();
-
-vi.mock('../hooks/useComments', () => ({
-  useComments: vi.fn(() => ({
-    data: [{ id: '1', body: 'Existing comment', authorName: 'Alice', createdAt: new Date().toISOString() }],
-    isLoading: false
-  })),
-  useCreateComment: vi.fn(() => ({
-    mutateAsync: mockMutate,
-    isPending: false
-  })),
-  useUpdateComment: vi.fn(() => ({ mutate: vi.fn(), mutateAsync: vi.fn() })),
-  useDeleteComment: vi.fn(() => ({ mutate: vi.fn(), mutateAsync: vi.fn() })),
+vi.mock('../api/index.js', () => ({
+  authAPI: {
+    me: vi.fn(),
+    logout: vi.fn(),
+  },
+  commentsAPI: {
+    getByRequest: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  },
+  APIError: class APIError extends Error {},
 }));
 
-// Mock react-i18next
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key) => key,
+    t: (key, options) =>
+      options?.count !== undefined ? `${key}:${options.count}` : key,
     i18n: { language: 'en' }
   })
 }));
 
-// Mock the animated icon
-vi.mock('./ui/animated-state-icons', () => ({
-  SendIcon: () => <div data-testid="send-icon" />
-}));
+const REQUEST_ID = 'req-123';
+const createdAt = new Date('2026-12-07T10:00:00.000Z').toISOString();
+
+const comment = (id, body, overrides = {}) => ({
+  id,
+  body,
+  authorName: 'Anonymous',
+  authorId: null,
+  createdAt,
+  canEdit: true,
+  ...overrides,
+});
 
 const createTestQueryClient = () => new QueryClient({
-  defaultOptions: { 
+  defaultOptions: {
     queries: { retry: false, staleTime: Infinity },
     mutations: { retry: false }
   },
 });
 
-describe('CommentSection - UI Logic', () => {
-  let testQueryClient;
+const renderSection = async (queryClient = createTestQueryClient()) => {
+  let view;
+  await act(async () => {
+    view = render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ToastProvider>
+            <CommentSection requestId={REQUEST_ID} isOpen={true} onToggle={() => {}} />
+          </ToastProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  });
+  return view;
+};
 
+const submitComment = async (text) => {
+  const input = screen.getByPlaceholderText('comments.placeholder');
+  await act(async () => {
+    fireEvent.change(input, { target: { value: text } });
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText('comments.send'));
+  });
+};
+
+describe('CommentSection - UI Logic', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    testQueryClient = createTestQueryClient();
-    mockMutate.mockResolvedValue({ 
-      comment: { id: 'new-1', body: 'New comment', authorName: 'User', createdAt: new Date().toISOString() } 
-    });
+    safeStorage.clear();
   });
-
-  const renderComponent = async (props = {}) => {
-    let res;
-    await act(async () => {
-      res = render(
-        <QueryClientProvider client={testQueryClient}>
-          <AuthProvider>
-            <ThemeProvider>
-              <SocketProvider>
-                <ToastProvider>
-                  <CommentSection 
-                      requestId="req-123" 
-                      isOpen={true} 
-                      onToggle={() => {}} 
-                      requestAuthorId="author-1" 
-                      {...props}
-                  />
-                </ToastProvider>
-              </SocketProvider>
-            </ThemeProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      );
-    });
-    return res;
-  };
 
   it('renders existing comments', async () => {
-    await renderComponent();
-    expect(screen.getByText('Existing comment')).toBeInTheDocument();
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('1', 'Existing comment', { canEdit: false })],
+    });
+
+    await renderSection();
+
+    expect(await screen.findByText('Existing comment')).toBeInTheDocument();
   });
 
-  it('submits a comment calling mutateAsync bypassing RHF', async () => {
-    const { container } = await renderComponent();
-    const input = screen.getByPlaceholderText('comments.placeholder');
-    
-    await act(async () => {
-      fireEvent.change(input, { target: { value: 'New hopeful comment' } });
+  it('renders the guest name a guest typed instead of the anonymous label', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('g1', 'A guest comment', {
+        authorName: 'Maria',
+        authorId: null,
+        canEdit: false,
+      })],
     });
-    
-    expect(screen.getByText(/19 \/ 300/)).toBeInTheDocument();
 
-    const form = container.querySelector('form');
-    await act(async () => {
-      fireEvent.submit(form);
+    await renderSection();
+
+    expect(await screen.findByText('Maria')).toBeInTheDocument();
+    expect(screen.queryByText('comments.anonymous_author')).not.toBeInTheDocument();
+  });
+
+  it('submits a comment with the guest identity and shows it in the list', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    commentsAPI.create.mockResolvedValue({
+      comment: comment('new-1', 'New hopeful comment'),
     });
+
+    await renderSection();
+    await submitComment('New hopeful comment');
 
     await waitFor(() => {
-      expect(mockMutate).toHaveBeenCalled();
-    }, { timeout: 4000 });
+      expect(commentsAPI.create).toHaveBeenCalled();
+    });
+    expect(commentsAPI.create).toHaveBeenCalledWith(
+      REQUEST_ID,
+      expect.objectContaining({ body: 'New hopeful comment' })
+    );
+    expect(commentsAPI.create.mock.calls[0][1].guestId).toBeTruthy();
+    expect(await screen.findByText('New hopeful comment')).toBeInTheDocument();
+    expect(screen.getByText('comments.title:1')).toBeInTheDocument();
   });
 
   it('clears comment input immediately on submit (Optimistic UX)', async () => {
-    const { container } = await renderComponent();
-    const input = screen.getByPlaceholderText('comments.placeholder');
-    
-    await act(async () => {
-        fireEvent.change(input, { target: { value: 'Opti comment' } });
-    });
-    
-    expect(input.value).toBe('Opti comment');
-
-    const form = container.querySelector('form');
-    
-    await act(async () => {
-      fireEvent.submit(form);
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    commentsAPI.create.mockResolvedValue({
+      comment: comment('new-1', 'Opti comment'),
     });
 
-    // In JSDOM, char count correctly updates to 0, which confirms reset() is working.
-    // The previous test failure indicated the value still matched 'Opti comment'.
-    // We check the char count as secondary evidence.
+    const { container } = await renderSection();
+    await submitComment('Opti comment');
+
     await waitFor(() => {
-       const charCount = container.querySelector('.comment-section__char-count');
-       expect(charCount.textContent).toMatch(/0 \/ 300/);
-    }, { timeout: 4000 });
+      const charCount = container.querySelector('.comment-section__char-count');
+      expect(charCount.textContent).toMatch(/0 \/ 300/);
+    });
   });
 
   it('verifies quick reply updates input', async () => {
-    await renderComponent();
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+
+    await renderSection();
     const input = screen.getByPlaceholderText('comments.placeholder');
-    const chip = screen.getByText('comments.quick.praying');
-    
-    await act(async () => {
-      fireEvent.click(chip);
-    });
-    
+    fireEvent.click(screen.getByText('comments.quick.praying'));
+
     expect(input.value).toBe('comments.quick.praying');
+  });
+
+  it('keeps a guest comment editable after a reload', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    commentsAPI.create.mockResolvedValue({
+      comment: comment('guest-comment', 'My first comment'),
+    });
+
+    const first = await renderSection();
+    await submitComment('My first comment');
+    await waitFor(() => expect(commentsAPI.create).toHaveBeenCalled());
+    const guestId = commentsAPI.create.mock.calls[0][1].guestId;
+    first.unmount();
+
+    // A reload starts with a fresh client; the server marks canEdit from the
+    // guest identity the list request carries.
+    commentsAPI.getByRequest.mockImplementation((requestId, callerGuestId) =>
+      Promise.resolve({
+        comments: [comment('guest-comment', 'My first comment', {
+          canEdit: callerGuestId === guestId,
+        })],
+      })
+    );
+
+    await renderSection();
+    await screen.findByText('My first comment');
+
+    expect(commentsAPI.getByRequest).toHaveBeenLastCalledWith(REQUEST_ID, guestId);
+    expect(screen.getByTitle('Edit')).toBeInTheDocument();
+  });
+
+  it('edit shows the server comment without the component writing the cache', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('1', 'Before edit')],
+    });
+    commentsAPI.update.mockResolvedValue({
+      comment: comment('1', 'After edit', { isEdited: true }),
+    });
+
+    await renderSection();
+    await screen.findByText('Before edit');
+
+    fireEvent.click(screen.getByTitle('Edit'));
+    fireEvent.change(screen.getByDisplayValue('Before edit'), {
+      target: { value: 'After edit' },
+    });
+    await act(async () => {
+      fireEvent.click(document.querySelector('.comment-save-btn'));
+    });
+
+    expect(await screen.findByText('After edit')).toBeInTheDocument();
+    expect(commentsAPI.update).toHaveBeenCalledWith('1', expect.objectContaining({
+      body: 'After edit',
+    }));
+  });
+
+  it('delete removes the comment from the rendered list', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('1', 'Delete me')],
+    });
+    commentsAPI.delete.mockResolvedValue({ message: 'Comment removed' });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    await renderSection();
+    await screen.findByText('Delete me');
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('comments.deleteAria'));
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByText('Delete me')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText('comments.title:0')).toBeInTheDocument();
   });
 });

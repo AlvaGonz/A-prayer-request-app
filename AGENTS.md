@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-**Prayer Board** is a Progressive Web App (PWA) designed for communities to share prayer requests, offer encouragement, and support one another. It supports bilingual interface (English/Spanish) and features real-time updates, offline capabilities, and a reverent gold-accented dark theme.
+**Prayer Board** is a Progressive Web App (PWA) designed for communities to share prayer requests, offer encouragement, and support one another. It supports bilingual interface (English/Spanish) and features offline capabilities and a reverent gold-accented dark theme.
 
 - **Live Frontend:** https://prayer-board-virid.vercel.app
 - **Live Backend:** https://prayer-board-api.onrender.com
@@ -45,7 +45,6 @@ Prayer-Board app/                 # Repository root
 - **Styling:** Vanilla CSS3 with CSS variables for theming
 - **Icons:** Lucide React
 - **Forms:** React Hook Form
-- **Real-time:** Socket.IO Client
 - **Internationalization:** i18next + react-i18next
 - **PWA:** Vite PWA Plugin + Workbox (StaleWhileRevalidate caching)
 - **Monitoring:** Sentry React, Vercel Analytics
@@ -306,3 +305,17 @@ Run `./deploy.sh` from the project root for local build verification.
 
 **Last Updated:** March 2026
 **Project Version:** 1.1.0
+
+## Agent skills
+
+### Issue tracker
+
+Issues tracked via GitHub Issues (AlvaGonz/A-prayer-request-app) using the gh CLI. See docs/agents/issue-tracker.md.
+
+### Triage labels
+
+Five canonical triage roles map 1:1 to default labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See docs/agents/triage-labels.md.
+
+### Domain docs
+
+Single-context layout: one CONTEXT.md + docs/adr/ at the repo root. See docs/agents/domain.md.
