@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
-import { User, Loader2, AlertCircle } from 'lucide-react';
+import { User, Loader2, AlertCircle, Flame } from 'lucide-react';
 import { HeartIcon, SendIcon } from '../components/ui/animated-state-icons';
 import { shareAPI } from '../api';
 import { motion as m } from 'framer-motion';
@@ -75,6 +75,16 @@ const SharedPrayerCard = ({ request, token, timeAgo }) => {
             <div className="shared-card-body">
                 <p>{request.body}</p>
             </div>
+
+            {request.status === 'answered' && request.testimony && (
+                <div className="shared-card-testimony">
+                    <strong>
+                        <Flame size={16} strokeWidth={2.5} />
+                        {t('prayerCard.testimony')}
+                    </strong>
+                    <p>{request.testimony}</p>
+                </div>
+            )}
 
             <footer className="shared-card-footer">
                 <button

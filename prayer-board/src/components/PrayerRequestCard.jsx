@@ -52,7 +52,7 @@ const PrayerRequestCard = ({
   const markAnsweredMutation = useMarkAnswered();
 
   const [showComments, setShowComments] = useState(false);
-  const [localCommentCount, setLocalCommentCount] = useState(request.commentCount || 0);
+  const [localCommentCount, setLocalCommentCount] = useState(request.commentCount);
   const [showTestimonyForm, setShowTestimonyForm] = useState(false);
   const [testimonyText, setTestimonyText] = useState('');
   const [celebrate, setCelebrate] = useState(false);
@@ -62,7 +62,7 @@ const PrayerRequestCard = ({
   const TEXT_CLAMP_THRESHOLD = 200;
 
   React.useEffect(() => {
-    setLocalCommentCount(request.commentCount || 0);
+    setLocalCommentCount(request.commentCount);
   }, [request.commentCount]);
 
   const isAuthor = isAuthenticated && request.author === user?.id;
@@ -382,7 +382,7 @@ const PrayerRequestCard = ({
 
       <CommentSection
         requestId={request.id}
-        initialCommentCount={request.commentCount || 0}
+        initialCommentCount={request.commentCount}
         isOpen={showComments}
         onToggle={() => setShowComments(!showComments)}
         onCommentCountUpdate={setLocalCommentCount}

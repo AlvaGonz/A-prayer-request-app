@@ -126,6 +126,33 @@
   word-break: break-word;
 }
 
+.shared-card-testimony {
+  padding: var(--space-5) var(--space-6);
+  margin-bottom: var(--space-8);
+  background: var(--gold-tint-light);
+  border-left: 3px solid var(--color-accent-gold);
+  border-radius: var(--radius-lg);
+}
+
+.shared-card-testimony strong {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--color-accent-gold);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shared-card-testimony p {
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  word-break: break-word;
+}
+
 .shared-card-footer {
   display: flex;
   align-items: center;
