@@ -35,12 +35,18 @@ vi.mock('react-i18next', () => ({
 const REQUEST_ID = 'request-1';
 const TOKEN = 'share-token-1';
 
+// Mirrors the server's sharedView projection: same field names as the wall,
+// minus author identity.
 const sharedRequest = (prayedCount) => ({
   id: REQUEST_ID,
   body: 'Please pray for my family',
   authorName: 'Ana',
   isAnonymous: false,
   prayedCount,
+  commentCount: 0,
+  status: 'open',
+  testimony: null,
+  answeredAt: null,
   createdAt: new Date().toISOString(),
 });
 
@@ -136,5 +142,25 @@ describe('SharedPrayerPage prayer response', () => {
     renderPage();
 
     expect(await screen.findByRole('button', { name: 'share.prayed' })).toBeInTheDocument();
+  });
+
+  it('renders the testimony on an answered shared request', async () => {
+    const testimony = 'God answered our prayer in a way we did not expect.';
+    shareAPI.getShared.mockResolvedValue({
+      request: { ...sharedRequest(4), status: 'answered', testimony },
+      comments: [],
+    });
+
+    renderPage();
+
+    expect(await screen.findByText(testimony)).toBeInTheDocument();
+    expect(screen.getByText('prayerCard.testimony')).toBeInTheDocument();
+  });
+
+  it('renders no testimony block on an open shared request', async () => {
+    renderPage();
+
+    expect(await screen.findByText('Please pray for my family')).toBeInTheDocument();
+    expect(screen.queryByText('prayerCard.testimony')).not.toBeInTheDocument();
   });
 });
