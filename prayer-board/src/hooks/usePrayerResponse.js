@@ -40,8 +40,9 @@ const withPrayedCount = (data, requestId, prayedCount) => {
  * Owns one viewer's prayer response: the count, whether this viewer prayed,
  * the persisted response, the optimistic update and its rollback, and the
  * cache write to every wall list that contains the request.
+ * Surfaces differ only in transport: the wall's request API or the share token.
  */
-export const usePrayerResponse = ({ requestId, initialCount = 0 }) => {
+export const usePrayerResponse = ({ requestId, initialCount = 0, transport = requestsAPI }) => {
   const queryClient = useQueryClient();
   const [count, setCount] = useState(initialCount ?? 0);
   const [hasPrayed, setHasPrayed] = useState(() => readPrayedRequests().includes(requestId));
@@ -63,7 +64,7 @@ export const usePrayerResponse = ({ requestId, initialCount = 0 }) => {
 
   const mutation = useMutation({
     mutationFn: ({ prayed }) =>
-      prayed ? requestsAPI.unpray(requestId) : requestsAPI.pray(requestId),
+      prayed ? transport.unpray(requestId) : transport.pray(requestId),
     onMutate: async ({ prayed }) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.allPrayerRequests() });
       const previousQueries = queryClient.getQueriesData({

@@ -6,11 +6,91 @@ import { enUS, es } from 'date-fns/locale';
 import { User, Loader2, AlertCircle } from 'lucide-react';
 import { HeartIcon, SendIcon } from '../components/ui/animated-state-icons';
 import { shareAPI } from '../api';
-import { safeStorage } from '../utils/storage';
 import { motion as m } from 'framer-motion';
 import { useToast } from '../hooks/useToast';
+import { usePrayerResponse } from '../hooks/usePrayerResponse';
 import Header from '../components/Header';
 import './SharedPrayerPage.css';
+
+const SharedPrayerCard = ({ request, token, timeAgo }) => {
+    const { t } = useTranslation();
+    const { showToast } = useToast();
+    const { count, hasPrayed, isPending, togglePray } = usePrayerResponse({
+        requestId: request.id,
+        initialCount: request.prayedCount,
+        transport: {
+            pray: () => shareAPI.prayShared(token),
+            unpray: () => shareAPI.unprayShared(token),
+        },
+    });
+
+    const handlePray = async () => {
+        if (isPending) return;
+
+        const wasPrayed = hasPrayed;
+
+        try {
+            const result = await togglePray();
+
+            if (!wasPrayed) {
+                showToast(result.message || t('notifications.prayed'), 'success');
+            }
+        } catch (error) {
+            if (error.statusCode === 429) {
+                showToast(t('auth.errors.rateLimit'), 'warning');
+            } else {
+                showToast(error.message || t('errors.pray'), 'error');
+            }
+        }
+    };
+
+    return (
+        <m.article
+            className="shared-card"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+        >
+            <header className="shared-card-header">
+                <div className="shared-author">
+                    {request.isAnonymous ? (
+                        <>
+                            <div className="author-avatar anonymous" aria-hidden="true">
+                                <User size={20} />
+                            </div>
+                            <span className="author-name">{t('prayerCard.anonymous')}</span>
+                        </>
+                    ) : (
+                        <>
+                            <div className="author-avatar" aria-hidden="true">
+                                {request.authorName.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="author-name">{request.authorName}</span>
+                        </>
+                    )}
+                </div>
+                <time className="time-ago" dateTime={request.createdAt}>{timeAgo}</time>
+            </header>
+
+            <div className="shared-card-body">
+                <p>{request.body}</p>
+            </div>
+
+            <footer className="shared-card-footer">
+                <button
+                    className={`shared-pray-btn ${hasPrayed ? 'prayed' : ''}`}
+                    onClick={handlePray}
+                    disabled={isPending}
+                    aria-label={hasPrayed ? t('share.prayed') : t('share.prayButton')}
+                >
+                    <HeartIcon size={24} isFilled={hasPrayed} />
+                    <span>{hasPrayed ? t('share.prayed') : t('share.prayButton')}</span>
+                    <span className="pray-count">{count}</span>
+                </button>
+            </footer>
+        </m.article>
+    );
+};
 
 const SharedPrayerPage = () => {
     const { token } = useParams();
@@ -20,9 +100,6 @@ const SharedPrayerPage = () => {
     const [comments, setComments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [prayedCount, setPrayedCount] = useState(0);
-    const [hasPrayed, setHasPrayed] = useState(false);
-    const [isPraying, setIsPraying] = useState(false);
 
     // Guest comment form
     const [guestName, setGuestName] = useState('');
@@ -37,21 +114,6 @@ const SharedPrayerPage = () => {
                 const data = await shareAPI.getShared(token);
                 setRequest(data.request);
                 setComments(data.comments);
-                setPrayedCount(data.request.prayedCount);
-
-                try {
-                    const stored = safeStorage.getItem('prayedRequests');
-                    if (stored) {
-                        const prayedRequests = JSON.parse(stored);
-                        if (Array.isArray(prayedRequests) && prayedRequests.includes(data.request.id)) {
-                            setHasPrayed(true);
-                        } else {
-                            setHasPrayed(false);
-                        }
-                    }
-                } catch (e) {
-                    console.error('Error reading from local storage', e);
-                }
             } catch (err) {
                 setError(err.statusCode === 404
                     ? t('share.notAvailable')
@@ -63,50 +125,6 @@ const SharedPrayerPage = () => {
         };
         fetchShared();
     }, [token, t]);
-
-    const handlePray = async () => {
-        if (isPraying) return;
-        setIsPraying(true);
-        try {
-            if (hasPrayed) {
-                const data = await shareAPI.unprayShared(token);
-                setPrayedCount(data.prayedCount);
-                setHasPrayed(false);
-
-                if (request && request.id) {
-                    try {
-                        const stored = safeStorage.getItem('prayedRequests');
-                        let prayedRequests = stored ? JSON.parse(stored) : [];
-                        prayedRequests = prayedRequests.filter(id => id !== request.id);
-                        safeStorage.setItem('prayedRequests', JSON.stringify(prayedRequests));
-                    } catch (e) {
-                        console.error('Error writing to local storage', e);
-                    }
-                }
-            } else {
-                const data = await shareAPI.prayShared(token);
-                setPrayedCount(data.prayedCount);
-                setHasPrayed(true);
-
-                if (request && request.id) {
-                    try {
-                        const stored = safeStorage.getItem('prayedRequests');
-                        const prayedRequests = stored ? JSON.parse(stored) : [];
-                        if (!prayedRequests.includes(request.id)) {
-                            prayedRequests.push(request.id);
-                            safeStorage.setItem('prayedRequests', JSON.stringify(prayedRequests));
-                        }
-                    } catch (e) {
-                        console.error('Error writing to local storage', e);
-                    }
-                }
-            }
-        } catch (err) {
-            console.error('Pray failed:', err);
-        } finally {
-            setIsPraying(false);
-        }
-    };
 
     const handleComment = async (e) => {
         e.preventDefault();
@@ -172,50 +190,7 @@ const SharedPrayerPage = () => {
                     <p>{t('share.title')}</p>
                 </m.div>
 
-                <m.article 
-                    className="shared-card"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <header className="shared-card-header">
-                        <div className="shared-author">
-                            {request.isAnonymous ? (
-                                <>
-                                    <div className="author-avatar anonymous" aria-hidden="true">
-                                        <User size={20} />
-                                    </div>
-                                    <span className="author-name">{t('prayerCard.anonymous')}</span>
-                                </>
-                            ) : (
-                                <>
-                                    <div className="author-avatar" aria-hidden="true">
-                                        {request.authorName.charAt(0).toUpperCase()}
-                                    </div>
-                                    <span className="author-name">{request.authorName}</span>
-                                </>
-                            )}
-                        </div>
-                        <time className="time-ago" dateTime={request.createdAt}>{timeAgo}</time>
-                    </header>
-
-                    <div className="shared-card-body">
-                        <p>{request.body}</p>
-                    </div>
-
-                    <footer className="shared-card-footer">
-                        <button
-                            className={`shared-pray-btn ${hasPrayed ? 'prayed' : ''}`}
-                            onClick={handlePray}
-                            disabled={isPraying}
-                            aria-label={hasPrayed ? t('share.prayed') : t('share.prayButton')}
-                        >
-                            <HeartIcon size={24} isFilled={hasPrayed} />
-                            <span>{hasPrayed ? t('share.prayed') : t('share.prayButton')}</span>
-                            <span className="pray-count">{prayedCount}</span>
-                        </button>
-                    </footer>
-                </m.article>
+                <SharedPrayerCard request={request} token={token} timeAgo={timeAgo} />
 
                 {/* CTA */}
                 <m.section 
