@@ -33,16 +33,16 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
     apiResponses.push({ url, status: res.status(), pagination });
   });
 
-  // English labels keep the stable handles from the map, regardless of the host locale.
-  await page.addInitScript(() => localStorage.setItem('prayerBoard_language', 'en'));
-
-  const page1Response = page.waitForResponse(
+    const page1Response = page.waitForResponse(
     (res) => res.url().includes('/api/requests?')
       && res.url().includes('page=1')
       && res.request().method() === 'GET',
     { timeout: 60000 }
   );
   await page.goto('/');
+
+  // The served default is Spanish; prove it rather than seeding a locale.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   const page1 = await page1Response;
   expect(page1.status()).toBe(200);
   const page1Body = await page1.json();
@@ -56,10 +56,10 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
   ).toBeGreaterThanOrEqual(2);
 
   // Identity and first-render state: a user sees the wall, its heading, and the open tab selected.
-  await expect(page.locator('header .logo-text')).toHaveText('Prayer Board');
-  await expect(page.locator('h1')).toContainText('Pray for:');
-  await expect(page.getByRole('tab', { name: 'Pending' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tab', { name: 'Answered' })).toBeVisible();
+  await expect(page.locator('header .logo-text')).toHaveText('Muro de Oración');
+  await expect(page.locator('h1')).toHaveText('Muro de oración comunitario');
+  await expect(page.getByRole('tab', { name: 'Pendientes' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Respondidas' })).toBeVisible();
 
   const firstCard = page.locator('article.prayer-card').first();
   await expect(firstCard).toBeVisible();
@@ -93,7 +93,7 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
   const feedEnd = page.locator('.feed-end-message');
   await expect(feedEnd).toBeVisible({ timeout: 20000 });
   const feedEndText = (await feedEnd.innerText()).trim();
-  expect(feedEndText).toContain('seen all prayers');
+  expect(feedEndText).toContain('Has visto todas las oraciones');
 
   const aria = await page.locator('main.wall-content').ariaSnapshot();
   fs.writeFileSync(path.join(evidenceDir, 'wall-feed-end.aria.txt'), aria, 'utf8');
@@ -106,7 +106,7 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
       && res.request().method() === 'GET',
     { timeout: 30000 }
   );
-  await page.getByRole('tab', { name: 'Answered' }).click();
+  await page.getByRole('tab', { name: 'Respondidas' }).click();
   const answered = await answeredResponse;
   expect(answered.status()).toBe(200);
   const answeredBody = await answered.json();
@@ -120,12 +120,12 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
   } else {
     const empty = page.locator('.wall-content .empty-state');
     await expect(empty).toBeVisible();
-    expect((await empty.innerText()).trim()).toContain('No prayer requests yet');
+    expect((await empty.innerText()).trim()).toContain('No hay peticiones de oración');
   }
   await page.screenshot({ path: path.join(evidenceDir, 'wall-answered.png') });
 
   // Back to Pending restores the open list (cached or refetched).
-  await page.getByRole('tab', { name: 'Pending' }).click();
+  await page.getByRole('tab', { name: 'Pendientes' }).click();
   await expect(page.locator('article.prayer-card').first()).toBeVisible();
 
   expect(pageErrors, `page errors: ${pageErrors.join(' | ')}`).toEqual([]);
