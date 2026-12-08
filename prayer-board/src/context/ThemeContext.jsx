@@ -6,18 +6,11 @@ import { safeStorage } from '../utils/storage';
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
-  // Check localStorage first, then system preference, default to light
+  // The sanctuary is dark by default; a returning reader keeps their chosen theme.
   const getInitialTheme = () => {
-    if (typeof window === 'undefined') return 'light';
+    if (typeof window === 'undefined') return 'dark';
 
-    const manualPref = safeStorage.getItem('prayerBoard_themeManual');
-    if (manualPref) {
-      return manualPref;
-    }
-
-    // Check system preference
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return prefersDark ? 'dark' : 'light';
+    return safeStorage.getItem('prayerBoard_themeManual') || 'dark';
   };
 
   const [theme, setTheme] = useState(getInitialTheme);

@@ -18,27 +18,6 @@ import { useMarkAnswered } from '../hooks/usePrayerRequests';
 import { useCommentCount } from '../hooks/useComments';
 import './PrayerRequestCard.css';
 
-const cardVariants = {
-  hidden: {
-    opacity: 0,
-    y: 40,
-    scale: 0.95,
-    rotateX: 5
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    rotateX: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 15,
-      mass: 1
-    }
-  }
-};
-
 const TEXT_CLAMP_THRESHOLD = 200;
 
 /**
@@ -128,15 +107,10 @@ const RequestDisplay = ({
   };
 
   return (
-    <m.article
-      variants={cardVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
-      transition={{ delay: index * 0.08 }}
+    <article
+      data-index={index}
       className={`prayer-card ${isAnswered ? 'answered' : ''}`}
       aria-labelledby={`prayer-author-${request.id}`}
-      style={{ perspective: 1000 }}
     >
       <header className="prayer-card-header">
         <div className="prayer-card-author">
@@ -244,20 +218,18 @@ const RequestDisplay = ({
       <AnimatePresence>
         {canMarkAnswered && showTestimonyForm && (
           <m.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
             className="prayer-card__testimony-form"
           >
             {isSuccessState ? (
               <m.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 className="testimony-success-message"
               >
-                <div className="success-icon-ring">
-                  <CheckCircle2 size={32} color="var(--color-accent-gold)" />
-                </div>
+                <CheckCircle2 size={24} color="var(--color-accent)" aria-hidden="true" />
                 <p>{t('prayerCard.answeredSuccess') || 'Praise God! Testimony saved.'}</p>
                 <Celebration isVisible={celebrate} />
               </m.div>
@@ -372,14 +344,13 @@ const RequestDisplay = ({
                     </AlertDialog.Description>
                     <div className="alert-dialog-actions">
                       <AlertDialog.Cancel asChild>
-                        <button className="action-btn" style={{ height: 'auto', padding: '10px 16px', width: 'auto' }}>
+                        <button className="action-btn action-btn--text">
                           {t('prayerCard.cancel')}
                         </button>
                       </AlertDialog.Cancel>
                       <AlertDialog.Action asChild>
                         <button
-                          className="action-btn delete"
-                          style={{ height: 'auto', padding: '10px 16px', width: 'auto' }}
+                          className="action-btn action-btn--text delete"
                           onClick={handleDelete}
                         >
                           {t('prayerCard.delete')}
@@ -430,7 +401,7 @@ const RequestDisplay = ({
         )}
         {canShare && <RippleShareButton requestId={request.id} />}
       </PrayerDetailModal>
-    </m.article>
+    </article>
   );
 };
 

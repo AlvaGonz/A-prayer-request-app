@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useParams, Link } from 'react-router-dom';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { shareAPI } from '../api';
-import { motion as m } from 'framer-motion';
 import Header from '../components/Header';
+import AnimatedCandle from '../components/AnimatedCandle';
 import RequestDisplay from '../components/RequestDisplay';
 import { usePageMeta } from '../hooks/usePageMeta';
 import './SharedPrayerPage.css';
@@ -41,43 +41,39 @@ const SharedPrayerPage = () => {
 
     if (loading) {
         return (
-            <m.div className="shared-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+            <div className="shared-page">
                 <Header />
                 <div className="shared-loading">
-                    <Loader2 size={32} className="spinner" />
+                    <Loader2 size={32} className="spinner" aria-hidden="true" />
                     <p>{t('share.loading') || t('prayerWall.loading')}</p>
                 </div>
-            </m.div>
+            </div>
         );
     }
 
     if (error) {
         return (
-            <m.div className="shared-page" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+            <div className="shared-page">
                 <Header />
                 <div className="shared-error">
-                    <AlertCircle size={48} />
-                    <h2>{t('share.notFound')}</h2>
+                    <AlertCircle size={48} aria-hidden="true" />
+                    <h1>{t('share.notFound')}</h1>
                     <p>{t(error)}</p>
-                    <Link to="/" className="shared-cta-btn">{t('share.visitWall')}</Link>
+                    <Link to="/" className="btn btn--primary shared-cta-btn">{t('share.visitWall')}</Link>
                 </div>
-            </m.div>
+            </div>
         );
     }
 
     return (
-        <m.div className="shared-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <div className="shared-page">
             <Header />
 
             <main className="shared-content">
-                <m.div
-                    className="shared-banner"
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                >
-                    <p>{t('share.title')}</p>
-                </m.div>
+                <header className="shared-banner">
+                    <AnimatedCandle size={56} className="shared-candle" />
+                    <h1>{t('share.title')}</h1>
+                </header>
 
                 <RequestDisplay
                     request={request}
@@ -96,18 +92,12 @@ const SharedPrayerPage = () => {
                     }}
                 />
 
-                {/* CTA */}
-                <m.section
-                    className="shared-cta"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.4 }}
-                >
+                <section className="shared-cta">
                     <p>{t('share.joinCta')}</p>
-                    <Link to="/register" className="shared-cta-btn">{t('share.createAccount')}</Link>
-                </m.section>
+                    <Link to="/register" className="btn btn--primary shared-cta-btn">{t('share.createAccount')}</Link>
+                </section>
             </main>
-        </m.div>
+        </div>
     );
 };
 

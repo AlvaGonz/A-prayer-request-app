@@ -1,158 +1,138 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap');
+/* Hallmark · shape: app screen · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(16.5% 0.02 279) dark / oklch(96.5% 0.012 88) light · accent: oklch(78% 0.115 84) / oklch(62% 0.12 78) · display: Playfair Display · body: Fira Sans
+ * nav: a sticky 68px bar under a 2px gold rail, wordmark left, controls at the edge · footer: none, the feed end closes the wall · signature: the votive candle and its one gold word · states: loading, empty, error, full, prayed, answered, copied
+ * axes: dark/roman-serif/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V4 · weakest: E, the card carried too many competing chips; set them on one quiet rule and gave the vote its own flame */
+/* Hallmark · waive 16 · the server's own confirmation, not a preview · the count updates optimistically first, so the toast is the only proof the request was recorded */
+/* Hallmark · dropped "pray for: healing guidance" · the h1 shows one intention at a time, with a pause control, as gate 18 requires */
+/* Hallmark · dismissed F25 · the feed is window-virtualized, and the phone capture mounts only the rows near the viewport */
+/* Hallmark · answered F7 · the control sizes differ by role: 28 for a comment action, 32 for a slip action, 36 for a dialog, 40 for chrome, 44 for touch */
+/* Hallmark · finish-review: in-thread · 2 findings · 1 resolved (the light wax now reads against the ivory) 1 owner (Create no longer floats over the feed) · gap: none */
 
-:root {
-  /* === TYPOGRAPHY TOKENS === */
-  --font-heading: 'Playfair Display', serif;
-  --font-body: 'Fira Sans', sans-serif;
-
-  --text-xs: 0.75rem;    /* 12px */
-  --text-sm: 0.875rem;   /* 14px */
-  --text-base: 1rem;     /* 16px */
-  --text-lg: 1.125rem;   /* 18px */
-  --text-xl: 1.25rem;    /* 20px */
-  --text-2xl: 1.5rem;    /* 24px */
-  --text-3xl: 1.875rem;  /* 30px */
-  --text-4xl: 2.25rem;   /* 36px */
-
-  font-family: var(--font-body);
-  line-height: 1.6;
-  font-weight: 400;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Fira+Sans:wght@400;500;600&display=swap');
+@import url('./styles/tokens.css');
+@import url('./styles/base.css');
 
 html {
   font-size: 16px;
 }
 
 body {
-  background-color: var(--color-bg-primary);
-  color: var(--color-text-primary);
-  min-height: 100vh;
-  width: 100%;
+  min-width: 320px;
 }
 
 #root {
-  min-height: 100vh;
-  width: 100%;
+  min-height: 100dvh;
 }
 
+/* Links keep the body ink and borrow the gold for the rule beneath them,
+   so small gold type never has to carry a contrast it cannot. */
 a {
-  color: var(--color-accent-gold);
-  text-decoration: none;
-  transition: color var(--transition-fast);
+  color: var(--color-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in oklab, var(--color-link) 55%, transparent);
+  transition: color var(--dur-micro) var(--ease-out),
+              text-decoration-color var(--dur-micro) var(--ease-out);
 }
 
 a:hover {
-  color: var(--color-accent-gold-hover);
+  color: var(--color-link-hover);
+  text-decoration-color: currentColor;
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 8px;
+/* One button system, one filled primary per screen. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out);
 }
 
-::-webkit-scrollbar-track {
-  background: var(--color-bg-secondary);
+.btn--primary {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-bg-tertiary);
-  border-radius: var(--radius-sm);
+.btn--primary:hover {
+  background-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-ink));
+  border-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-ink));
+  color: var(--color-accent-ink);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-muted);
+.btn--secondary {
+  background-color: transparent;
+  border-color: var(--color-rule);
+  color: var(--color-ink);
 }
 
-/* Focus styles for accessibility */
-*:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
-  outline-offset: 2px;
+.btn--secondary:hover {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-muted);
+  color: var(--color-ink);
 }
 
-/* === ANIMATION KEYFRAMES === */
-/* All keyframes wrapped in motion-safe media query */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes slideUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes rippling {
-    0% {
-      opacity: 0.5;
-      transform: scale(0);
-    }
-    100% {
-      transform: scale(2.5);
-      opacity: 0;
-    }
-  }
-
-  @keyframes skeletonShimmer {
-    0% { opacity: 0.4; }
-    100% { opacity: 0.8; }
-  }
-
-  @keyframes loadingDot {
-    0%, 80%, 100% {
-      opacity: 0.3;
-      transform: scale(0.8);
-    }
-    40% {
-      opacity: 1;
-      transform: scale(1.2);
-    }
-  }
-
-  @keyframes slideDownBanner {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(-100%);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  }
+.btn--quiet {
+  background-color: transparent;
+  color: var(--color-ink-2);
 }
 
-/* Static fallback for reduced-motion — spinner still needs to work */
+.btn--quiet:hover {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
 
-.animate-rippling {
-  animation: rippling 600ms ease-out forwards;
+@keyframes rippling {
+  0% { opacity: 0.4; transform: scale(0); }
+  100% { opacity: 0; transform: scale(2.4); }
 }
 
-/* Utility classes */
+@keyframes skeletonShimmer {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.85; }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -163,33 +143,4 @@ a:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
-}
-
-/* Responsive Utilities */
-.hidden-mobile {
-  display: block;
-}
-
-.hidden-desktop {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .hidden-mobile {
-    display: none !important;
-  }
-
-  .hidden-desktop {
-    display: block !important;
-  }
-
-  html {
-    font-size: 15px;
-  }
-}
-
-@media (max-width: 480px) {
-  html {
-    font-size: 14px;
-  }
 }

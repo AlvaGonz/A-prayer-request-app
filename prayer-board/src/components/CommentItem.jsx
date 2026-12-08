@@ -43,7 +43,7 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
         </div>
         <span className="comment-time">
           {comment.isPending ? (
-            <span className="comment-pending-mark" data-testid="pending-indicator"> (sending...)</span>
+            <span className="comment-pending-mark" data-testid="pending-indicator"> (sending…)</span>
           ) : (
             <>
               {timeAgo}
@@ -62,8 +62,8 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
               autoFocus
             />
             <div className="comment-edit-actions">
-              <button type="button" onClick={handleCancel} className="comment-cancel-btn"><X size={14} /></button>
-              <button type="button" onClick={handleSave} className="comment-save-btn"><Check size={14} /></button>
+              <button type="button" onClick={handleCancel} className="comment-cancel-btn" aria-label={t('prayerCard.cancel')}><X size={14} aria-hidden="true" /></button>
+              <button type="button" onClick={handleSave} className="comment-save-btn" aria-label={t('prayerCard.save')}><Check size={14} aria-hidden="true" /></button>
             </div>
           </div>
         ) : (
@@ -77,8 +77,9 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
             title="Edit"
             onClick={() => setIsEditing(true)}
             className="comment-edit-btn"
+            aria-label={t('prayerCard.editComment')}
           >
-            <Pencil size={14} />
+            <Pencil size={14} aria-hidden="true" />
           </button>
         )}
         {canDelete && !comment.isPending && !isEditing && (

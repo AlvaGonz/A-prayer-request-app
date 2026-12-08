@@ -1,309 +1,219 @@
-/* === CommentSection — Flat Design === */
+/* The response inside the slip: comments are a quiet conversation, not a card. */
 .comment-section {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--border-base);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .comment-section {
-    animation: slideDown 0.3s ease;
-  }
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-rule);
 }
 
 .comment-section-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
 }
 
-.comment-section-header h4 {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
+.comment-section-header h2 {
   margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: balance;
 }
 
 .close-comments {
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
   cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
 }
 
 .close-comments:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-hover-tint);
+  border-color: var(--color-rule);
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
 }
 
 .comments-list {
   max-height: 400px;
   overflow-y: auto;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-md);
 }
 
 .loading-text {
-  text-align: center;
-  color: var(--color-text-muted);
+  padding: var(--space-md) 0;
+  color: var(--color-muted);
   font-size: var(--text-sm);
-  padding: var(--space-5);
 }
 
 .empty-comments {
-  text-align: center;
-  color: var(--color-text-muted);
+  padding: var(--space-md) 0;
+  color: var(--color-muted);
   font-size: var(--text-sm);
-  padding: var(--space-6) var(--space-5);
-  font-style: italic;
-  background-color: var(--color-hover-tint);
-  border-radius: var(--radius-md);
+  line-height: 1.5;
 }
 
-/* Comment form */
 .comment-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-sm);
 }
 
-.quick-options {
+.comment-section__quick-replies {
   display: flex;
-  gap: var(--space-2);
   flex-wrap: wrap;
+  gap: var(--space-2xs);
 }
 
-.quick-option-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--color-bg-secondary);
-  border: var(--border-base);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
+.comment-section__chip {
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color var(--transition-fast),
-    background-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
 }
 
-.quick-option-btn:hover:not(:disabled) {
-  background-color: var(--gold-tint-light);
-  border-color: var(--color-accent-gold);
-  color: var(--color-accent-gold);
+.comment-section__chip:hover:not(:disabled) {
+  border-color: var(--color-muted);
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
 }
 
-.quick-option-btn:disabled {
-  opacity: 0.5;
+.comment-section__chip:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
-}
-
-.quick-option-emoji {
-  font-size: var(--text-base);
-}
-
-.quick-option-text {
-  white-space: nowrap;
 }
 
 .guest-name-input {
   width: 100%;
-  padding: var(--space-3);
-  background-color: var(--color-bg-secondary);
-  border: var(--border-base);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
+  height: 40px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  font-family: inherit;
-  transition: border-color var(--transition-fast);
+  transition: background-color var(--dur-short) var(--ease-out);
 }
 
-.guest-name-input:focus {
-  outline: none;
-  border-color: var(--color-accent-gold);
+.guest-name-input:focus-visible {
+  outline-color: var(--color-focus);
+  background-color: var(--color-paper-2);
 }
 
 .guest-name-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-muted);
 }
 
 .comment-input-row {
   display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
+  align-items: flex-end;
+  gap: var(--space-xs);
 }
 
 .comment-input-row textarea {
   flex: 1;
-  padding: var(--space-3);
-  background-color: var(--color-bg-secondary);
-  border: var(--border-base);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
-  font-size: var(--text-sm);
-  resize: none;
+  min-width: 0;
   min-height: 44px;
   max-height: 120px;
-  font-family: inherit;
-  transition: border-color var(--transition-fast);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-input);
+  outline: 2px solid transparent;
+  outline-offset: -3px;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  resize: none;
+  transition: background-color var(--dur-short) var(--ease-out);
 }
 
-.comment-input-row textarea:focus {
-  outline: none;
-  border-color: var(--color-accent-gold);
+.comment-input-row textarea:focus-visible {
+  outline-color: var(--color-focus);
+  background-color: var(--color-paper-2);
 }
 
 .comment-input-row textarea::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-muted);
 }
 
 .submit-comment-btn {
-  background-color: var(--color-accent-gold);
-  color: var(--color-bg-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity var(--transition-fast);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
 }
 
 .submit-comment-btn:hover:not(:disabled) {
-  opacity: 0.9;
+  border-color: var(--color-accent);
+  background-color: var(--gold-tint-light);
+  color: var(--color-link);
 }
 
 .submit-comment-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.login-prompt {
-  text-align: center;
-  padding: var(--space-4);
-  background-color: var(--color-bg-secondary);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  margin: 0;
-}
-
-.login-prompt a {
-  color: var(--color-accent-gold);
-  text-decoration: underline;
-}
-
-/* Removed legacy local toasts */
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    max-height: 0;
-  }
-  to {
-    opacity: 1;
-    max-height: 600px;
-  }
-}
-
-/* Comments toggle */
-.comments-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: transparent;
-  border: var(--border-base);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: border-color var(--transition-fast),
-    color var(--transition-fast),
-    background-color var(--transition-fast);
-  margin-top: var(--space-3);
-}
-
-.comments-toggle-btn:hover {
-  border-color: var(--color-accent-gold);
-  color: var(--color-accent-gold);
-  background-color: var(--gold-tint-light);
-}
-
-/* Quick replies chips */
-.comment-section__quick-replies {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-3);
-}
-
-.comment-section__chip {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-text-muted);
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  transition: background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.comment-section__chip:hover:not(:disabled),
-.comment-section__chip:active:not(:disabled) {
-  background-color: var(--color-bg-secondary);
-  border-color: var(--color-accent-gold);
-  color: var(--color-text-primary);
-}
-
-.comment-section__chip:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .comment-section__input-area {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-2xs);
 }
 
 .comment-section__char-count {
+  color: var(--color-muted);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
   text-align: right;
-  margin-top: var(--space-1);
 }
 
 .comment-section__char-count--warning {
-  color: var(--color-accent-red);
+  color: var(--color-error);
 }
 
-@media (max-width: 600px) {
-  .comment-form {
-    flex-direction: column;
-  }
-
-  .comment-input-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
+@media (max-width: 40rem) {
   .comment-input-row textarea {
     min-height: 80px;
   }
 
-  .submit-comment-btn {
-    width: 100%;
-    padding: var(--space-3);
-    justify-content: center;
+  .comment-section__chip {
+    min-height: 44px;
   }
 }

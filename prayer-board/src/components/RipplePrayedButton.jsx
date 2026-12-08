@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HeartIcon } from './ui/animated-state-icons';
+import { Flame } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePrayerResponse } from '../hooks/usePrayerResponse';
 import { useToast } from '../hooks/useToast';
@@ -8,7 +8,7 @@ import { RippleButton } from './ui/RippleButton';
 import './RipplePrayedButton.css';
 
 /**
- * RipplePrayedButton - prayer control with ripple effect and heart animation.
+ * RipplePrayedButton - prayer control: the wall's flame, lit when this viewer prays.
  * Adapter over usePrayerResponse; it only renders and reports the outcome.
  * Surfaces pass their transport: the wall's request API or a share token.
  */
@@ -50,12 +50,14 @@ const RipplePrayedButton = ({ requestId, initialCount, transport }) => {
         disabled={isPending}
         className={`ripple-prayed-button ${hasPrayed ? 'prayed' : ''} ${isPending ? 'loading' : ''}`}
         aria-label={hasPrayed ? t('prayerCard.youPrayedAria') : t('prayerCard.prayAria')}
-        rippleColor="rgba(221, 179, 104, 0.4)"
+        aria-pressed={hasPrayed}
+        rippleColor="rgba(221, 179, 104, 0.35)"
       >
-        <HeartIcon
-          size={22}
-          className={`prayed-icon ${hasPrayed ? 'animate' : ''}`}
-          isFilled={hasPrayed}
+        <Flame
+          size={18}
+          strokeWidth={2}
+          className={`prayed-icon ${hasPrayed ? 'is-lit' : ''}`}
+          aria-hidden="true"
         />
         <span className="prayed-count">{count}</span>
         <Sparkles isTriggered={showSparkles} onComplete={() => setShowSparkles(false)} />

@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { motion as m } from 'framer-motion';
+import AnimatedCandle from '../components/AnimatedCandle';
 import './AuthPages.css';
 
 const LoginPage = () => {
@@ -46,27 +46,24 @@ const LoginPage = () => {
   };
 
   return (
-    <m.div
-      className="auth-page"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-    >
-      <div className="auth-container">
-        <div className="auth-header">
+    <div className="auth-page">
+      <div className="auth-shell">
+        <aside className="auth-votive">
           <Link to="/" className="auth-logo">
             <img
               src="/icons/Prayer%20Board%20ico%20no%20background.svg"
-              alt="Prayer Board Logo"
+              alt=""
               className="logo-icon"
-              style={{ width: 58, height: 58 }}
+              width="36"
+              height="36"
             />
             <span>{t('app.title')}</span>
           </Link>
-        </div>
+          <AnimatedCandle size={112} className="auth-candle" />
+        </aside>
 
-        <div className="auth-card">
+        <div className="auth-container">
+          <div className="auth-card">
           <h1>{t('auth.loginTitle')}</h1>
           <p className="auth-subtitle">{t('auth.login')}</p>
 
@@ -115,13 +112,13 @@ const LoginPage = () => {
 
             <button
               type="submit"
-              className="auth-submit-btn"
+              className="btn btn--primary auth-submit-btn"
               disabled={isLoading}
             >
               {isLoading ? (
                 <>
-                  <Loader2 size={18} className="spinner" />
-                  {t('auth.login')}...
+                  <Loader2 size={18} className="spinner" aria-hidden="true" />
+                  {t('auth.login')}…
                 </>
               ) : (
                 t('auth.login')
@@ -138,12 +135,13 @@ const LoginPage = () => {
           </Link>
         </div>
 
-        <p className="auth-footer">
-          {t('auth.noAccount')}{' '}
-          <Link to="/register">{t('header.signup')}</Link>
-        </p>
+          <p className="auth-footer">
+            {t('auth.noAccount')}{' '}
+            <Link to="/register">{t('header.signup')}</Link>
+          </p>
+        </div>
       </div>
-    </m.div>
+    </div>
   );
 };
 

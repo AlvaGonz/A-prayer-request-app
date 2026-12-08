@@ -142,7 +142,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
             transition={{ duration: 0.3, ease: 'easeInOut' }}
           >
             <div className="comment-section-header">
-              <h4>{t('comments.title', { count: comments.length })}</h4>
+              <h2>{t('comments.title', { count: comments.length })}</h2>
               <button className="close-comments" onClick={onToggle} aria-label={t('comments.close')}>
                 <X size={18} />
               </button>

@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { Plus, Pause, Play } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
-import { motion as m } from 'framer-motion';
 import Header from '../components/Header';
+import AnimatedCandle from '../components/AnimatedCandle';
 import PrayerRequestCard from '../components/PrayerRequestCard';
 import PrayerRequestSkeleton from '../components/PrayerRequestSkeleton';
 import NewPrayerRequestForm from '../components/NewPrayerRequestForm';
@@ -16,22 +16,11 @@ import { usePageMeta } from '../hooks/usePageMeta';
 import { TextLoop } from '../components/ui/text-loop';
 import './PrayerWallPage.css';
 
-// Row container animation variants for staggered card reveals
-const rowContainerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.05
-    }
-  }
-};
-
 const PrayerWallPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [columnCount, setColumnCount] = useState(3);
   const [statusFilter, setStatusFilter] = useState('open');
+  const [loopPaused, setLoopPaused] = useState(false);
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
@@ -84,8 +73,8 @@ const PrayerWallPage = () => {
   }, [requests, columnCount]);
 
   const rowVirtualizer = useWindowVirtualizer({
-    count: hasNextPage || isFetchingNextPage ? rows.length + 1 : rows.length,
-    estimateSize: () => 280, // Approximate row height
+    count: rows.length + 1,
+    estimateSize: () => 220, // Approximate row height
     overscan: 3,
   });
 
@@ -131,21 +120,15 @@ const PrayerWallPage = () => {
   };
 
   return (
-    <m.div
-      className="prayer-wall-page"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-    >
+    <div className="prayer-wall-page">
       <Header />
 
       <main className="wall-content">
         <div className="wall-header">
           <div className="wall-intro">
-            <h1>
+            <h1 className="wall-title">
               {t('prayerWall.loopPrefix')}
-              <TextLoop interval={3}>
+              <TextLoop interval={6} paused={loopPaused}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
                 <span>{t('prayerWall.loopItems.friends')}</span>
                 <span>{t('prayerWall.loopItems.family')}</span>
@@ -198,16 +181,30 @@ const PrayerWallPage = () => {
                 <span>{t('prayerWall.loopItems.all')}</span>
               </TextLoop>
             </h1>
-            <p>{t('prayerWall.subtitle')}</p>
+            <div className="wall-subtitle-row">
+              <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
+              <button
+                type="button"
+                className="intentions-toggle"
+                onClick={() => setLoopPaused((paused) => !paused)}
+                aria-label={loopPaused ? t('prayerWall.resumeIntentions') : t('prayerWall.pauseIntentions')}
+                aria-pressed={loopPaused}
+              >
+                {loopPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
-          <button
-            className="new-request-btn"
-            onClick={() => setIsModalOpen(true)}
-          >
-            <Plus size={24} />
-            {t('prayerWall.newRequest')}
-          </button>
+          <div className="wall-votive">
+            <AnimatedCandle size={112} className="wall-candle" />
+            <button
+              className="btn btn--primary new-request-btn"
+              onClick={() => setIsModalOpen(true)}
+            >
+              <Plus size={18} aria-hidden="true" />
+              {t('prayerWall.newRequest')}
+            </button>
+          </div>
         </div>
 
         {status === 'error' && (
@@ -268,18 +265,22 @@ const PrayerWallPage = () => {
                       transform: `translateY(${virtualRow.start}px)`,
                     }}
                   >
-                    <m.div
+                    <div
                       className="virtual-row-grid"
-                      style={{ gridTemplateColumns: `repeat(${columnCount}, 1fr)` }}
-                      variants={rowContainerVariants}
-                      initial="hidden"
-                      whileInView="visible"
-                      viewport={{ once: true, margin: "-50px" }}
+                      style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
                     >
                       {isLoaderRow || (!rowItems && loading) ? (
-                        Array.from({ length: columnCount }).map((_, index) => (
-                          <PrayerRequestSkeleton key={`skel-${index}`} />
-                        ))
+                        !hasNextPage && !isFetchingNextPage && requests.length > 0 && !loading ? (
+                          <div className="feed-end-message" style={{ gridColumn: '1 / -1' }}>
+                            <span className="feed-end-divider" />
+                            <p>{t('feed.allPrayersLoaded')}</p>
+                            <span className="feed-end-divider" />
+                          </div>
+                        ) : (
+                          Array.from({ length: columnCount }).map((_, index) => (
+                            <PrayerRequestSkeleton key={`skel-${index}`} />
+                          ))
+                        )
                       ) : (
                         rowItems && rowItems.map((request, itemIndex) => {
                           return (
@@ -293,7 +294,7 @@ const PrayerWallPage = () => {
                           );
                         })
                       )}
-                    </m.div>
+                    </div>
                   </div>
                 );
               })}
@@ -317,14 +318,6 @@ const PrayerWallPage = () => {
             </div>
           )}
 
-          {/* Feed end message */}
-          {!hasNextPage && requests.length > 0 && !loading && (
-            <div className="feed-end-message">
-              <span className="feed-end-divider" />
-              <p>{t('feed.allPrayersLoaded')}</p>
-              <span className="feed-end-divider" />
-            </div>
-          )}
         </div>
       </main>
 
@@ -333,7 +326,7 @@ const PrayerWallPage = () => {
         onClose={() => setIsModalOpen(false)}
         onSuccess={handleNewRequest}
       />
-    </m.div>
+    </div>
   );
 };
 

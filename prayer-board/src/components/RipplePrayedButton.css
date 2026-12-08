@@ -1,103 +1,44 @@
-/* === RipplePrayedButton — Flat Design === */
 .ripple-prayed-button-container {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .ripple-prayed-button {
-  font-weight: 600;
-}
-
-.ripple-prayed-button .prayed-icon {
-  transition: transform var(--transition-fast);
-}
-
-.ripple-prayed-button:hover .prayed-icon {
-  transform: scale(1.1);
-}
-
-.ripple-prayed-button.prayed {
-  border-color: var(--color-accent-gold);
-  background-color: var(--gold-tint-light);
-}
-
-.ripple-prayed-button.prayed .prayed-icon {
-  color: var(--color-accent-gold);
-}
-
-.ripple-prayed-button.prayed .prayed-count {
-  color: var(--color-accent-gold);
-}
-
-.ripple-prayed-button.loading {
-  opacity: 0.8;
-  cursor: wait;
-}
-
-.prayed-count {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  text-align: center;
-}
-
-/* Prayer notification message (Global Toast) */
-.prayed-message {
-  position: fixed;
-  bottom: var(--space-8);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
-  background-color: var(--color-bg-card);
-  border: 1px solid var(--color-accent-gold);
-  border-radius: var(--radius-full);
-  z-index: 9999;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .prayed-message {
-    animation: messageSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-
-@keyframes messageSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-.prayed-message-text {
-  font-size: var(--text-sm);
-  color: var(--color-accent-gold);
   font-weight: 500;
 }
 
-.prayed-message-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-1);
-  background: none;
-  border: none;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-  transition: color var(--transition-fast),
-              background-color var(--transition-fast);
+.prayed-icon {
+  color: var(--color-muted);
+  fill: transparent;
+  transition: color var(--dur-short) var(--ease-out),
+              fill var(--dur-short) var(--ease-out);
 }
 
-.prayed-message-close:hover {
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-secondary);
+.ripple-prayed-button.prayed {
+  border-color: color-mix(in oklab, var(--color-accent) 38%, transparent);
+  background-color: var(--gold-tint-light);
+  color: var(--color-link);
+}
+
+.ripple-prayed-button.prayed:hover {
+  border-color: color-mix(in oklab, var(--color-accent) 55%, transparent);
+  background-color: var(--gold-tint-medium);
+  color: var(--color-link);
+}
+
+.ripple-prayed-button.prayed .prayed-icon {
+  color: var(--color-link);
+  fill: var(--color-link);
+}
+
+.prayed-count {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ripple-prayed-button.loading {
+  cursor: progress;
 }

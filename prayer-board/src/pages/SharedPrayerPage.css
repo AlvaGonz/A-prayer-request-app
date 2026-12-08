@@ -1,106 +1,128 @@
+/* One request, given room: the public share is a single slip on the wall. */
 .shared-page {
-  min-height: 100vh;
-  background: radial-gradient(circle at top, var(--shared-bg-top, #1a1b3a) 0%, var(--color-bg-primary) 100%);
   display: flex;
   flex-direction: column;
-}
-
-[data-theme="light"] .shared-page {
-  --shared-bg-top: #fffdf9;
-  --shared-cta-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 253, 245, 0.8) 100%);
-  --shared-banner-text: #7c6130;
-}
-
-[data-theme="dark"] .shared-page {
-  --shared-bg-top: #1a1b3a;
-  --shared-cta-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+  min-height: 100dvh;
+  background-color: var(--color-paper);
 }
 
 .shared-content {
-  flex: 1;
-  width: 100%;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-xl);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: var(--space-3xl) var(--gutter) var(--space-4xl);
 }
 
-/* Share Banner / Page Header */
 .shared-banner {
-  text-align: center;
-  padding: var(--space-6) 0;
-  margin-bottom: var(--space-2);
-}
-
-.shared-banner p {
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  color: var(--shared-banner-text, var(--color-accent-gold));
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-weight: 700;
-  margin: 0;
-}
-
-/* CTA Section */
-.shared-cta {
-  text-align: center;
-  padding: var(--space-10) var(--space-6);
-  background: var(--shared-cta-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-2xl);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-md);
+  text-align: center;
+}
+
+.shared-banner h1 {
+  max-width: 26ch;
+  color: var(--color-ink);
+  font-size: var(--text-display-s);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.shared-candle {
+  opacity: 0.95;
+}
+
+.shared-content > .prayer-card {
+  padding: var(--space-xl);
+  border: 1px solid var(--color-rule);
+  border-top: 2px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper-2);
+}
+
+.shared-content > .prayer-card::before {
+  display: none;
+}
+
+.shared-content > .prayer-card:hover {
+  border-color: var(--color-rule);
+  border-top-color: var(--color-accent);
+}
+
+.shared-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-rule);
+  text-align: center;
 }
 
 .shared-cta p {
-  color: var(--color-text-secondary);
+  max-width: 42ch;
+  color: var(--color-ink);
+  font-family: var(--font-display);
   font-size: var(--text-lg);
-  max-width: 400px;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .shared-cta-btn {
-  padding: var(--space-4) var(--space-10);
-  background: var(--color-accent-gold);
-  color: var(--color-bg-primary);
-  border-radius: var(--radius-full);
-  font-weight: 700;
-  font-size: var(--text-base);
-  text-decoration: none;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 10px 20px -5px rgba(221, 179, 104, 0.4);
+  min-height: 44px;
+  padding-inline: var(--space-lg);
 }
 
-.shared-cta-btn:hover {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 15px 25px -5px rgba(221, 179, 104, 0.5);
-}
-
-/* States */
-.shared-loading, .shared-error {
-  flex: 1;
+.shared-loading,
+.shared-error {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-6);
-  color: var(--color-text-muted);
+  gap: var(--space-md);
+  padding: var(--space-3xl) var(--space-lg);
+  color: var(--color-ink-2);
+  text-align: center;
 }
 
-/* Responsive */
-@media (max-width: 640px) {
+.shared-loading .spinner {
+  color: var(--color-accent);
+}
+
+.shared-error h1 {
+  max-width: 24ch;
+  color: var(--color-ink);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.shared-error p {
+  max-width: 44ch;
+  color: var(--color-ink-2);
+  font-size: var(--text-md);
+}
+
+.shared-error > svg {
+  color: var(--color-error);
+}
+
+@media (max-width: 40rem) {
   .shared-content {
-    padding: var(--space-4);
-    gap: var(--space-6);
+    padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+    gap: var(--space-lg);
   }
 
-  .shared-cta {
-    padding: var(--space-8) var(--space-4);
+  .shared-banner h1 {
+    font-size: var(--text-xl);
+  }
+
+  .shared-content > .prayer-card {
+    padding: var(--space-lg);
   }
 }

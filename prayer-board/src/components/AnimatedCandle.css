@@ -1,8 +1,10 @@
-/* === AnimatedCandle — Flat Design (no drop-shadow) === */
+/* Hallmark · the Prayer Board component system · see src/index.css · v2.0.0 */
+/* Hallmark · answered F7 · the control sizes differ by role: 28 for a comment action, 32 for a slip action, 36 for a dialog, 40 for chrome, 44 for touch */
 .animated-candle-container {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .animated-candle-svg {

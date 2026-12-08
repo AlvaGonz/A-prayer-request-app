@@ -1,41 +1,43 @@
-/* Language Theme Dropdown Component Styles */
-
 .language-theme-dropdown {
   position: relative;
   display: inline-block;
 }
 
-/* Trigger Button */
 .language-theme-trigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background-color: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
 }
 
-.language-theme-trigger:hover {
-  background-color: var(--color-bg-secondary);
-  border-color: var(--color-accent-gold);
-  color: var(--color-accent-gold);
+.language-theme-trigger:hover,
+.language-theme-trigger[aria-expanded="true"] {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-rule);
+  color: var(--color-ink);
 }
 
 .language-theme-trigger-content {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-xs);
 }
 
 .language-theme-trigger-with-label {
-  min-width: 100px;
   justify-content: space-between;
 }
 
@@ -44,149 +46,113 @@
 }
 
 .language-theme-code {
-  font-weight: 600;
-  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .language-theme-chevron {
-  transition: transform var(--transition-fast);
+  transition: transform var(--dur-short) var(--ease-out);
 }
 
 .language-theme-chevron-open {
   transform: rotate(180deg);
 }
 
-/* Size variants */
-.language-selector-sm {
-  padding: 6px 10px;
-  font-size: 0.8rem;
-}
-
-.language-selector-sm .language-theme-code {
-  font-size: 0.75rem;
-}
-
-.language-selector-md {
-  padding: 8px 12px;
-  font-size: 0.85rem;
-}
-
-.language-selector-lg {
-  padding: 10px 16px;
-  font-size: 0.95rem;
-}
-
-/* Backdrop for closing dropdown */
 .language-theme-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 9998;
+  z-index: calc(var(--z-dropdown) - 10);
   background: transparent;
 }
 
-/* Dropdown Menu - Compacto */
 .language-theme-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 50;
-  min-width: 100px;
-  max-width: 160px;
-  background-color: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 2px;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 2px;
+  min-width: 160px;
+  padding: var(--space-2xs);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background-color: var(--color-paper-2);
+  box-shadow: var(--shadow-raised);
 }
 
-/* Menu Item - Compacto */
+.language-theme-menu--portal {
+  position: fixed;
+  z-index: var(--z-dropdown);
+}
+
 .language-theme-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px;
-  background: transparent;
-  border: none;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
   border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
   text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
 }
 
-.language-theme-item:hover {
-  background-color: var(--color-bg-secondary);
+.language-theme-item:hover,
+.language-theme-item:focus-visible {
+  background-color: var(--color-paper-3);
 }
 
 .language-theme-item-selected {
-  background-color: var(--gold-tint-light, rgba(221, 179, 104, 0.08));
-  color: var(--color-accent-gold);
+  background-color: var(--gold-tint-light);
+  color: var(--color-ink);
+}
+
+.language-theme-item-selected svg {
+  color: var(--color-accent);
 }
 
 .language-theme-item-content {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-xs);
 }
 
 .language-theme-item-label {
   font-weight: 500;
 }
 
-/* Button Variant */
 .language-theme-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: var(--space-xs);
+  min-height: 40px;
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
   background-color: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: 0.85rem;
+  color: var(--color-ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition-fast);
 }
 
 .language-theme-button:hover {
-  background-color: var(--color-bg-secondary);
-  border-color: var(--color-accent-gold);
-  color: var(--color-accent-gold);
+  background-color: var(--color-paper-2);
+  border-color: var(--color-muted);
+  color: var(--color-ink);
 }
 
-/* Portalized menu - fixed position to escape overflow contexts */
-.language-theme-menu--portal {
-  position: fixed;
-  z-index: 9999;
-}
-
-/* Mobile Responsive */
-@media (max-width: 600px) {
+@media (max-width: 48rem) {
   .language-theme-trigger {
-    padding: 6px 10px;
-  }
-
-  .language-theme-trigger-with-label {
-    min-width: auto;
+    min-height: 44px;
   }
 
   .language-theme-label {
     display: none;
-  }
-
-  .language-theme-menu {
-    right: 0;
-    min-width: 120px;
-  }
-
-  .language-theme-item {
-    padding: 6px 10px;
-    font-size: 0.8rem;
   }
 }
