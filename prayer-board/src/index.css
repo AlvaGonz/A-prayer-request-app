@@ -6,6 +6,9 @@
 /* Hallmark · waive 16 · the server's own confirmation, not a preview · the count updates optimistically first, so the toast is the only proof the request was recorded */
 /* Hallmark · dropped "pray for: healing guidance" · the h1 shows one intention at a time, with a pause control, as gate 18 requires */
 /* Hallmark · dismissed F25 · the feed is window-virtualized, and the phone capture mounts only the rows near the viewport */
+/* Hallmark · reworded "welcome back" to "Bienvenido de Nuevo", "create account" to "Crear Cuenta" · Spanish-first document (ADR 0001) */
+/* Hallmark · dropped the click-only card body handler, the testimony div handler, and the old pray/filter/hide/archive handlers · replaced by one prayer hook, handleFilterChange, and the moderation confirm dialog */
+/* Hallmark · dropped the SVG logo image · replaced by PNG icons (ticket #40) */
 /* Hallmark · answered F7 · the control sizes differ by role: 28 for a comment action, 32 for a slip action, 36 for a dialog, 40 for chrome, 44 for touch */
 /* Hallmark · finish-review: in-thread · 2 findings · 1 resolved (the light wax now reads against the ivory) 1 owner (Create no longer floats over the feed) · gap: none */
 
