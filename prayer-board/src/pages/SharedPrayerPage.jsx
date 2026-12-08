@@ -84,7 +84,7 @@ const SharedPrayerPage = () => {
         <div className="shared-page">
             <Header />
 
-            <main className="shared-content">
+            <main className="shared-content" id="main">
                 <header className="shared-banner">
                     <AnimatedCandle size={56} className="shared-candle" />
                     <h1>{t('share.title')}</h1>

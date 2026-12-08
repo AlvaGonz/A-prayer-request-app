@@ -12,14 +12,17 @@ export const ToastProvider = ({ children }) => {
   const showToast = useCallback((message, type = 'info', duration = 4000) => {
     // Generate unique ID without relying on crypto just in case
     const id = Date.now().toString(36) + Math.random().toString(36).substring(2);
-    
-    const newToast = { id, message, type, duration };
-    setToasts(prev => [...prev, newToast]);
 
-    if (duration > 0) {
+    // Errors stay until dismissed; everything else times out. Cap the stack so
+    // a burst of messages cannot bury the page.
+    const effectiveDuration = type === 'error' ? 0 : duration;
+    const newToast = { id, message, type, duration: effectiveDuration };
+    setToasts(prev => [...prev, newToast].slice(-3));
+
+    if (effectiveDuration > 0) {
       setTimeout(() => {
         removeToast(id);
-      }, duration);
+      }, effectiveDuration);
     }
   }, [removeToast]);
 

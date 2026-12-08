@@ -299,5 +299,8 @@
     "dark": "Dark",
     "light": "Light",
     "toggle": "Switch to {{theme}} theme"
+  },
+  "offline": {
+    "message": "You're offline. You can read what is already loaded; changes will fail until you reconnect."
   }
 }

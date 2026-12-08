@@ -164,3 +164,16 @@ a:hover {
 .skip-link:focus-visible {
   transform: translateY(0);
 }
+
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky-nav);
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background-color: var(--color-paper-3);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+

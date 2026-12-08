@@ -8,6 +8,7 @@ import { ToastProvider } from './context/ToastProvider';
 import ErrorBoundary from './components/ErrorBoundary';
 import SiteFooter from './components/SiteFooter';
 import PrayerWallPage from './pages/PrayerWallPage';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import './styles/themes.css';
 
 const SharedPrayerPage = lazy(() => import('./pages/SharedPrayerPage'));
@@ -54,6 +55,17 @@ function SkipLink() {
   );
 }
 
+function OfflineBanner() {
+  const online = useOnlineStatus();
+  const { t } = useTranslation();
+  if (online) return null;
+  return (
+    <div className="offline-banner" role="status">
+      {t('offline.message')}
+    </div>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -62,6 +74,7 @@ function App() {
           <AuthProvider>
             <Router>
               <SkipLink />
+              <OfflineBanner />
               <AnimatedRoutes />
               <SiteFooter />
             </Router>

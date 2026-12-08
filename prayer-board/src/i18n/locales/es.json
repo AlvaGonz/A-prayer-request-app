@@ -299,5 +299,8 @@
     "copyError": "El enlace se creó pero no se pudo copiar. Inténtalo de nuevo.",
     "text": "Alguien está pidiendo oración. ¿Orarías con ellos?",
     "titleArg": "Petición de Oración"
+  },
+  "offline": {
+    "message": "Sin conexión. Puedes leer lo que ya está cargado; los cambios fallarán hasta que vuelvas a conectarte."
   }
 }

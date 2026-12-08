@@ -241,7 +241,7 @@ const TrustPages = ({ page }) => {
   return (
     <div className="trust-page">
       <Header />
-      <main className="trust-content">
+      <main className="trust-content" id="main">
         <header className="trust-header">
           <h1 className="trust-title">{entry.heading}</h1>
           {entry.updated && <p className="trust-updated">Última actualización: {entry.updated}</p>}

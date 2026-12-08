@@ -7,10 +7,12 @@ import './ToastContainer.css';
 const ToastContainer = ({ toasts, removeToast }) => {
   const { t } = useTranslation();
   return (
-    <div className="global-toast-container" aria-live="polite" aria-atomic="true">
+    // Each toast owns its announcement role; a live region here would speak twice.
+    <div className="global-toast-container">
       <AnimatePresence>
         {toasts.map((toast) => {
           const Icon = getIconForType(toast.type);
+          const urgent = toast.type === 'error' || toast.type === 'warning';
 
           return (
             <m.div
@@ -20,7 +22,7 @@ const ToastContainer = ({ toasts, removeToast }) => {
               exit={{ opacity: 0, y: 20, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 400, damping: 25, bounce: 0 }}
               className={`toast-notification toast-${toast.type}`}
-              role="alert"
+              role={urgent ? 'alert' : 'status'}
             >
               <div className="toast-icon-wrapper">
                 <Icon size={20} className="toast-icon" />
