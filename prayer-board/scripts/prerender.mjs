@@ -121,7 +121,7 @@ export function buildFallbackHtml(requests = []) {
       </div>
     </div>
   </header>
-  <main class="wall-content">
+  <main class="wall-content" id="main">
     <div class="wall-header">
       <div class="wall-intro">
         <h1 class="wall-title">${escapeHtml(H1)}</h1>
@@ -137,9 +137,8 @@ export function buildFallbackHtml(requests = []) {
 
 export function buildTrustFallbackHtml(entry) {
   return `
-  <main class="trust-content">
+  <main class="trust-content" id="main">
     <header class="trust-header">
-      <p class="trust-eyebrow">Prayer Board</p>
       <h1 class="trust-title">${escapeHtml(entry.heading)}</h1>
     </header>
     <div class="trust-body">

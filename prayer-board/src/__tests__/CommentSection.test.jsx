@@ -128,7 +128,7 @@ describe('CommentSection - UI Logic', () => {
     expect(screen.getByText('comments.title:1')).toBeInTheDocument();
   });
 
-  it('clears comment input immediately on submit (Optimistic UX)', async () => {
+  it('clears the comment input after a successful send', async () => {
     commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
     commentsAPI.create.mockResolvedValue({
       comment: comment('new-1', 'Opti comment'),
@@ -207,18 +207,57 @@ describe('CommentSection - UI Logic', () => {
     }));
   });
 
-  it('delete removes the comment from the rendered list', async () => {
+  it('labels the guest name and comment fields', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+
+    await renderSection();
+
+    expect(screen.getByLabelText('comments.namePlaceholder').id).toMatch(/^guest-name-/);
+    expect(screen.getByLabelText('comments.placeholder').id).toMatch(/^new-comment-/);
+  });
+
+  it('keeps the comment draft and refocuses it when sending fails', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    commentsAPI.create.mockRejectedValue(
+      Object.assign(new Error('offline'), { statusCode: 500 })
+    );
+
+    await renderSection();
+    await submitComment('Keep these words');
+
+    await waitFor(() => {
+      expect(screen.getByDisplayValue('Keep these words')).toBeInTheDocument();
+    });
+    expect(screen.getByPlaceholderText('comments.placeholder')).toHaveFocus();
+  });
+
+  it('remembers the guest display name across mounts', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+
+    const first = await renderSection();
+    fireEvent.change(screen.getByLabelText('comments.namePlaceholder'), {
+      target: { value: 'Maria' },
+    });
+    first.unmount();
+
+    await renderSection();
+    expect(screen.getByLabelText('comments.namePlaceholder')).toHaveValue('Maria');
+  });
+
+  it('delete removes the comment from the rendered list after confirmation', async () => {
     commentsAPI.getByRequest.mockResolvedValue({
       comments: [comment('1', 'Delete me')],
     });
     commentsAPI.delete.mockResolvedValue({ message: 'Comment removed' });
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     await renderSection();
     await screen.findByText('Delete me');
 
     await act(async () => {
       fireEvent.click(screen.getByLabelText('comments.deleteAria'));
+    });
+    await act(async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'comments.delete' }));
     });
 
     await waitFor(() => {

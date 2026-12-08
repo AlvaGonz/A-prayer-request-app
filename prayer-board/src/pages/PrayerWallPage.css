@@ -35,12 +35,12 @@
 }
 
 .wall-title .text-loop-item {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .wall-intentions {
   margin-top: var(--space-sm);
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 500;
@@ -48,7 +48,7 @@
 }
 
 .wall-intentions .text-loop-item {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .wall-subtitle-row {
@@ -56,6 +56,12 @@
   align-items: center;
   gap: var(--space-sm);
   margin-top: var(--space-md);
+}
+
+.intentions-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2xs);
 }
 
 .wall-subtitle {
@@ -156,7 +162,8 @@
 /* Filters */
 .wall-filters {
   display: flex;
-  gap: var(--space-lg);
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
   margin-bottom: var(--space-lg);
   border-bottom: 1px solid var(--color-rule);
 }
@@ -250,6 +257,10 @@
   font-size: var(--text-2xl);
   font-weight: 500;
   line-height: 1.2;
+}
+
+.empty-state__cta {
+  margin-top: var(--space-lg);
 }
 
 .loading-state {
@@ -379,7 +390,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intentions-toggle {
+  .intentions-toggle--pause {
     display: none;
   }
 

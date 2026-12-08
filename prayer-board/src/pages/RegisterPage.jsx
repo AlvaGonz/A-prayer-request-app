@@ -6,6 +6,8 @@ import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AnimatedCandle from '../components/AnimatedCandle';
+import LanguageSelector from '../components/LanguageSelector';
+import ThemeToggle from '../components/ThemeToggle';
 import './AuthPages.css';
 
 const RegisterPage = () => {
@@ -14,6 +16,7 @@ const RegisterPage = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -88,13 +91,17 @@ const RegisterPage = () => {
           <AnimatedCandle size={112} className="auth-candle" />
         </aside>
 
-        <div className="auth-container">
+        <main id="main" className="auth-container">
+          <div className="auth-tools">
+            <LanguageSelector />
+            <ThemeToggle />
+          </div>
           <div className="auth-card">
           <h1>{t('auth.registerTitle')}</h1>
           <p className="auth-subtitle">{t('header.signup')}</p>
 
           {error && (
-            <div className="auth-error">
+            <div className="auth-error" role="alert">
               {error}
             </div>
           )}
@@ -146,7 +153,7 @@ const RegisterPage = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   <EyeToggleIcon size={20} isHidden={!showPassword} />
                 </button>
@@ -160,16 +167,26 @@ const RegisterPage = () => {
               <label htmlFor="confirmPassword">
                 {t('auth.confirmPassword') || 'Confirm Password'}
               </label>
-              <input
-                type="password"
-                id="confirmPassword"
-                name="confirmPassword"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder={t('auth.confirmPasswordPlaceholder') || 'Repeat your password'}
-                required
-                disabled={isLoading}
-              />
+              <div className="password-input">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={t('auth.confirmPasswordPlaceholder') || 'Repeat your password'}
+                  required
+                  disabled={isLoading}
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                >
+                  <EyeToggleIcon size={20} isHidden={!showConfirmPassword} />
+                </button>
+              </div>
             </div>
 
             <button
@@ -200,7 +217,7 @@ const RegisterPage = () => {
           <p className="auth-footer">
             {t('auth.hasAccount')} <Link to="/login">{t('header.login')}</Link>
           </p>
-        </div>
+        </main>
       </div>
     </div>
   );

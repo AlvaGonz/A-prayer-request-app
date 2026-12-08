@@ -21,11 +21,20 @@ const RippleShareButton = ({ requestId }) => {
     const handleShare = async (e) => {
         if (e) e.stopPropagation();
         setLoading(true);
+
+        let fullUrl;
         try {
             // Generate share link via API to get proper shareToken
             const data = await shareAPI.generateLink(requestId);
-            const fullUrl = `${window.location.origin}${data.shareUrl}`;
+            fullUrl = `${window.location.origin}${data.shareUrl}`;
+        } catch (error) {
+            console.error('Share link creation failed:', error);
+            showToast(t('share.error'), 'error');
+            setLoading(false);
+            return;
+        }
 
+        try {
             // Try native share first (mobile), fallback to clipboard
             if (navigator.share) {
                 await navigator.share({
@@ -42,8 +51,8 @@ const RippleShareButton = ({ requestId }) => {
         } catch (error) {
             // User cancelled share or clipboard failed
             if (error.name !== 'AbortError') {
-                console.error('Share failed:', error);
-                showToast(t('share.error'), 'error');
+                console.error('Share/copy failed:', error);
+                showToast(t('share.copyError'), 'error');
             }
         } finally {
             setLoading(false);

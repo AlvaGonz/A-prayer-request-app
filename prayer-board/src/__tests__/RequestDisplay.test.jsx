@@ -23,7 +23,8 @@ vi.mock('../hooks/useToast', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key) => key,
+    t: (key, options) =>
+      options?.count !== undefined ? `${key}:${options.count}` : key,
     i18n: { language: 'en' },
   }),
 }));
@@ -139,7 +140,7 @@ describe('RequestDisplay capabilities', () => {
 
     expect(screen.getByTestId('mark-answered-btn')).toBeInTheDocument();
     expect(screen.getByLabelText('share.ariaLabel')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'prayerCard.prayAria' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'prayerCard.prayAria:7' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'comments.show' })).toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
   });
@@ -150,7 +151,7 @@ describe('RequestDisplay capabilities', () => {
     expect(screen.queryByTestId('mark-answered-btn')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('share.ariaLabel')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'prayerCard.prayAria' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'prayerCard.prayAria:7' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'comments.show' })).toBeInTheDocument();
   });
 

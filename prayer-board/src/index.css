@@ -143,3 +143,24 @@ a:hover {
   white-space: nowrap;
   border-width: 0;
 }
+
+/* First focusable element on every route: hidden until it takes focus. */
+.skip-link {
+  position: fixed;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  z-index: calc(var(--z-toast) + 1);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-control);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}

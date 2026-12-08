@@ -49,7 +49,7 @@ const RipplePrayedButton = ({ requestId, initialCount, transport }) => {
         onClick={handlePray}
         disabled={isPending}
         className={`ripple-prayed-button ${hasPrayed ? 'prayed' : ''} ${isPending ? 'loading' : ''}`}
-        aria-label={hasPrayed ? t('prayerCard.youPrayedAria') : t('prayerCard.prayAria')}
+        aria-label={hasPrayed ? t('prayerCard.youPrayedAria', { count }) : t('prayerCard.prayAria', { count })}
         aria-pressed={hasPrayed}
         rippleColor="rgba(221, 179, 104, 0.35)"
       >

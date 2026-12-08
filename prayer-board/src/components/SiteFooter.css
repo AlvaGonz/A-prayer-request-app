@@ -23,7 +23,9 @@
 }
 
 .site-footer-links a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   padding-block: 4px;
   color: var(--color-ink-2);
   font-size: var(--text-sm);

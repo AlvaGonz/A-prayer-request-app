@@ -19,6 +19,7 @@ Object.defineProperty(window, 'matchMedia', {
 
 // Mock scrollIntoView for jsdom
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
+window.scrollTo = vi.fn();
 
 // Global mocks for every test
 beforeEach(() => {

@@ -10,6 +10,7 @@ export function TextLoop({
     variants,
     onIndexChange,
     paused = false,
+    advance = 0,
 }) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
@@ -17,6 +18,8 @@ export function TextLoop({
     const reduceMotion = useReducedMotion();
     const items = Children.toArray(children);
     const isPaused = paused || isHovered || isFocused || reduceMotion;
+    // A manual "next" is an offset, so it never fights the autoplay timer.
+    const visibleIndex = items.length ? (currentIndex + advance) % items.length : 0;
 
     useEffect(() => {
         if (isPaused) return undefined;
@@ -48,7 +51,7 @@ export function TextLoop({
         >
             <AnimatePresence initial={false} mode="wait">
                 <motion.span
-                    key={currentIndex}
+                    key={visibleIndex}
                     initial={reduceMotion ? false : 'initial'}
                     animate="animate"
                     exit="exit"
@@ -56,7 +59,7 @@ export function TextLoop({
                     variants={variants || motionVariants}
                     className="text-loop-item"
                 >
-                    {items[currentIndex]}
+                    {items[visibleIndex]}
                 </motion.span>
             </AnimatePresence>
         </div>

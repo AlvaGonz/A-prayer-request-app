@@ -27,6 +27,7 @@ colors:
   daylight-muted: "oklch(47% 0.02 280)"
   daylight-rule: "oklch(82% 0.015 85)"
   daylight-gold: "oklch(62% 0.12 78)"
+  daylight-gold-text: "oklch(47% 0.11 72)"
 typography:
   display:
     fontFamily: "Playfair Display, Georgia, serif"
@@ -188,7 +189,7 @@ A warm votive gold against a violet-black sanctuary, with ivory for reading and 
 - **Soft Ivory** (oklch(82% 0.015 85)): secondary text, action labels, testimony.
 - **Muted Stone** (oklch(69% 0.014 82)): timestamps, placeholders, counts, disabled-adjacent meta, input borders.
 - **Hairline** (oklch(32% 0.02 279)): every 1px rule that draws structure.
-- **Daylight Paper** (oklch(96.5% 0.012 88)) / **Daylight Paper Raised** (oklch(93.5% 0.014 88)) / **Daylight Ink** (oklch(24% 0.03 280)) / **Daylight Muted** (oklch(47% 0.02 280)) / **Daylight Rule** (oklch(82% 0.015 85)) / **Daylight Gold** (oklch(62% 0.12 78)): the `[data-theme="light"]` counterpart of the same roles.
+- **Daylight Paper** (oklch(96.5% 0.012 88)) / **Daylight Paper Raised** (oklch(93.5% 0.014 88)) / **Daylight Ink** (oklch(24% 0.03 280)) / **Daylight Muted** (oklch(47% 0.02 280)) / **Daylight Rule** (oklch(82% 0.015 85)) / **Daylight Gold** (oklch(62% 0.12 78)): the `[data-theme="light"]` counterpart of the same roles. Daylight Gold keeps its job on borders, fills and icons; text-sized gold in daylight uses Daylight Gold Text (oklch(47% 0.11 72), 6.30:1 on paper) through `--color-accent-text`.
 
 ### Named Rules
 **The One Flame Rule.** Gold marks the sacred and the active: one filled gold primary per screen, and gold never becomes a background wash for reading. Its rarity is the point.

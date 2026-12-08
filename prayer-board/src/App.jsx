@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastProvider';
@@ -44,6 +45,15 @@ function AnimatedRoutes() {
   );
 }
 
+function SkipLink() {
+  const { t } = useTranslation();
+  return (
+    <a className="skip-link" href="#main">
+      {t('common.skipToContent')}
+    </a>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -51,6 +61,7 @@ function App() {
         <ToastProvider>
           <AuthProvider>
             <Router>
+              <SkipLink />
               <AnimatedRoutes />
               <SiteFooter />
             </Router>

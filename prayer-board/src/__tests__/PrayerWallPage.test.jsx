@@ -142,6 +142,21 @@ describe('PrayerWallPage - Answered Prayers Section', () => {
     });
   });
 
+  it('moves the filter selection with arrow keys and wires the tabpanel', async () => {
+    renderComponent();
+    const pendingTab = screen.getByRole('tab', { name: 'prayerWall.filterPending' });
+
+    fireEvent.keyDown(pendingTab, { key: 'ArrowRight' });
+
+    await waitFor(() => {
+      expect(mockUsePrayerRequests).toHaveBeenCalledWith('answered');
+    });
+    const answeredTab = screen.getByRole('tab', { name: 'prayerWall.filterAnswered' });
+    expect(answeredTab).toHaveFocus();
+    expect(answeredTab).toHaveAttribute('aria-controls', 'prayer-feed');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'filter-tab-answered');
+  });
+
   it('display visual badge logic is present via mocked requests', async () => {
     // Force mount the Answered view so the card gets rendered with the 'answered' state
     mockUsePrayerRequests.mockImplementation(() => {

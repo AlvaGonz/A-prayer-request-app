@@ -7,13 +7,17 @@
     "allPrayersLoaded": "Has visto todas las oraciones 🙏"
   },
   "common": {
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "closeNotification": "Cerrar notificación",
+    "skipToContent": "Saltar al contenido principal"
   },
   "header": {
     "login": "Iniciar Sesión",
     "signup": "Registrarse",
     "logout": "Cerrar Sesión",
-    "admin": "Admin"
+    "admin": "Admin",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "prayerWall": {
     "title": "Muro de oración comunitario",
@@ -72,14 +76,22 @@
       "mission": "Las naciones"
     },
     "newRequest": "Nueva Petición",
+    "nextIntention": "Siguiente intención de oración",
     "loadMore": "Cargar Más",
     "loading": "Cargando peticiones de oración…",
     "pauseIntentions": "Pausar las intenciones de oración",
     "resumeIntentions": "Reanudar las intenciones de oración",
     "empty": "No hay peticiones de oración aún. ¡Sé el primero en compartir!",
+    "emptyAnswered": "Aún no hay oraciones respondidas. Cuando una petición sea respondida, su testimonio aparecerá aquí.",
+    "emptyArchived": "No hay peticiones archivadas.",
+    "emptyHidden": "No hay peticiones ocultas.",
+    "posted": "Tu petición de oración ha sido compartida.",
     "retry": "Reintentar",
     "filterPending": "Pendientes",
-    "filterAnswered": "Respondidas"
+    "filterAnswered": "Respondidas",
+    "filterHidden": "Ocultas",
+    "filterArchived": "Archivadas",
+    "filtersAria": "Filtros de oración"
   },
   "prayerCard": {
     "anonymous": "Anónimo",
@@ -91,14 +103,21 @@
     "addComment": "Agregar comentario",
     "markAnswered": "Marcar Respondida",
     "hide": "Ocultar petición",
+    "hideConfirm": "¿Ocultar esta petición del muro?",
     "archive": "Archivar petición",
+    "archiveConfirm": "¿Archivar esta petición?",
+    "confirm": "Confirmar",
+    "restore": "Restaurar petición",
+    "moderationGroup": "Acciones de la petición",
     "delete": "Eliminar petición",
     "deleteConfirm": "¿Estás seguro de que quieres eliminar esta petición de oración?",
+    "deleteWarning": "Esta acción no se puede deshacer.",
+    "moderationWarning": "Puedes restaurarla después desde el filtro Ocultas o Archivadas.",
     "editComment": "Editar comentario",
     "hideComments": "Ocultar comentarios",
     "showComments": "Mostrar {{count}} comentarios",
-    "youPrayedAria": "Has orado por esta petición",
-    "prayAria": "Orar por esta petición",
+    "youPrayedAria": "Has orado por esta petición, {{count}} oraciones",
+    "prayAria": "Ora por esta petición, {{count}} oraciones",
     "testimony": "Testimonio",
     "testimonyPlaceholder": "Comparte cómo Dios respondió esta oración (opcional)…",
     "save": "Guardar",
@@ -127,6 +146,8 @@
     "rate_limit": "Has compartido mucho amor 💛 Gracias",
     "load_more": "Ver más comentarios",
     "error_send": "No se pudo enviar. Intenta de nuevo.",
+    "hide": "Ocultar comentarios",
+    "show": "Mostrar comentarios",
     "quick": {
       "praying": "🙏 Orando por ti",
       "strength": "💪 Dios te fortalece",
@@ -143,6 +164,7 @@
     "guestNoticeWithLink": "Estás publicando como invitado. Tu petición aparecerá como “Anónimo.” <1>Crea una cuenta</1> para publicar con tu nombre.",
     "privacyNotice": "Tu petición será visible para todos en el muro de oración.",
     "cancel": "Cancelar",
+    "discardConfirm": "¿Descartar el borrador de esta petición?",
     "submit": "Compartir Petición",
     "submitting": "Publicando…",
     "minChars": "Mínimo 10 caracteres requeridos",
@@ -153,6 +175,7 @@
       "step1": "Escribir",
       "step2": "Identidad",
       "step3": "Revisar",
+      "stepsAria": "Pasos de creación",
       "back": "Atrás",
       "next": "Siguiente",
       "summary": "Resumen",
@@ -199,6 +222,12 @@
     "profileTitle": "Ajustes del Perfil",
     "profileUpdateSuccess": "¡Perfil actualizado con éxito!",
     "profileUpdateError": "Error al actualizar el perfil",
+    "roles": {
+      "member": "Miembro",
+      "admin": "Administrador"
+    },
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "nameUpdateLabel": "Nombre para Mostrar",
     "emailUpdateLabel": "Correo Electrónico",
     "updateProfileBtn": "Actualizar Perfil",
@@ -225,6 +254,14 @@
     "creating": "Error al crear la petición. Por favor intenta de nuevo.",
     "generic": "Algo salió mal. Por favor intenta de nuevo.",
     "pray": "No se pudo registrar tu oración. Por favor intenta de nuevo."
+  },
+  "footer": {
+    "about": "Acerca de",
+    "contact": "Contacto",
+    "moderation": "Moderación",
+    "navAria": "Enlaces del sitio",
+    "privacy": "Privacidad",
+    "terms": "Términos"
   },
   "errorBoundary": {
     "title": "Algo salió mal",
@@ -259,6 +296,7 @@
     "visitWall": "Visitar el Muro de Oración",
     "ariaLabel": "Compartir petición de oración",
     "error": "Error al generar el enlace",
+    "copyError": "El enlace se creó pero no se pudo copiar. Inténtalo de nuevo.",
     "text": "Alguien está pidiendo oración. ¿Orarías con ellos?",
     "titleArg": "Petición de Oración"
   }

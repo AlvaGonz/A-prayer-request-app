@@ -226,7 +226,9 @@ const TrustPages = ({ page }) => {
   const entry = TRUST_ROUTES[page] || TRUST_ROUTES.about;
 
   // The copy on these pages is Spanish-only, so the document language is Spanish
-  // regardless of the UI locale the visitor picked.
+  // regardless of the UI locale the visitor picked. English trust pages are
+  // deferred: Spanish-first is the accepted document decision (ADR 0001) and the
+  // owner was unavailable to approve translating legal copy.
   usePageMeta({
     title: entry.title,
     description: entry.description,
@@ -241,7 +243,6 @@ const TrustPages = ({ page }) => {
       <Header />
       <main className="trust-content">
         <header className="trust-header">
-          <p className="trust-eyebrow">Prayer Board</p>
           <h1 className="trust-title">{entry.heading}</h1>
           {entry.updated && <p className="trust-updated">Última actualización: {entry.updated}</p>}
         </header>

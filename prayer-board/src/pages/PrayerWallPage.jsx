@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Pause, Play } from 'lucide-react';
+import { Plus, Pause, Play, SkipForward } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import Header from '../components/Header';
@@ -21,6 +21,7 @@ const PrayerWallPage = () => {
   const [columnCount, setColumnCount] = useState(3);
   const [statusFilter, setStatusFilter] = useState('open');
   const [loopPaused, setLoopPaused] = useState(false);
+  const [intentionAdvance, setIntentionAdvance] = useState(0);
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
@@ -50,6 +51,23 @@ const PrayerWallPage = () => {
   }, [data]);
 
   const loading = status === 'pending';
+  const isAdmin = user?.role === 'admin';
+
+  useEffect(() => {
+    if (error) console.error('Prayer wall load failed:', error);
+  }, [error]);
+
+  const filterTabs = useMemo(() => {
+    const tabs = [
+      { id: 'open', label: t('prayerWall.filterPending') },
+      { id: 'answered', label: t('prayerWall.filterAnswered') },
+    ];
+    if (isAdmin) {
+      tabs.push({ id: 'hidden', label: t('prayerWall.filterHidden') });
+      tabs.push({ id: 'archived', label: t('prayerWall.filterArchived') });
+    }
+    return tabs;
+  }, [t, isAdmin]);
 
   // --- Virtualization Layout Logic ---
   useEffect(() => {
@@ -101,6 +119,7 @@ const PrayerWallPage = () => {
   // --- Custom Mutation Handlers ---
   const handleNewRequest = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() });
+    showToast(t('prayerWall.posted'), 'success');
   };
 
   const handleUpdateStatus = async (requestId, reqStatus) => {
@@ -119,17 +138,44 @@ const PrayerWallPage = () => {
     });
   };
 
+  const handleFilterChange = (nextFilter) => {
+    if (nextFilter === statusFilter) return;
+    setStatusFilter(nextFilter);
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleTabKeyDown = (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const current = filterTabs.findIndex((tab) => tab.id === statusFilter);
+    let next = current;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = filterTabs.length - 1;
+    else if (event.key === 'ArrowRight') next = (current + 1) % filterTabs.length;
+    else next = (current - 1 + filterTabs.length) % filterTabs.length;
+    handleFilterChange(filterTabs[next].id);
+    document.getElementById(`filter-tab-${filterTabs[next].id}`)?.focus();
+  };
+
+  const emptyCopy = {
+    open: t('prayerWall.empty'),
+    answered: t('prayerWall.emptyAnswered'),
+    hidden: t('prayerWall.emptyHidden'),
+    archived: t('prayerWall.emptyArchived'),
+  }[statusFilter] || t('prayerWall.empty');
+  const isModerationFilter = statusFilter === 'hidden' || statusFilter === 'archived';
+
   return (
     <div className="prayer-wall-page">
       <Header />
 
-      <main className="wall-content">
+      <main className="wall-content" id="main">
         <div className="wall-header">
           <div className="wall-intro">
             <h1 className="wall-title">{t('prayerWall.title')}</h1>
             <div className="wall-intentions">
               {t('prayerWall.loopPrefix')}
-              <TextLoop interval={6} paused={loopPaused}>
+              <TextLoop interval={6} paused={loopPaused} advance={intentionAdvance}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
                 <span>{t('prayerWall.loopItems.friends')}</span>
                 <span>{t('prayerWall.loopItems.family')}</span>
@@ -184,15 +230,25 @@ const PrayerWallPage = () => {
             </div>
             <div className="wall-subtitle-row">
               <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
-              <button
-                type="button"
-                className="intentions-toggle"
-                onClick={() => setLoopPaused((paused) => !paused)}
-                aria-label={loopPaused ? t('prayerWall.resumeIntentions') : t('prayerWall.pauseIntentions')}
-                aria-pressed={loopPaused}
-              >
-                {loopPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-              </button>
+              <div className="intentions-controls">
+                <button
+                  type="button"
+                  className="intentions-toggle"
+                  onClick={() => setIntentionAdvance((step) => step + 1)}
+                  aria-label={t('prayerWall.nextIntention')}
+                >
+                  <SkipForward size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="intentions-toggle intentions-toggle--pause"
+                  onClick={() => setLoopPaused((paused) => !paused)}
+                  aria-label={loopPaused ? t('prayerWall.resumeIntentions') : t('prayerWall.pauseIntentions')}
+                  aria-pressed={loopPaused}
+                >
+                  {loopPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -209,37 +265,61 @@ const PrayerWallPage = () => {
         </div>
 
         {status === 'error' && (
-          <div className="error-banner">
-            {error?.message || t('errors.loading')}
+          <div className="error-banner" role="alert">
+            <span>{t('errors.loading')}</span>
             <button onClick={() => queryClient.invalidateQueries({ queryKey: queryKeys.allPrayerRequests() })}>
               {t('prayerWall.retry')}
             </button>
           </div>
         )}
 
-        <div className="wall-filters" role="tablist">
-          <button
-            className={`filter-tab ${statusFilter === 'open' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('open')}
-            role="tab"
-            aria-selected={statusFilter === 'open'}
-          >
-            {t('prayerWall.filterPending')}
-          </button>
-          <button
-            className={`filter-tab ${statusFilter === 'answered' ? 'active' : ''}`}
-            onClick={() => setStatusFilter('answered')}
-            role="tab"
-            aria-selected={statusFilter === 'answered'}
-          >
-            {t('prayerWall.filterAnswered')}
-          </button>
+        <p className="sr-only" role="status">
+          {loading ? t('prayerWall.loading') : ''}
+        </p>
+
+        <div
+          className="wall-filters"
+          role="tablist"
+          aria-label={t('prayerWall.filtersAria')}
+          onKeyDown={handleTabKeyDown}
+        >
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.id}
+              id={`filter-tab-${tab.id}`}
+              type="button"
+              className={`filter-tab ${statusFilter === tab.id ? 'active' : ''}`}
+              onClick={() => handleFilterChange(tab.id)}
+              role="tab"
+              aria-selected={statusFilter === tab.id}
+              aria-controls="prayer-feed"
+              tabIndex={statusFilter === tab.id ? 0 : -1}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        <div className="requests-container">
+        <div
+          className="requests-container"
+          id="prayer-feed"
+          role="tabpanel"
+          aria-labelledby={`filter-tab-${statusFilter}`}
+          aria-busy={loading || isFetchingNextPage}
+        >
           {requests.length === 0 && !loading ? (
             <div className="empty-state">
-              <p>{t('prayerWall.empty')}</p>
+              <p>{emptyCopy}</p>
+              {!isModerationFilter && (
+                <button
+                  type="button"
+                  className="btn btn--secondary empty-state__cta"
+                  onClick={() => setIsModalOpen(true)}
+                >
+                  <Plus size={18} aria-hidden="true" />
+                  {t('prayerWall.newRequest')}
+                </button>
+              )}
             </div>
           ) : (
             <div

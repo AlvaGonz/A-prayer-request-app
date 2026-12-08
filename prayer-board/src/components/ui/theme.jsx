@@ -40,6 +40,18 @@ export const Theme = ({
     setIsMounted(true)
   }, [])
 
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
+
   const currentLanguage = i18n.language || 'en';
 
   const sizeClasses = {
@@ -70,6 +82,7 @@ export const Theme = ({
       <div className="language-theme-dropdown">
         <button
           ref={triggerRef}
+          type="button"
           onClick={() => {
             if (!isOpen && triggerRef.current) {
               const rect = triggerRef.current.getBoundingClientRect();
@@ -86,6 +99,8 @@ export const Theme = ({
             showLabel && "language-theme-trigger-with-label",
             className
           )}
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
         >
           <div className="language-theme-trigger-content">
             <Icon size={iconSizes[size]} />
@@ -121,6 +136,7 @@ export const Theme = ({
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   transition={{ duration: 0.15 }}
                   className="language-theme-menu language-theme-menu--portal"
+                  role="menu"
                 >
                   {languages.map((langOption) => {
                     const Icon = languageIcons[langOption]
@@ -129,6 +145,8 @@ export const Theme = ({
                     return (
                       <button
                         key={langOption}
+                        type="button"
+                        role="menuitem"
                         onClick={() => changeLanguage(langOption)}
                         className={cn(
                           "language-theme-item",

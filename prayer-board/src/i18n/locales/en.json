@@ -36,6 +36,7 @@
     },
     "guest": "Continue as Guest",
     "hasAccount": "Already have an account?",
+    "hidePassword": "Hide password",
     "login": "Sign In",
     "loginTitle": "Welcome Back",
     "nameUpdateLabel": "Display Name",
@@ -51,7 +52,12 @@
     "profileUpdateSuccess": "Profile updated successfully!",
     "register": "Create Account",
     "registerTitle": "Create Account",
+    "roles": {
+      "admin": "Admin",
+      "member": "Member"
+    },
     "saving": "Saving changes…",
+    "showPassword": "Show password",
     "updateProfileBtn": "Update Profile"
   },
   "comments": {
@@ -63,6 +69,7 @@
     "deleteError": "Failed to delete comment",
     "empty": "Be the first to offer encouragement and prayers",
     "error_send": "Could not send. Try again.",
+    "hide": "Hide comments",
     "load_more": "Load more comments",
     "loading": "Loading comments…",
     "namePlaceholder": "Your name (optional)",
@@ -75,10 +82,13 @@
     "rate_limit": "You’ve shared a lot of love 💛 Thank you",
     "sectionAria": "Comments section. {{count}} comments.",
     "send": "Send comment",
+    "show": "Show comments",
     "title": "Comments ({{count}})"
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "closeNotification": "Close notification",
+    "skipToContent": "Skip to main content"
   },
   "errorBoundary": {
     "message": "We’re sorry, but something unexpected happened. Please try refreshing the page.",
@@ -91,10 +101,20 @@
     "loading": "Failed to load prayer requests. Please try again.",
     "pray": "Unable to record your prayer. Please try again."
   },
+  "footer": {
+    "about": "About",
+    "contact": "Contact",
+    "moderation": "Moderation",
+    "navAria": "Site links",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
   "header": {
     "admin": "Admin",
+    "closeMenu": "Close menu",
     "login": "Log In",
     "logout": "Logout",
+    "openMenu": "Open menu",
     "signup": "Sign Up"
   },
   "language": {
@@ -108,6 +128,7 @@
     "cancel": "Cancel",
     "charCount": "{{count}}/{{max}}",
     "close": "Close prayer request form",
+    "discardConfirm": "Discard this prayer request draft?",
     "guestNotice": "You are posting as a guest. Your request will appear as “Anonymous.” Create an account to post with your name.",
     "guestNoticeWithLink": "You are posting as a guest. Your request will appear as “Anonymous.” <1>Create an account</1> to post with your name.",
     "minChars": "Minimum 10 characters required",
@@ -133,6 +154,7 @@
       "step1": "Write",
       "step2": "Identity",
       "step3": "Review",
+      "stepsAria": "Creation steps",
       "summary": "Summary",
       "visibilityTitle": "Who is asking?",
       "identity": "Identity"
@@ -150,12 +172,19 @@
     "comments": "{{count}} comments",
     "delete": "Delete request",
     "deleteConfirm": "Are you sure you want to remove this prayer request?",
+    "deleteWarning": "This action cannot be undone.",
+    "moderationWarning": "You can restore it later from the Hidden or Archived filter.",
     "editComment": "Edit comment",
     "hide": "Hide request",
     "hideComments": "Hide comments",
+    "hideConfirm": "Hide this prayer request from the wall?",
+    "archiveConfirm": "Archive this prayer request?",
+    "confirm": "Confirm",
+    "restore": "Restore request",
     "iPrayed": "I Pray",
     "markAnswered": "Mark Answered",
-    "prayAria": "Pray for this request",
+    "moderationGroup": "Prayer request actions",
+    "prayAria": "Pray for this request, {{count}} prayers",
     "prayed": "Prayed",
     "save": "Save",
     "showComments": "Show {{count}} comments",
@@ -163,7 +192,7 @@
     "testimony": "Testimony",
     "testimonyPlaceholder": "Share how God answered this prayer (optional)…",
     "timeAgo": "{{time}} ago",
-    "youPrayedAria": "You have prayed for this request",
+    "youPrayedAria": "You have prayed for this request, {{count}} prayers",
     "readMore": "Read more…",
     "readLess": "Show less",
     "tapToRead": "Tap to read full prayer",
@@ -172,11 +201,19 @@
   },
   "prayerWall": {
     "empty": "No prayer requests yet. Be the first to share!",
+    "emptyAnswered": "No answered prayers yet. When a request is answered, its testimony appears here.",
+    "emptyArchived": "No archived requests.",
+    "emptyHidden": "No hidden requests.",
     "filterAnswered": "Answered",
+    "filterArchived": "Archived",
+    "filterHidden": "Hidden",
     "filterPending": "Pending",
+    "filtersAria": "Prayer filters",
     "loading": "Loading prayer requests…",
     "loadMore": "Load More",
+    "nextIntention": "Next prayer intention",
     "pauseIntentions": "Pause the prayer intentions",
+    "posted": "Your prayer request has been shared.",
     "resumeIntentions": "Resume the prayer intentions",
     "loopItems": {
       "all": "Everything",
@@ -241,6 +278,7 @@
     "button": "Share",
     "commentPlaceholder": "Share encouragement or prayers…",
     "copied": "Link copied!",
+    "copyError": "The link was created but could not be copied. Try again.",
     "createAccount": "Create an Account",
     "emptyComments": "Be the first to offer encouragement",
     "encouragement": "Encouragement",

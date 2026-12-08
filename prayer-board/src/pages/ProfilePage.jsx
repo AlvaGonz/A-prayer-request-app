@@ -9,6 +9,8 @@ import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { m, AnimatePresence } from 'framer-motion';
 import AnimatedCandle from '../components/AnimatedCandle';
+import LanguageSelector from '../components/LanguageSelector';
+import ThemeToggle from '../components/ThemeToggle';
 import './AuthPages.css';
 
 const ProfilePage = () => {
@@ -29,6 +31,7 @@ const ProfilePage = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
@@ -58,9 +61,6 @@ const ProfilePage = () => {
       setMessage(t('auth.profileUpdateSuccess'));
       setPassword('');
       setConfirmPassword('');
-
-      // Clear message after 3 seconds
-      setTimeout(() => setMessage(null), 3000);
     } catch (err) {
       setError(err.message || t('auth.profileUpdateError'));
     } finally {
@@ -85,7 +85,11 @@ const ProfilePage = () => {
           <AnimatedCandle size={112} className="auth-candle" />
         </aside>
 
-        <div className="auth-container">
+        <main id="main" className="auth-container">
+          <div className="auth-tools">
+            <LanguageSelector />
+            <ThemeToggle />
+          </div>
           <div className="auth-card">
             <div className="profile-head">
               <div className="profile-avatar-large">
@@ -94,7 +98,7 @@ const ProfilePage = () => {
               <h1>{t('auth.profileTitle')}</h1>
               <div className="role-badge">
                 <ShieldCheck size={14} aria-hidden="true" />
-                {user.role}
+                {t(`auth.roles.${user.role}`, { defaultValue: user.role })}
               </div>
             </div>
 
@@ -102,6 +106,7 @@ const ProfilePage = () => {
               {message && (
                 <m.div
                   className="profile-success-msg"
+                  role="status"
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -113,6 +118,7 @@ const ProfilePage = () => {
               {error && (
                 <m.div
                   className="auth-error"
+                  role="alert"
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
@@ -174,7 +180,7 @@ const ProfilePage = () => {
                     type="button"
                     className="toggle-password"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                   </button>
@@ -191,15 +197,25 @@ const ProfilePage = () => {
                     <CheckCircle2 size={16} className="field-icon" aria-hidden="true" />
                     {t('auth.confirmNewPasswordLabel')}
                   </label>
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    id="confirmPassword"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder={t('auth.confirmNewPasswordPlaceholder')}
-                    required={!!password}
-                    disabled={isUpdating}
-                  />
+                  <div className="password-input">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      id="confirmPassword"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder={t('auth.confirmNewPasswordPlaceholder')}
+                      required={!!password}
+                      disabled={isUpdating}
+                    />
+                    <button
+                      type="button"
+                      className="toggle-password"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                    >
+                      {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                    </button>
+                  </div>
                 </m.div>
               )}
 
@@ -227,7 +243,7 @@ const ProfilePage = () => {
               </button>
             </form>
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

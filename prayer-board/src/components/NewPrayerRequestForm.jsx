@@ -139,10 +139,10 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
   };
 
   const handleClose = () => {
-    if (!isSubmitting) {
-      handleReset();
-      onClose();
-    }
+    if (isSubmitting) return;
+    if (bodyContent?.trim() && !window.confirm(t('newRequest.discardConfirm'))) return;
+    handleReset();
+    onClose();
   };
 
   const nextStep = async () => {
@@ -217,7 +217,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                     </div>
 
                     {/* Progress Indicator */}
-                    <div className="wizard-progress" role="navigation" aria-label="Creation steps">
+                    <div className="wizard-progress" role="navigation" aria-label={t('newRequest.wizard.stepsAria')}>
                       <div className="wizard-steps">
                         {[1, 2, 3].map((num) => (
                           <div
@@ -278,18 +278,19 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
 
                         {step === 2 && (
                           <div className="identity-selection">
-                            <h3 className="step-title">{t('newRequest.wizard.visibilityTitle')}</h3>
+                            <h3 className="step-title" id="identity-title">{t('newRequest.wizard.visibilityTitle')}</h3>
                             <p className="step-description">{t('newRequest.anonymousHint')}</p>
 
-                            <div className="identity-options">
+                            <div className="identity-options" role="group" aria-labelledby="identity-title">
                               {isAuthenticated ? (
                                 <>
                                   <button
                                     type="button"
                                     className={`identity-card ${!isAnonymousValue ? 'active' : ''}`}
                                     onClick={() => setValue('isAnonymous', false)}
+                                    aria-pressed={!isAnonymousValue}
                                   >
-                                    <div className="identity-radio"></div>
+                                    <div className="identity-radio" aria-hidden="true"></div>
                                     <div className="identity-info">
                                       <span className="identity-name">{t('newRequest.wizard.namedLabel', { name: user.displayName })}</span>
                                       <span className="identity-desc">{t('newRequest.wizard.namedDesc', { name: user.displayName })}</span>
@@ -300,8 +301,9 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                                     type="button"
                                     className={`identity-card ${isAnonymousValue ? 'active' : ''}`}
                                     onClick={() => setValue('isAnonymous', true)}
+                                    aria-pressed={isAnonymousValue}
                                   >
-                                    <div className="identity-radio"></div>
+                                    <div className="identity-radio" aria-hidden="true"></div>
                                     <div className="identity-info">
                                       <span className="identity-name">{t('newRequest.wizard.anonymousLabel')}</span>
                                       <span className="identity-desc">{t('newRequest.wizard.anonymousDesc')}</span>
@@ -310,7 +312,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                                 </>
                               ) : (
                                 <div className="identity-card active disabled">
-                                  <div className="identity-radio"></div>
+                                  <div className="identity-radio" aria-hidden="true"></div>
                                   <div className="identity-info">
                                     <span className="identity-name">{t('newRequest.wizard.guestLabel')}</span>
                                     <span className="identity-desc">{t('newRequest.wizard.guestDesc')}</span>

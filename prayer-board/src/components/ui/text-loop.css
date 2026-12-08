@@ -6,5 +6,5 @@
 
 .text-loop-item {
     display: inline;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
 }

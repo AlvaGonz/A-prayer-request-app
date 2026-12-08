@@ -1,9 +1,11 @@
 import React from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import './ToastContainer.css';
 
 const ToastContainer = ({ toasts, removeToast }) => {
+  const { t } = useTranslation();
   return (
     <div className="global-toast-container" aria-live="polite" aria-atomic="true">
       <AnimatePresence>
@@ -31,7 +33,7 @@ const ToastContainer = ({ toasts, removeToast }) => {
               <button
                 className="toast-close"
                 onClick={() => removeToast(toast.id)}
-                aria-label="Close notification"
+                aria-label={t('common.closeNotification')}
               >
                 <X size={16} />
               </button>
