@@ -51,6 +51,7 @@
         { "source": "/terms", "destination": "/terms/index.html" },
         { "source": "/contact", "destination": "/contact/index.html" },
         { "source": "/moderation", "destination": "/moderation/index.html" },
-        { "source": "/shared/(.*)", "destination": "/index.html" }
+        { "source": "/shared/(.*)", "destination": "/index.html" },
+        { "source": "/api/:path*", "destination": "https://prayer-board-api.onrender.com/api/:path*" }
     ]
 }
