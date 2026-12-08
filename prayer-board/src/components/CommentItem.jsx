@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
 import { Trash2, Pencil, X, Check } from 'lucide-react';
+import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import './CommentItem.css';
 
 const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
@@ -16,9 +17,10 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
     locale
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (editBody.trim() && editBody !== comment.body) {
-      onEdit(comment.id, editBody.trim());
+      const saved = await onEdit(comment.id, editBody.trim());
+      if (!saved) return;
     }
     setIsEditing(false);
   };
@@ -74,7 +76,6 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
       <div className="comment-actions">
         {canEdit && !comment.isPending && !isEditing && (
           <button
-            title="Edit"
             onClick={() => setIsEditing(true)}
             className="comment-edit-btn"
             aria-label={t('prayerCard.editComment')}
@@ -83,14 +84,42 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
           </button>
         )}
         {canDelete && !comment.isPending && !isEditing && (
-          <button
-            title="Delete"
-            className="comment-delete-btn"
-            onClick={() => onDelete(comment.id)}
-            aria-label={t('comments.deleteAria')}
-          >
-            <Trash2 size={14} />
-          </button>
+          <AlertDialog.Root>
+            <AlertDialog.Trigger asChild>
+              <button
+                className="comment-delete-btn"
+                aria-label={t('comments.deleteAria')}
+              >
+                <Trash2 size={14} />
+              </button>
+            </AlertDialog.Trigger>
+            <AlertDialog.Portal>
+              <AlertDialog.Overlay className="alert-dialog-overlay" />
+              <AlertDialog.Content className="alert-dialog-content">
+                <AlertDialog.Title className="alert-dialog-title">
+                  {t('comments.deleteConfirm')}
+                </AlertDialog.Title>
+                <AlertDialog.Description className="alert-dialog-description">
+                  {t('prayerCard.deleteWarning')}
+                </AlertDialog.Description>
+                <div className="alert-dialog-actions">
+                  <AlertDialog.Cancel asChild>
+                    <button className="action-btn action-btn--text">
+                      {t('prayerCard.cancel')}
+                    </button>
+                  </AlertDialog.Cancel>
+                  <AlertDialog.Action asChild>
+                    <button
+                      className="action-btn action-btn--text delete"
+                      onClick={() => onDelete(comment.id)}
+                    >
+                      {t('comments.delete')}
+                    </button>
+                  </AlertDialog.Action>
+                </div>
+              </AlertDialog.Content>
+            </AlertDialog.Portal>
+          </AlertDialog.Root>
         )}
       </div>
     </div>

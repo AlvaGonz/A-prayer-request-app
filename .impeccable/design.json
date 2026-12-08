@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T08:08:06-04:00",
+  "title": "Design System: Prayer Board",
+  "extensions": {
+    "colorMeta": {
+      "votive-gold": {
+        "role": "primary",
+        "displayName": "Votive Gold",
+        "canonical": "oklch(78% 0.115 84)",
+        "tonalRamp": [
+          "oklch(15% 0.03 84)",
+          "oklch(27% 0.05 84)",
+          "oklch(40% 0.07 84)",
+          "oklch(53% 0.09 84)",
+          "oklch(66% 0.11 84)",
+          "oklch(78% 0.115 84)",
+          "oklch(88% 0.075 84)",
+          "oklch(95% 0.03 84)"
+        ]
+      },
+      "sanctuary-night": {
+        "role": "neutral",
+        "displayName": "Sanctuary Night",
+        "canonical": "oklch(16.5% 0.02 279)",
+        "tonalRamp": [
+          "oklch(15% 0.02 279)",
+          "oklch(22% 0.022 279)",
+          "oklch(30% 0.022 279)",
+          "oklch(40% 0.02 279)",
+          "oklch(52% 0.016 279)",
+          "oklch(64% 0.012 279)",
+          "oklch(78% 0.008 279)",
+          "oklch(94% 0.004 279)"
+        ]
+      },
+      "sanctuary-night-raised": {
+        "role": "neutral",
+        "displayName": "Raised Night",
+        "canonical": "oklch(20% 0.022 279)",
+        "tonalRamp": [
+          "oklch(15% 0.02 279)",
+          "oklch(20% 0.022 279)",
+          "oklch(27% 0.023 279)",
+          "oklch(36% 0.021 279)",
+          "oklch(48% 0.018 279)",
+          "oklch(60% 0.014 279)",
+          "oklch(74% 0.01 279)",
+          "oklch(90% 0.005 279)"
+        ]
+      },
+      "warm-ivory": {
+        "role": "neutral",
+        "displayName": "Warm Ivory",
+        "canonical": "oklch(94.5% 0.012 85)",
+        "tonalRamp": [
+          "oklch(15% 0.01 85)",
+          "oklch(28% 0.012 85)",
+          "oklch(42% 0.014 85)",
+          "oklch(56% 0.014 85)",
+          "oklch(70% 0.014 85)",
+          "oklch(82% 0.015 85)",
+          "oklch(89% 0.014 85)",
+          "oklch(94.5% 0.012 85)"
+        ]
+      },
+      "soft-ivory": {
+        "role": "neutral",
+        "displayName": "Soft Ivory",
+        "canonical": "oklch(82% 0.015 85)",
+        "tonalRamp": [
+          "oklch(15% 0.01 85)",
+          "oklch(26% 0.011 85)",
+          "oklch(38% 0.012 85)",
+          "oklch(50% 0.013 85)",
+          "oklch(62% 0.014 85)",
+          "oklch(74% 0.014 85)",
+          "oklch(82% 0.015 85)",
+          "oklch(92% 0.01 85)"
+        ]
+      },
+      "muted-stone": {
+        "role": "neutral",
+        "displayName": "Muted Stone",
+        "canonical": "oklch(69% 0.014 82)",
+        "tonalRamp": [
+          "oklch(15% 0.01 82)",
+          "oklch(27% 0.011 82)",
+          "oklch(39% 0.013 82)",
+          "oklch(51% 0.014 82)",
+          "oklch(61% 0.014 82)",
+          "oklch(69% 0.014 82)",
+          "oklch(80% 0.011 82)",
+          "oklch(92% 0.007 82)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(32% 0.02 279)",
+        "tonalRamp": [
+          "oklch(15% 0.02 279)",
+          "oklch(22% 0.021 279)",
+          "oklch(32% 0.02 279)",
+          "oklch(42% 0.018 279)",
+          "oklch(54% 0.015 279)",
+          "oklch(66% 0.011 279)",
+          "oklch(80% 0.008 279)",
+          "oklch(93% 0.004 279)"
+        ]
+      },
+      "answered-green": {
+        "role": "tertiary",
+        "displayName": "Answered Green",
+        "canonical": "oklch(74% 0.11 155)",
+        "tonalRamp": [
+          "oklch(15% 0.02 155)",
+          "oklch(27% 0.04 155)",
+          "oklch(40% 0.06 155)",
+          "oklch(53% 0.08 155)",
+          "oklch(65% 0.1 155)",
+          "oklch(74% 0.11 155)",
+          "oklch(85% 0.07 155)",
+          "oklch(94% 0.03 155)"
+        ]
+      },
+      "ember-error": {
+        "role": "tertiary",
+        "displayName": "Ember Error",
+        "canonical": "oklch(68% 0.16 25)",
+        "tonalRamp": [
+          "oklch(15% 0.03 25)",
+          "oklch(27% 0.06 25)",
+          "oklch(40% 0.09 25)",
+          "oklch(52% 0.12 25)",
+          "oklch(62% 0.14 25)",
+          "oklch(68% 0.16 25)",
+          "oklch(82% 0.1 25)",
+          "oklch(93% 0.04 25)"
+        ]
+      },
+      "daylight-gold": {
+        "role": "primary",
+        "displayName": "Daylight Gold",
+        "canonical": "oklch(62% 0.12 78)",
+        "tonalRamp": [
+          "oklch(15% 0.03 78)",
+          "oklch(27% 0.05 78)",
+          "oklch(38% 0.07 78)",
+          "oklch(48% 0.09 78)",
+          "oklch(56% 0.11 78)",
+          "oklch(62% 0.12 78)",
+          "oklch(78% 0.08 78)",
+          "oklch(92% 0.035 78)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles on the wall and trust pages; drops a step below 60rem." },
+      "headline": { "displayName": "Headline", "purpose": "Section h2 and trust-body h2." },
+      "title": { "displayName": "Title", "purpose": "h3, dialog titles, modal author, wizard step titles." },
+      "intention": { "displayName": "Intention", "purpose": "The prayer itself, testimony, and the rotating wall intentions." },
+      "body": { "displayName": "Body", "purpose": "Prose, comments, notices; 65ch max measure." },
+      "label": { "displayName": "Label", "purpose": "Timestamps, counts, badges, character counters, uppercase eyebrows." }
+    },
+    "shadows": [
+      { "name": "card", "value": "none", "purpose": "Every prayer slip, notice, review summary, and identity card at rest." },
+      { "name": "raised", "value": "0 8px 24px -12px oklch(8% 0.02 279 / 0.55)", "purpose": "Dropdown menus and toast notifications." },
+      { "name": "modal", "value": "0 32px 64px -24px oklch(6% 0.02 279 / 0.7)", "purpose": "The prayer detail modal, the new-request wizard, and the delete alert dialog." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default decelerating curve for state changes and entrances." },
+      { "name": "ease-in", "value": "cubic-bezier(0.7, 0, 0.84, 0)", "purpose": "Exits." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Ambient loops such as the loading dots." },
+      { "name": "dur-micro", "value": "120ms", "purpose": "Press feedback and micro color shifts." },
+      { "name": "dur-short", "value": "220ms", "purpose": "Hover, focus and open/close state transitions." },
+      { "name": "dur-long", "value": "420ms", "purpose": "Larger reveals." },
+      { "name": "ripple", "value": "600ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The tap ripple inside the prayer control." },
+      { "name": "flame-breath", "value": "8s / 11s ease-in-out, mirrored, infinite", "purpose": "The candle's outer and inner flame; still under reduced motion and off-screen." }
+    ],
+    "breakpoints": [
+      { "name": "small-phone", "value": "25rem" },
+      { "name": "phone", "value": "40rem" },
+      { "name": "header-menu", "value": "48rem" },
+      { "name": "wall-collapse", "value": "60rem" },
+      { "name": "prerender-grid", "value": "68.75rem" },
+      { "name": "container", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled gold action per screen, used for creating a request and confirming a form.",
+      "html": "<button class='ds-btn ds-btn--primary' type='button'>Nueva oración</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border:1px solid transparent; border-radius:6px; font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform:translateY(1px); } .ds-btn:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; } .ds-btn--primary { background:var(--color-accent, oklch(78% 0.115 84)); border-color:var(--color-accent, oklch(78% 0.115 84)); color:var(--color-accent-ink, oklch(18% 0.025 280)); } .ds-btn--primary:hover { background:var(--color-accent-gold-hover, color-mix(in oklab, oklch(78% 0.115 84) 84%, oklch(94.5% 0.012 85))); border-color:var(--color-accent-gold-hover, color-mix(in oklab, oklch(78% 0.115 84) 84%, oklch(94.5% 0.012 85))); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The outlined counterpart for secondary actions such as sign-up or wizard navigation.",
+      "html": "<button class='ds-btn ds-btn--secondary' type='button'>Crear cuenta</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border:1px solid transparent; border-radius:6px; font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1), transform 120ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:active { transform:translateY(1px); } .ds-btn:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; } .ds-btn--secondary { background:transparent; border-color:var(--color-rule, oklch(32% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-btn--secondary:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); border-color:var(--color-muted, oklch(69% 0.014 82)); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Borderless text action for log-in and low-emphasis controls in the header.",
+      "html": "<button class='ds-btn ds-btn--quiet' type='button'>Entrar</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border:1px solid transparent; border-radius:6px; font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; line-height:1; white-space:nowrap; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; } .ds-btn--quiet { background:transparent; border-color:transparent; color:var(--color-ink-2, oklch(82% 0.015 85)); } .ds-btn--quiet:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); }"
+    },
+    {
+      "name": "Prayer Action (Prayed)",
+      "kind": "button",
+      "refersTo": "prayer-action-prayed",
+      "description": "The wall's signature one-tap prayer control, shown in its lit state with a filled flame and count.",
+      "html": "<button class='ds-pray ds-pray--prayed' type='button' aria-pressed='true' aria-label='Ya oraste por esta petición'><svg class='ds-pray__icon' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z'/></svg><span class='ds-pray__count'>12</span></button>",
+      "css": ".ds-pray { position:relative; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:40px; padding:0 8px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--color-ink-2, oklch(82% 0.015 85)); font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; line-height:1; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-pray:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); border-color:var(--color-rule, oklch(32% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-pray:active { transform:translateY(1px); } .ds-pray:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:3px; } .ds-pray--prayed { border-color:color-mix(in oklab, var(--color-accent, oklch(78% 0.115 84)) 38%, transparent); background:var(--gold-tint-light, color-mix(in oklab, oklch(78% 0.115 84) 8%, transparent)); color:var(--color-link, oklch(78% 0.115 84)); } .ds-pray--prayed:hover { border-color:color-mix(in oklab, var(--color-accent, oklch(78% 0.115 84)) 55%, transparent); background:var(--gold-tint-medium, color-mix(in oklab, oklch(78% 0.115 84) 14%, transparent)); color:var(--color-link, oklch(78% 0.115 84)); } .ds-pray--prayed .ds-pray__icon { fill:currentColor; } .ds-pray__count { font-size:0.875rem; font-weight:600; font-variant-numeric:tabular-nums; line-height:1; }"
+    },
+    {
+      "name": "Quick-Reply Chip",
+      "kind": "chip",
+      "refersTo": "chip-quick-reply",
+      "description": "Pill-shaped shortcut that appends a pastoral phrase to the comment box.",
+      "html": "<button class='ds-chip' type='button'>Estoy orando</button>",
+      "css": ".ds-chip { min-height:36px; padding:0 12px; border:1px solid var(--color-rule, oklch(32% 0.02 279)); border-radius:999px; background:transparent; color:var(--color-ink-2, oklch(82% 0.015 85)); font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.75rem; font-weight:500; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-chip:hover { border-color:var(--color-muted, oklch(69% 0.014 82)); background:var(--color-paper-3, oklch(24.5% 0.024 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-chip:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; } @media (pointer: coarse) { .ds-chip { min-height:44px; } }"
+    },
+    {
+      "name": "Prayer Slip",
+      "kind": "card",
+      "refersTo": "prayer-slip",
+      "description": "A request as writing on the wall: a top hairline, serif intention, avatar and meta, actions on one quiet rule.",
+      "html": "<article class='ds-slip'><header class='ds-slip__head'><span class='ds-slip__avatar' aria-hidden='true'>M</span><span class='ds-slip__author'>María</span><time class='ds-slip__time'>hace 2 h</time></header><p class='ds-slip__prayer'>Señor, acompaña a mi familia en este tiempo de espera.</p><footer class='ds-slip__foot'><button class='ds-slip__action' type='button'>Orar · 3</button><button class='ds-slip__action' type='button'>Comentar · 2</button></footer></article>",
+      "css": ".ds-slip { position:relative; isolation:isolate; display:flex; flex-direction:column; min-width:0; padding:24px 0 40px; border-top:1px solid var(--color-rule, oklch(32% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-slip::before { content:''; position:absolute; inset:-1px -16px 0; z-index:-1; border-radius:6px; background:transparent; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-slip:hover::before, .ds-slip:focus-within::before { background:var(--color-paper-2, oklch(20% 0.022 279)); } .ds-slip__head { display:flex; align-items:center; gap:8px; margin-bottom:16px; } .ds-slip__avatar { display:flex; align-items:center; justify-content:center; width:28px; height:28px; flex-shrink:0; border:1px solid var(--color-rule, oklch(32% 0.02 279)); border-radius:50%; background:var(--color-paper-2, oklch(20% 0.022 279)); color:var(--color-ink-2, oklch(82% 0.015 85)); font-size:0.75rem; font-weight:600; } .ds-slip__author { color:var(--color-ink, oklch(94.5% 0.012 85)); font-size:0.875rem; font-weight:600; line-height:1.3; } .ds-slip__time { margin-left:auto; color:var(--color-muted, oklch(69% 0.014 82)); font-size:0.75rem; white-space:nowrap; } .ds-slip__prayer { margin:0 0 16px; color:var(--color-ink, oklch(94.5% 0.012 85)); font-family:'Playfair Display',Georgia,serif; font-size:1.2rem; font-weight:500; line-height:1.5; overflow-wrap:break-word; white-space:pre-wrap; } .ds-slip__foot { display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding-top:12px; border-top:1px solid var(--color-rule, oklch(32% 0.02 279)); } .ds-slip__action { min-height:40px; padding:0 8px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--color-ink-2, oklch(82% 0.015 85)); font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-slip__action:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); border-color:var(--color-rule, oklch(32% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-slip__action:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; }"
+    },
+    {
+      "name": "Prayer Textarea",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "The write step's field: hairline border, night fill, and an inner gold focus ring.",
+      "html": "<label class='ds-field'><span class='ds-field__label'>Tu petición</span><textarea class='ds-field__input' rows='3' placeholder='Comparte lo que llevas en el corazón…'></textarea><span class='ds-field__count'>0 / 300</span></label>",
+      "css": ".ds-field { display:flex; flex-direction:column; gap:8px; font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; } .ds-field__label { color:var(--color-ink, oklch(94.5% 0.012 85)); font-size:0.875rem; font-weight:500; } .ds-field__input { width:100%; min-height:88px; padding:12px; border:1px solid var(--color-muted, oklch(69% 0.014 82)); border-radius:6px; outline:2px solid transparent; outline-offset:-3px; background:var(--color-paper, oklch(16.5% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; line-height:1.5; resize:vertical; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-field__input::placeholder { color:var(--color-muted, oklch(69% 0.014 82)); } .ds-field__input:focus-visible { outline-color:var(--color-focus, oklch(82% 0.14 84)); background:var(--color-paper-2, oklch(20% 0.022 279)); } .ds-field__count { color:var(--color-muted, oklch(69% 0.014 82)); font-size:0.75rem; text-align:right; }"
+    },
+    {
+      "name": "Sanctuary Header",
+      "kind": "nav",
+      "refersTo": "header-rail",
+      "description": "The sticky 68px rail: gold top line, serif wordmark left, quiet controls right.",
+      "html": "<header class='ds-header'><a class='ds-header__brand' href='#'>Prayer Board</a><div class='ds-header__actions'><button class='ds-header__icon' type='button' aria-label='Cambiar tema'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'/></svg></button><a class='ds-header__link' href='#'>Entrar</a></div></header>",
+      "css": ".ds-header { display:flex; align-items:center; justify-content:space-between; gap:24px; height:68px; padding:0 24px; border-top:2px solid var(--color-accent, oklch(78% 0.115 84)); border-bottom:1px solid var(--color-rule, oklch(32% 0.02 279)); background:var(--color-paper, oklch(16.5% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-header__brand { color:inherit; font-family:'Playfair Display',Georgia,serif; font-size:1.44rem; font-weight:500; letter-spacing:-0.01em; line-height:1; text-decoration:none; white-space:nowrap; } .ds-header__brand:hover { opacity:0.82; } .ds-header__actions { display:flex; align-items:center; gap:4px; } .ds-header__icon { display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; padding:0; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--color-ink-2, oklch(82% 0.015 85)); cursor:pointer; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-header__icon:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); border-color:var(--color-rule, oklch(32% 0.02 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); } .ds-header__icon:focus-visible { outline:2px solid var(--color-focus, oklch(82% 0.14 84)); outline-offset:2px; } .ds-header__link { display:inline-flex; align-items:center; min-height:36px; padding:0 12px; border-radius:6px; color:var(--color-ink-2, oklch(82% 0.015 85)); font-family:'Fira Sans',ui-sans-serif,system-ui,sans-serif; font-size:0.875rem; font-weight:500; text-decoration:none; transition:background-color 220ms cubic-bezier(0.16,1,0.3,1), color 220ms cubic-bezier(0.16,1,0.3,1); } .ds-header__link:hover { background:var(--color-paper-2, oklch(20% 0.022 279)); color:var(--color-ink, oklch(94.5% 0.012 85)); }"
+    },
+    {
+      "name": "Votive Candle",
+      "kind": "custom",
+      "description": "The sanctuary's signature mark: a wax votive with a three-stop flame that breathes on a slow loop and stills under reduced motion.",
+      "html": "<svg class='ds-candle' width='64' height='64' viewBox='0 0 100 100' role='img' aria-label='Vela votiva encendida'><defs><linearGradient id='ds-flame' x1='0%' y1='100%' x2='0%' y2='0%'><stop offset='0%' stop-color='oklch(72% 0.16 62)'/><stop offset='55%' stop-color='oklch(82% 0.16 82)'/><stop offset='100%' stop-color='oklch(93% 0.1 95)'/></linearGradient></defs><rect x='42' y='55' width='16' height='40' rx='2' fill='oklch(88% 0.03 85)' stroke='oklch(32% 0.02 279)' stroke-width='0.6'/><ellipse cx='50' cy='55' rx='8' ry='3' fill='oklch(88% 0.03 85)' stroke='oklch(32% 0.02 279)' stroke-width='0.5'/><path d='M50 55 Q52 50 50 48' stroke='oklch(82% 0.015 85)' stroke-width='1.5' fill='none'/><path class='ds-candle__flame' d='M50 48 Q42 35 50 20 Q58 35 50 48 Z' fill='url(#ds-flame)'/><path d='M50 48 Q46 40 50 30 Q54 40 50 48 Z' fill='oklch(93% 0.1 95)'/></svg>",
+      "css": ".ds-candle { display:block; overflow:visible; } .ds-candle__flame { transform-origin:50px 48px; animation:ds-candle-breathe 8s ease-in-out infinite alternate; } @keyframes ds-candle-breathe { from { transform:scale(1, 1); } to { transform:scale(0.96, 1.08); } } @media (prefers-reduced-motion: reduce) { .ds-candle__flame { animation:none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Sanctuary Wall",
+    "overview": "Prayer Board is a wall in a dark chapel at night: the community's requests are set as slips of writing on one quiet surface, and a single votive flame burns beside the title. Gold is used the way a sanctuary uses gold — sparingly, on the sacred and the active, never as paint. Structure comes from hairlines and tonal steps in the violet-black ground rather than from boxes, so a request reads as writing on the wall instead of a card floating above it. (The North Star, the atmosphere language and the descriptive color names in this document are inferred from the shipped UI; the owner was unavailable to confirm them.) The type does two jobs and never mixes them: Playfair Display carries the intention (page titles, the prayer itself, testimony, the names of things), while Fira Sans carries the work (controls, labels, counts, timestamps, comments). Density is editorial and spacious: 144px-scale vertical breathing room on the wall, 65ch reading measures on trust pages, and generous 40px section padding inside dialogs. Motion is quiet and functional. State changes run 120–420ms on a single decelerating curve; the prayer control answers a tap with a 600ms ripple; the candle flame breathes on an 8–11s loop that stops off-screen and collapses to a still flame under reduced motion. Nothing decorative competes with the act of reading or praying.",
+    "keyCharacteristics": [
+      "Dark sanctuary first (night-purple ground, warm ivory ink), with a complete daylight ivory counterpart.",
+      "One gold accent used as flame: active, sacred, and rare.",
+      "Hairline structure and tonal layering; cards have no fill at rest and no shadow.",
+      "Serif for intentions and titles, sans for every control and label.",
+      "One raised plane (the modal); everything else sits flush on the wall.",
+      "Mobile-first calm: touch targets grow to 44px on coarse pointers."
+    ],
+    "rules": [
+      { "name": "The One Flame Rule", "body": "Gold marks the sacred and the active: one filled gold primary per screen, and gold never becomes a background wash for reading. Its rarity is the point.", "section": "colors" },
+      { "name": "The Gilded Underline Rule", "body": "Small text stays ivory; gold lives in the rule or underline beneath it. Small gold type must never have to carry a contrast it cannot.", "section": "colors" },
+      { "name": "The Hairline Rule", "body": "Structure is drawn with a 1px rule, not a box. If a boundary can be a hairline, it is a hairline.", "section": "colors" },
+      { "name": "The Intention Rule", "body": "Serif is reserved for what is being prayed and the names of things. Any control, label, count, or metadata is Fira Sans.", "section": "typography" },
+      { "name": "The One Raised Plane Rule", "body": "Only the modal lifts. Everything else answers with a tonal step or a hairline; a new shadow is a new plane and must justify itself.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep gold rare: one filled gold primary per screen, gold otherwise in rules, icons, and active states (The One Flame Rule).",
+      "Do draw structure with 1px Hairline rules and tonal steps of the night ground before reaching for a box or shadow (The Hairline Rule).",
+      "Do set prayers, testimonies, and page titles in Playfair Display 500, and every control and label in Fira Sans (The Intention Rule).",
+      "Do use the 6px radius for cards, controls, and inputs, 10px only for dialogs, and pills or circles for badges and avatars.",
+      "Do cap reading measure at 65ch and lead paragraphs at 52ch.",
+      "Do give touch controls 44px on coarse pointers, and keep every transition under the reduced-motion guard.",
+      "Do step Raised Night for hover and High Night for pressed states instead of adding a shadow."
+    ],
+    "donts": [
+      "Don't add a card shadow or a second raised plane; the modal is the only lifted surface (The One Raised Plane Rule).",
+      "Don't set small text in Votive Gold on the night ground; keep the text ivory and gild the underline (The Gilded Underline Rule).",
+      "Don't introduce a second accent hue; green and red are states only, never brand accents.",
+      "Don't use pure black or pure white; the ground is violet-black and the ink is warm ivory.",
+      "Don't use radii above 10px except for pills and circles, and never a heavy border.",
+      "Don't put the display serif in buttons, tabs, chips, or metadata.",
+      "Don't animate decoratively or leave an animation without a prefers-reduced-motion path.",
+      "Don't hardcode a hex when a sanctuary token already names the value."
+    ]
+  }
+}

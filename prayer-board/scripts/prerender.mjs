@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { LEGAL_NOTE, TRUST_ROUTES } from '../src/lib/trustRoutes.js';
+import { TRUST_ROUTES } from '../src/lib/trustRoutes.js';
 
 export const H1 = 'Muro de oración comunitario';
 export const INTRO =
@@ -121,7 +121,7 @@ export function buildFallbackHtml(requests = []) {
       </div>
     </div>
   </header>
-  <main class="wall-content">
+  <main class="wall-content" id="main">
     <div class="wall-header">
       <div class="wall-intro">
         <h1 class="wall-title">${escapeHtml(H1)}</h1>
@@ -137,11 +137,9 @@ export function buildFallbackHtml(requests = []) {
 
 export function buildTrustFallbackHtml(entry) {
   return `
-  <main class="trust-content">
+  <main class="trust-content" id="main">
     <header class="trust-header">
-      <p class="trust-eyebrow">Prayer Board</p>
       <h1 class="trust-title">${escapeHtml(entry.heading)}</h1>
-      <p class="trust-legal-note">${escapeHtml(LEGAL_NOTE)}</p>
     </header>
     <div class="trust-body">
       <p>${escapeHtml(entry.intro)}</p>

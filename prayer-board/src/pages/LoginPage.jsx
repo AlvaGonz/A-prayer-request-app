@@ -6,6 +6,8 @@ import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AnimatedCandle from '../components/AnimatedCandle';
+import LanguageSelector from '../components/LanguageSelector';
+import ThemeToggle from '../components/ThemeToggle';
 import './AuthPages.css';
 
 const LoginPage = () => {
@@ -62,13 +64,17 @@ const LoginPage = () => {
           <AnimatedCandle size={112} className="auth-candle" />
         </aside>
 
-        <div className="auth-container">
+        <main id="main" className="auth-container" tabIndex={-1}>
+          <div className="auth-tools">
+            <LanguageSelector />
+            <ThemeToggle />
+          </div>
           <div className="auth-card">
           <h1>{t('auth.loginTitle')}</h1>
           <p className="auth-subtitle">{t('auth.login')}</p>
 
           {error && (
-            <div className="auth-error">
+            <div className="auth-error" role="alert">
               {error}
             </div>
           )}
@@ -103,7 +109,7 @@ const LoginPage = () => {
                   type="button"
                   className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   <EyeToggleIcon size={20} isHidden={!showPassword} />
                 </button>
@@ -139,7 +145,7 @@ const LoginPage = () => {
             {t('auth.noAccount')}{' '}
             <Link to="/register">{t('header.signup')}</Link>
           </p>
-        </div>
+        </main>
       </div>
     </div>
   );

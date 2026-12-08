@@ -1,7 +1,8 @@
 const STATUSES = ['open', 'answered', 'archived', 'hidden'];
 
 // Legal from -> to transitions and the roles allowed to make each one.
-// Moderation states must be restored to open before a request can be answered.
+// Moderation states can be restored to open, or back to answered when the
+// request had already been answered (the answer metadata is preserved).
 const TRANSITIONS = {
   open: {
     open: ['author', 'admin'],
@@ -18,12 +19,14 @@ const TRANSITIONS = {
   archived: {
     archived: ['admin'],
     open: ['admin'],
-    hidden: ['admin']
+    hidden: ['admin'],
+    answered: ['admin']
   },
   hidden: {
     archived: ['admin'],
     hidden: ['admin'],
-    open: ['admin']
+    open: ['admin'],
+    answered: ['admin']
   }
 };
 
@@ -31,6 +34,13 @@ const DENIED = {
   answered: 'Only the author can mark as answered',
   archived: 'Only admins can hide or archive',
   hidden: 'Only admins can hide or archive'
+};
+
+const denialFor = (request, status) => {
+  if (status === 'answered' && ['hidden', 'archived'].includes(request.status)) {
+    return 'This request is moderated; an admin must restore it first';
+  }
+  return DENIED[status] || 'Not authorized';
 };
 
 const rolesOf = (request, actor) => {
@@ -68,7 +78,7 @@ const applyStatusChange = async (request, { status, testimony = null }, actor) =
   }
 
   if (!allowedRoles.some((role) => roles.includes(role))) {
-    return { ok: false, status: 403, error: DENIED[status] || 'Not authorized' };
+    return { ok: false, status: 403, error: denialFor(request, status) };
   }
 
   if (status === 'answered' && testimony && testimony.length > 1000) {

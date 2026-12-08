@@ -1,6 +1,5 @@
 // Shared by the React routes and the build-time static pages in scripts/prerender.mjs,
 // so the generated head and the client head cannot drift.
-export const LEGAL_NOTE = 'Texto pendiente de revisión legal.';
 
 export const TRUST_ROUTES = {
   about: {

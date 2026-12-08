@@ -112,6 +112,13 @@
   color: var(--color-error);
 }
 
+.shared-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
 @media (max-width: 40rem) {
   .shared-content {
     padding: var(--space-xl) var(--space-lg) var(--space-2xl);

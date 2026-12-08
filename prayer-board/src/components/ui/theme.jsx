@@ -40,6 +40,40 @@ export const Theme = ({
     setIsMounted(true)
   }, [])
 
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen])
+
+  const menuRef = useRef(null)
+
+  useEffect(() => {
+    if (!isOpen || !menuRef.current) return
+    const items = [...menuRef.current.querySelectorAll('[role="menuitem"]')]
+    const selected = items.find((el) => el.dataset.selected === 'true')
+    ;(selected || items[0])?.focus()
+  }, [isOpen])
+
+  const handleMenuKeyDown = (event) => {
+    const items = [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])]
+    const index = items.indexOf(document.activeElement)
+    let next = index
+    if (event.key === 'ArrowDown') next = (index + 1) % items.length
+    else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length
+    else if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = items.length - 1
+    else return
+    event.preventDefault()
+    items[next]?.focus()
+  }
+
   const currentLanguage = i18n.language || 'en';
 
   const sizeClasses = {
@@ -70,6 +104,7 @@ export const Theme = ({
       <div className="language-theme-dropdown">
         <button
           ref={triggerRef}
+          type="button"
           onClick={() => {
             if (!isOpen && triggerRef.current) {
               const rect = triggerRef.current.getBoundingClientRect();
@@ -86,6 +121,9 @@ export const Theme = ({
             showLabel && "language-theme-trigger-with-label",
             className
           )}
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
+          ref={triggerRef}
         >
           <div className="language-theme-trigger-content">
             <Icon size={iconSizes[size]} />
@@ -121,6 +159,9 @@ export const Theme = ({
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   transition={{ duration: 0.15 }}
                   className="language-theme-menu language-theme-menu--portal"
+                  role="menu"
+                  ref={menuRef}
+                  onKeyDown={handleMenuKeyDown}
                 >
                   {languages.map((langOption) => {
                     const Icon = languageIcons[langOption]
@@ -129,11 +170,14 @@ export const Theme = ({
                     return (
                       <button
                         key={langOption}
+                        type="button"
+                        role="menuitem"
                         onClick={() => changeLanguage(langOption)}
                         className={cn(
                           "language-theme-item",
                           isSelected && "language-theme-item-selected"
                         )}
+                        data-selected={isSelected}
                       >
                         <div className="language-theme-item-content">
                           <Icon size={iconSizes[size]} />

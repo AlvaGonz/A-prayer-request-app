@@ -21,11 +21,20 @@ const RippleShareButton = ({ requestId }) => {
     const handleShare = async (e) => {
         if (e) e.stopPropagation();
         setLoading(true);
+
+        let fullUrl;
         try {
             // Generate share link via API to get proper shareToken
             const data = await shareAPI.generateLink(requestId);
-            const fullUrl = `${window.location.origin}${data.shareUrl}`;
+            fullUrl = `${window.location.origin}${data.shareUrl}`;
+        } catch (error) {
+            console.error('Share link creation failed:', error);
+            showToast(t('share.error'), 'error');
+            setLoading(false);
+            return;
+        }
 
+        try {
             // Try native share first (mobile), fallback to clipboard
             if (navigator.share) {
                 await navigator.share({
@@ -42,8 +51,8 @@ const RippleShareButton = ({ requestId }) => {
         } catch (error) {
             // User cancelled share or clipboard failed
             if (error.name !== 'AbortError') {
-                console.error('Share failed:', error);
-                showToast(t('share.error'), 'error');
+                console.error('Share/copy failed:', error);
+                showToast(t('share.copyError'), 'error');
             }
         } finally {
             setLoading(false);
@@ -55,7 +64,6 @@ const RippleShareButton = ({ requestId }) => {
             className={`ripple-share-button ${copied ? 'copied' : ''}`}
             onClick={handleShare}
             disabled={loading}
-            aria-label={copied ? t('share.blinkCopied') || t('share.copied') : t('share.ariaLabel')}
             rippleColor="rgba(221, 179, 104, 0.3)"
         >
             <div className="share-icon">
@@ -67,7 +75,7 @@ const RippleShareButton = ({ requestId }) => {
                     <Share2 size={16} aria-hidden="true" />
                 )}
             </div>
-            <span className="share-text">{copied ? t('share.copied') : t('share.button')}</span>
+            <span className="share-text" aria-live="polite">{copied ? t('share.copied') : t('share.button')}</span>
         </RippleButton>
     );
 };

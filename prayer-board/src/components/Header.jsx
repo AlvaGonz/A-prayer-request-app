@@ -46,7 +46,7 @@ const Header = () => {
         <button
           className="mobile-menu-btn"
           onClick={toggleMenu}
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={isMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
           aria-expanded={isMenuOpen}
         >
           <MenuCloseIcon size={26} isOpen={isMenuOpen} />

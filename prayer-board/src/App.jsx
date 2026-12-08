@@ -1,12 +1,14 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastProvider';
 import ErrorBoundary from './components/ErrorBoundary';
 import SiteFooter from './components/SiteFooter';
 import PrayerWallPage from './pages/PrayerWallPage';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
 import './styles/themes.css';
 
 const SharedPrayerPage = lazy(() => import('./pages/SharedPrayerPage'));
@@ -44,6 +46,31 @@ function AnimatedRoutes() {
   );
 }
 
+function SkipLink() {
+  const { t } = useTranslation();
+  return (
+    <a className="skip-link" href="#main">
+      {t('common.skipToContent')}
+    </a>
+  );
+}
+
+function OfflineBanner() {
+  const online = useOnlineStatus();
+  const { t } = useTranslation();
+  return (
+    <>
+      {/* The live region is always mounted so the change is announced. */}
+      <p className="sr-only" role="status">{online ? '' : t('offline.message')}</p>
+      {!online && (
+        <div className="offline-banner" aria-hidden="true">
+          {t('offline.message')}
+        </div>
+      )}
+    </>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -51,6 +78,8 @@ function App() {
         <ToastProvider>
           <AuthProvider>
             <Router>
+              <SkipLink />
+              <OfflineBanner />
               <AnimatedRoutes />
               <SiteFooter />
             </Router>

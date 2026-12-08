@@ -10,7 +10,7 @@ import {
   fetchRequests,
   injectFallback,
 } from '../../scripts/prerender.mjs';
-import { LEGAL_NOTE, TRUST_ROUTES } from '../lib/trustRoutes.js';
+import { TRUST_ROUTES } from '../lib/trustRoutes.js';
 
 const BUILT_HTML = `<!doctype html><html lang="es"><head>
   <title>Muro de Oración Comunitario | Prayer Board</title>
@@ -146,7 +146,6 @@ describe('trust route static pages', () => {
       expect(page).toContain(`<meta property="og:url" content="${SITE_URL}${entry.path}" />`);
       expect(page).toContain(`<meta name="twitter:url" content="${SITE_URL}${entry.path}" />`);
       expect(page).toContain(escapeHtml(entry.heading));
-      expect(page).toContain(LEGAL_NOTE);
       expect(page).toContain('/assets/index-abc.js');
       expect(page).not.toContain('id="prayer-prerender"');
     }
@@ -159,6 +158,5 @@ describe('trust route static pages', () => {
     const html = readFileSync(file, 'utf8');
     expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/about" />`);
     expect(html).toContain(TRUST_ROUTES.about.heading);
-    expect(html).toContain(LEGAL_NOTE);
   });
 });

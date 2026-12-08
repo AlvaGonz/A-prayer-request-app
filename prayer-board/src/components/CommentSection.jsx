@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { motion as m, AnimatePresence } from 'framer-motion';
 import CommentItem from './CommentItem';
 import { useComments, useCreateComment, useUpdateComment, useDeleteComment } from '../hooks/useComments';
-import { getGuestIdentity } from '../lib/guestIdentity';
+import { getGuestIdentity, getGuestDisplayName, saveGuestDisplayName } from '../lib/guestIdentity';
 import { safeStorage } from '../utils/storage';
 import { useToast } from '../hooks/useToast';
 import './CommentSection.css';
@@ -16,11 +16,11 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   const { user, isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const commentsEndRef = useRef(null);
+  const commentsListRef = useRef(null);
   // Created on mount, before the first comment, and reused by the editor
   // from the persisted identity on every later visit.
   const [guestId] = useState(getGuestIdentity);
-  const [guestName, setGuestName] = useState(viewerName);
+  const [guestName, setGuestName] = useState(() => viewerName || getGuestDisplayName());
 
   const { data: comments = [], isLoading: loading } = useComments(requestId, isOpen, guestId);
 
@@ -34,6 +34,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
     reset,
     control,
     setValue,
+    setFocus,
     formState: { isSubmitting, isValid }
   } = useForm({
     defaultValues: { newComment: '' },
@@ -49,10 +50,15 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
     { text: t('comments.quick.not_alone') }
   ];
 
-  // Auto-scroll to bottom when new comments arrive
+  // Scroll the comments list itself; never move the page under the reader.
   useEffect(() => {
-    if (commentsEndRef.current && isOpen) {
-      commentsEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    const list = commentsListRef.current;
+    if (!list || !isOpen) return;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if (typeof list.scrollTo === 'function') {
+      list.scrollTo({ top: list.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+    } else {
+      list.scrollTop = list.scrollHeight;
     }
   }, [comments, isOpen]);
 
@@ -66,9 +72,14 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
     const text = data.newComment.trim();
     if (!text || text.length > 300) return;
 
-    // Clear input immediately for optimal UX during optimistic update
-    reset();
-    await submitComment(text);
+    const sent = await submitComment(text);
+    if (sent) {
+      reset();
+    } else {
+      // The words are the costly part: keep them and put the caret back.
+      setValue('newComment', text, { shouldValidate: true });
+      setFocus('newComment');
+    }
   };
 
   const submitComment = async (text) => {
@@ -112,14 +123,14 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   const handleEdit = async (commentId, newText) => {
     try {
       await updateMutation.mutateAsync({ commentId, newText });
+      return true;
     } catch {
       showToast(t('comments.error_send'), 'error');
+      return false;
     }
   };
 
   const handleDelete = async (commentId) => {
-    if (!window.confirm(t('comments.deleteConfirm'))) return;
-
     try {
       await deleteMutation.mutateAsync(commentId);
       showToast(t('comments.deletedLabel', { defaultValue: 'Comment deleted' }), 'success');
@@ -148,7 +159,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
               </button>
             </div>
 
-            <div className="comments-list">
+            <div className="comments-list" ref={commentsListRef}>
               {loading ? (
                 <p className="loading-text">{t('comments.loading')}</p>
               ) : comments.length === 0 ? (
@@ -167,19 +178,27 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
                   />
                 ))
               )}
-              <div ref={commentsEndRef} />
             </div>
 
             <form className="comment-form" onSubmit={handleSubmit(onFormSubmit)}>
               {!isAuthenticated && (
-                <input
-                  type="text"
-                  value={guestName}
-                  onChange={(e) => setGuestName(e.target.value)}
-                  placeholder={t('comments.namePlaceholder')}
-                  maxLength={50}
-                  className="guest-name-input"
-                />
+                <>
+                  <label htmlFor={`guest-name-${requestId}`} className="sr-only">
+                    {t('comments.namePlaceholder')}
+                  </label>
+                  <input
+                    type="text"
+                    id={`guest-name-${requestId}`}
+                    value={guestName}
+                    onChange={(e) => {
+                      setGuestName(e.target.value);
+                      saveGuestDisplayName(e.target.value);
+                    }}
+                    placeholder={t('comments.namePlaceholder')}
+                    maxLength={50}
+                    className="guest-name-input"
+                  />
+                </>
               )}
 
               <div className="comment-section__quick-replies">
@@ -198,7 +217,11 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
 
               <div className="comment-section__input-area">
                 <div className="comment-input-row">
+                  <label htmlFor={`new-comment-${requestId}`} className="sr-only">
+                    {t('comments.placeholder')}
+                  </label>
                   <textarea
+                    id={`new-comment-${requestId}`}
                     {...register('newComment', { required: true, maxLength: 300 })}
                     maxLength={300}
                     placeholder={t('comments.placeholder')}

@@ -23,7 +23,8 @@ vi.mock('../hooks/useToast', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key) => key,
+    t: (key, options) =>
+      options?.count !== undefined ? `${key}:${options.count}` : key,
     i18n: { language: 'en' },
   }),
 }));
@@ -122,7 +123,7 @@ const commentRules = async () => {
   expect(textarea).toHaveAttribute('maxlength', '300');
   expect(screen.getByText('0 / 300')).toBeInTheDocument();
   expect(await screen.findByText('An encouraging word')).toBeInTheDocument();
-  expect(screen.getByTitle('Edit')).toBeInTheDocument();
+  expect(screen.getByLabelText('prayerCard.editComment')).toBeInTheDocument();
   expect(screen.getByLabelText('comments.deleteAria')).toBeInTheDocument();
   expect(screen.getByPlaceholderText('comments.namePlaceholder')).toBeInTheDocument();
 };
@@ -138,9 +139,9 @@ describe('RequestDisplay capabilities', () => {
     renderDisplay(memberCapabilities);
 
     expect(screen.getByTestId('mark-answered-btn')).toBeInTheDocument();
-    expect(screen.getByLabelText('share.ariaLabel')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'prayerCard.prayAria' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'comments.show' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'share.button' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'prayerCard.prayAria:7' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /comments\.title|prayerCard\.addComment/ })).toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
   });
 
@@ -148,10 +149,10 @@ describe('RequestDisplay capabilities', () => {
     renderDisplay(guestCapabilities);
 
     expect(screen.queryByTestId('mark-answered-btn')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('share.ariaLabel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'share.button' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'prayerCard.prayAria' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'comments.show' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'prayerCard.prayAria:7' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /comments\.title|prayerCard\.addComment/ })).toBeInTheDocument();
   });
 
   it('renders moderation controls only when the viewer can moderate', () => {
@@ -171,7 +172,7 @@ describe('RequestDisplay capabilities', () => {
     renderWallCard(baseRequest());
 
     expect(screen.getByTestId('mark-answered-btn')).toBeInTheDocument();
-    expect(screen.getByLabelText('share.ariaLabel')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'share.button' })).toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
   });
 
@@ -184,7 +185,7 @@ describe('RequestDisplay capabilities', () => {
     renderWallCard(baseRequest());
 
     expect(screen.getByLabelText('prayerCard.hide')).toBeInTheDocument();
-    expect(screen.getByLabelText('share.ariaLabel')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'share.button' })).toBeInTheDocument();
     expect(screen.queryByTestId('mark-answered-btn')).not.toBeInTheDocument();
   });
 
@@ -197,7 +198,7 @@ describe('RequestDisplay capabilities', () => {
     renderWallCard(baseRequest());
 
     expect(screen.queryByTestId('mark-answered-btn')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('share.ariaLabel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'share.button' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
   });
 });

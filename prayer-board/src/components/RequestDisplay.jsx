@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
-import { Flame, CheckCircle2, Trash2, Archive, ChevronsDown, User } from 'lucide-react';
+import { Flame, CheckCircle2, Trash2, Archive, ChevronsDown, User, RotateCcw } from 'lucide-react';
 import { EyeToggleIcon } from './ui/animated-state-icons';
 import { motion as m, AnimatePresence } from 'framer-motion';
 import RipplePrayedButton from './RipplePrayedButton';
@@ -54,6 +54,7 @@ const RequestDisplay = ({
   const [celebrate, setCelebrate] = useState(false);
   const [isSuccessState, setIsSuccessState] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [moderationAction, setModerationAction] = useState(null);
 
   const isAnswered = request.status === 'answered';
 
@@ -144,25 +145,14 @@ const RequestDisplay = ({
         </div>
       </header>
 
-      <div
-        className="prayer-card-body"
-        onClick={() => {
-          if (request.body.length > TEXT_CLAMP_THRESHOLD) {
-            setIsModalOpen(true);
-          }
-        }}
-        style={{ cursor: request.body.length > TEXT_CLAMP_THRESHOLD ? 'pointer' : 'default' }}
-      >
+      <div className="prayer-card-body">
         <p className={`prayer-text ${request.body.length > TEXT_CLAMP_THRESHOLD ? 'clamped' : ''}`}>
           {request.body}
         </p>
         {request.body.length > TEXT_CLAMP_THRESHOLD && (
           <button
             className="read-more-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsModalOpen(true);
-            }}
+            onClick={() => setIsModalOpen(true)}
           >
             <span>{t('prayerCard.tapToRead')}</span>
             <ChevronsDown
@@ -182,13 +172,6 @@ const RequestDisplay = ({
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.1, duration: 0.3 }}
             className={`prayer-card__testimony-text ${request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'clamped-container' : ''}`}
-            onClick={(e) => {
-              if (request.testimony.length > TEXT_CLAMP_THRESHOLD) {
-                e.stopPropagation();
-                setIsModalOpen(true);
-              }
-            }}
-            style={{ cursor: request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'pointer' : 'default' }}
           >
             <strong><Flame size={16} strokeWidth={2.5} /> {t('prayerCard.testimony')}</strong>
             <p className={`prayer-text ${request.testimony.length > TEXT_CLAMP_THRESHOLD ? 'clamped' : ''}`}>
@@ -197,10 +180,7 @@ const RequestDisplay = ({
             {request.testimony.length > TEXT_CLAMP_THRESHOLD && (
               <button
                 className="read-more-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsModalOpen(true);
-                }}
+                onClick={() => setIsModalOpen(true)}
               >
                 <span>{t('prayerCard.tapToRead')}</span>
                 <ChevronsDown
@@ -235,7 +215,9 @@ const RequestDisplay = ({
               </m.div>
             ) : (
               <>
+                <label htmlFor="testimony-text" className="sr-only">{t('prayerCard.testimony')}</label>
                 <textarea
+                  id="testimony-text"
                   className="prayer-card__testimony-textarea"
                   placeholder={t('prayerCard.testimonyPlaceholder')}
                   value={testimonyText}
@@ -249,7 +231,7 @@ const RequestDisplay = ({
                     data-testid="save-testimony-btn"
                     className="action-btn mark-answered"
                     onClick={handleSaveTestimony}
-                    disabled={markAnsweredMutation.isPending || !testimonyText.trim()}
+                    disabled={markAnsweredMutation.isPending}
                   >
                     {markAnsweredMutation.isPending ? (
                       <m.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1 }}>
@@ -299,22 +281,70 @@ const RequestDisplay = ({
         </div>
 
         {canModerate && (
-          <div className="prayer-card-actions" role="group" aria-label="Prayer request actions">
-            <button
-              className="action-btn hide"
-              onClick={() => handleStatusUpdate('hidden')}
-              aria-label={t('prayerCard.hide')}
-            >
-              <EyeToggleIcon size={18} isHidden={true} />
-            </button>
+          <div className="prayer-card-actions" role="group" aria-label={t('prayerCard.moderationGroup')}>
+            {request.status !== 'hidden' && (
+              <button
+                className="action-btn hide"
+                onClick={() => setModerationAction('hidden')}
+                aria-label={t('prayerCard.hide')}
+              >
+                <EyeToggleIcon size={18} isHidden={true} />
+              </button>
+            )}
 
-            <button
-              className="action-btn archive"
-              onClick={() => handleStatusUpdate('archived')}
-              aria-label={t('prayerCard.archive')}
+            {request.status !== 'archived' && (
+              <button
+                className="action-btn archive"
+                onClick={() => setModerationAction('archived')}
+                aria-label={t('prayerCard.archive')}
+              >
+                <Archive size={16} aria-hidden="true" />
+              </button>
+            )}
+
+            {(request.status === 'hidden' || request.status === 'archived') && (
+              <button
+                className="action-btn restore"
+                onClick={() => handleStatusUpdate(request.answeredAt ? 'answered' : 'open')}
+                aria-label={t('prayerCard.restore')}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+              </button>
+            )}
+
+            <AlertDialog.Root
+              open={Boolean(moderationAction)}
+              onOpenChange={(open) => { if (!open) setModerationAction(null); }}
             >
-              <Archive size={16} aria-hidden="true" />
-            </button>
+              <AlertDialog.Portal>
+                <AlertDialog.Overlay className="alert-dialog-overlay" />
+                <AlertDialog.Content className="alert-dialog-content">
+                  <AlertDialog.Title className="alert-dialog-title">
+                    {moderationAction === 'hidden'
+                      ? t('prayerCard.hideConfirm')
+                      : t('prayerCard.archiveConfirm')}
+                  </AlertDialog.Title>
+                  <AlertDialog.Description className="alert-dialog-description">
+                    {t('prayerCard.moderationWarning')}
+                  </AlertDialog.Description>
+                  <div className="alert-dialog-actions">
+                    <AlertDialog.Cancel asChild>
+                      <button className="action-btn action-btn--text">
+                        {t('prayerCard.cancel')}
+                      </button>
+                    </AlertDialog.Cancel>
+                    <AlertDialog.Action asChild>
+                      <button
+                        className="action-btn action-btn--text"
+                        onClick={() => { if (moderationAction) handleStatusUpdate(moderationAction); }}
+                      >
+                        {t('prayerCard.confirm')}
+                      </button>
+                    </AlertDialog.Action>
+                  </div>
+                </AlertDialog.Content>
+              </AlertDialog.Portal>
+            </AlertDialog.Root>
 
             <AlertDialog.Root>
               <AlertDialog.Trigger asChild>
@@ -340,7 +370,7 @@ const RequestDisplay = ({
                       {t('prayerCard.deleteConfirm')}
                     </AlertDialog.Title>
                     <AlertDialog.Description className="alert-dialog-description">
-                      {t('prayerCard.deleteWarning') || "This action cannot be undone."}
+                      {t('prayerCard.deleteWarning')}
                     </AlertDialog.Description>
                     <div className="alert-dialog-actions">
                       <AlertDialog.Cancel asChild>

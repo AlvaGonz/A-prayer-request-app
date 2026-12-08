@@ -1,6 +1,7 @@
 import { safeStorage } from '../utils/storage.js';
 
 const GUEST_ID_KEY = 'prayer_guest_comment_id';
+const GUEST_NAME_KEY = 'prayer_guest_comment_name';
 
 const createId = () =>
   globalThis.crypto?.randomUUID
@@ -16,4 +17,12 @@ export const getGuestIdentity = () => {
   const id = createId();
   safeStorage.setItem(GUEST_ID_KEY, id);
   return id;
+};
+
+// The display name is a preference, not a credential: same storage policy as
+// the identity so it survives reloads and private-mode failures alike.
+export const getGuestDisplayName = () => safeStorage.getItem(GUEST_NAME_KEY) || '';
+
+export const saveGuestDisplayName = (name) => {
+  safeStorage.setItem(GUEST_NAME_KEY, name);
 };

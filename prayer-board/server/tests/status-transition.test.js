@@ -27,16 +27,15 @@ const LEGAL = [
     { from: 'archived', to: 'open', actors: ['admin'] },
     { from: 'archived', to: 'archived', actors: ['admin'] },
     { from: 'archived', to: 'hidden', actors: ['admin'] },
+    { from: 'archived', to: 'answered', actors: ['admin'] },
     { from: 'hidden', to: 'open', actors: ['admin'] },
     { from: 'hidden', to: 'hidden', actors: ['admin'] },
-    { from: 'hidden', to: 'archived', actors: ['admin'] }
+    { from: 'hidden', to: 'archived', actors: ['admin'] },
+    { from: 'hidden', to: 'answered', actors: ['admin'] }
 ];
 
-// No actor may answer a request that moderation has hidden or archived.
-const ILLEGAL = [
-    { from: 'archived', to: 'answered' },
-    { from: 'hidden', to: 'answered' }
-];
+// Moderation restores may only return to open or to an existing answer.
+const ILLEGAL = [];
 
 const actorFor = (kind, authorId) => {
     if (kind === 'author') return { _id: new mongoose.Types.ObjectId(authorId), role: 'member' };
@@ -59,11 +58,12 @@ describe('status transition table', () => {
         it.each(ACTOR_KINDS)('for the %s', async (kind) => {
             const authorId = new mongoose.Types.ObjectId();
             const doc = await createDocument(authorId, from);
+            const actor = actorFor(kind, authorId);
 
             const result = await applyStatusChange(
                 doc,
                 { status: to, testimony: TESTIMONY },
-                actorFor(kind, authorId)
+                actor
             );
             const persisted = await PrayerRequest.findById(doc._id).lean();
 
@@ -72,7 +72,7 @@ describe('status transition table', () => {
                 expect(persisted.status).toBe(to);
                 if (to === 'answered') {
                     expect(persisted.testimony).toBe(TESTIMONY);
-                    expect(persisted.answeredBy.toString()).toBe(authorId.toString());
+                    expect(persisted.answeredBy.toString()).toBe(actor._id.toString());
                     expect(persisted.answeredAt).toBeInstanceOf(Date);
                 }
             } else {
@@ -267,14 +267,14 @@ describe.each(statusRoutes)('$name', (route) => {
         expect(saved.answeredBy.toString()).toBe(author._id.toString());
     });
 
-    it('returns a 400 for the illegal archived -> answered transition', async () => {
+    it('returns a 403 when an author answers an archived request', async () => {
         doc.status = 'archived';
         await doc.save();
 
         const res = await patch(route.path(doc), authorToken, route.answeredBody);
 
-        expect(res.status).toBe(400);
-        expect(res.body).toEqual({ error: 'Cannot change status from "archived" to "answered"' });
+        expect(res.status).toBe(403);
+        expect(res.body).toEqual({ error: 'This request is moderated; an admin must restore it first' });
         expect((await PrayerRequest.findById(doc._id).lean()).status).toBe('archived');
     });
 
@@ -339,13 +339,29 @@ describe('PATCH /status moderation and validation', () => {
         expect(res.body).toEqual({ error: 'Unknown status' });
     });
 
-    it('returns a 400 for the illegal hidden -> answered transition', async () => {
+    it('returns a 403 when an author answers a moderated request', async () => {
         await patch(`/api/requests/${doc._id}/status`, adminToken, { status: 'hidden' });
 
         const res = await patch(`/api/requests/${doc._id}/status`, authorToken, { status: 'answered' });
 
-        expect(res.status).toBe(400);
-        expect(res.body).toEqual({ error: 'Cannot change status from "hidden" to "answered"' });
+        expect(res.status).toBe(403);
+        expect(res.body).toEqual({ error: 'This request is moderated; an admin must restore it first' });
+    });
+
+    it('restoring a moderated answer keeps its testimony and answer metadata', async () => {
+        const answeredAt = new Date('2026-01-02T03:04:05.000Z');
+        await PrayerRequest.updateOne(
+            { _id: doc._id },
+            { status: 'hidden', testimony: TESTIMONY, answeredAt, answeredBy: doc.author }
+        );
+
+        const res = await patch(`/api/requests/${doc._id}/status`, adminToken, { status: 'answered' });
+
+        expect(res.status).toBe(200);
+        const persisted = await PrayerRequest.findById(doc._id).lean();
+        expect(persisted.status).toBe('answered');
+        expect(persisted.testimony).toBe(TESTIMONY);
+        expect(persisted.answeredAt).toEqual(answeredAt);
     });
 
     it('returns a 400 for a malformed request id', async () => {
