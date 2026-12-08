@@ -133,7 +133,7 @@ test(`[${FEATURE_ID}] wall lists open requests and paginates to the end`, async 
   } else {
     const empty = page.locator('.wall-content .empty-state');
     await expect(empty).toBeVisible();
-    expect((await empty.innerText()).trim()).toContain('No hay peticiones de oración');
+    expect((await empty.innerText()).trim()).toContain('Aún no hay oraciones respondidas');
   }
   await page.screenshot({ path: path.join(evidenceDir, 'wall-answered.png') });
 

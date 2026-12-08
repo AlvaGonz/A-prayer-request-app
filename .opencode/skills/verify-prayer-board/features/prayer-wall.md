@@ -9,7 +9,7 @@ The wall is the landing page: visitors see the newest open prayer requests, read
 - `wall-pagination` loads the next page when the bottom sentinel enters view and ends with `Has visto todas las oraciones 🙏`.
 - `wall-filter-open` selects `Pendientes` by default and returns to open requests.
 - `wall-filter-answered` switches to answered requests, showing answered cards or the empty state.
-- `wall-empty` shows `No hay peticiones de oración aún. ¡Sé el primero en compartir!` when a filter has no results.
+- `wall-empty` shows per-filter empty copy: `No hay peticiones de oración aún. ¡Sé el primero en compartir!` on the open tab, `Aún no hay oraciones respondidas…` on the answered tab when a filter has no results.
 - `wall-error` shows the load error banner and a `Retry` button when the list request fails.
 
 ## How to get to it (user POV)
@@ -31,7 +31,7 @@ Preconditions:
 - **Read the first card.** In the first `article.prayer-card`, read `.author-name` and `.prayer-text`. Both are non-empty. A body longer than 200 characters shows `Tap to read full prayer` and opens the `Full Prayer` dialog when chosen.
 - **Check the default filter.** The `Pendientes` tab has `aria-selected="true"`; the `Respondidas` tab is visible and selectable.
 - **Paginate.** Read `pagination.totalPages` from the page 1 response; fail the journey if it is below 2. Scroll to `document.body.scrollHeight`; wait for `200 GET /api/requests?page=2&limit=20&status=open` with a non-empty `requests` array. The `.feed-end-message` becomes visible and contains `Has visto todas las oraciones`.
-- **Switch to Answered.** Click `getByRole('tab', { name: 'Respondidas' })` and wait for `200 GET /api/requests?page=1&limit=20&status=answered`. If the response has requests, an `article.prayer-card.answered` with `.status-badge.answered` is visible; if it is empty, `.wall-content .empty-state` is visible with `No hay peticiones de oración`.
+- **Switch to Answered.** Click `getByRole('tab', { name: 'Respondidas' })` and wait for `200 GET /api/requests?page=1&limit=20&status=answered`. If the response has requests, an `article.prayer-card.answered` with `.status-badge.answered` is visible; if it is empty, `.wall-content .empty-state` is visible with the answered-specific copy `Aún no hay oraciones respondidas`.
 - **Return to Pending.** Click `getByRole('tab', { name: 'Pendientes' })`. Open `article.prayer-card` elements are visible again.
 - **Proof.** Run `npx playwright test --config "$SKILL\helpers\playwright.verify.config.js"` from `prayer-board`. It writes `wall-initial.png`, `wall-feed-end.png`, `wall-answered.png`, `wall-feed-end.aria.txt`, and `wall-proof.json` to `$VERIFY_EVIDENCE_DIR`; the proof JSON records both page responses and the answered-filter state.
 
