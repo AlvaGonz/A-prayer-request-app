@@ -26,15 +26,17 @@ import './i18n'; // Initialize i18n
 import App from './App.jsx';
 import { QueryProvider } from './providers/QueryProvider';
 import { Analytics } from '@vercel/analytics/react';
-import { LazyMotion, domAnimation } from 'framer-motion';
+import { LazyMotion, domAnimation, MotionConfig } from 'framer-motion';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <LazyMotion features={domAnimation}>
-      <QueryProvider>
-        <App />
-        <Analytics />
-      </QueryProvider>
+      <MotionConfig reducedMotion="user">
+        <QueryProvider>
+          <App />
+          <Analytics />
+        </QueryProvider>
+      </MotionConfig>
     </LazyMotion>
   </StrictMode>,
 )

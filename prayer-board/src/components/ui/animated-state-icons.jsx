@@ -1,12 +1,12 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import React from "react";
 
 /* ─── 2. MENU → CLOSE ─── hamburger morphs to X */
 export function MenuCloseIcon({ size = 40, color = "currentColor", className = "", isOpen = false }) {
     return (
-        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }}>
+        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }} aria-hidden="true" focusable="false">
             <motion.line x1="10" y1="12" x2="30" y2="12" stroke={color} strokeWidth={2.5} strokeLinecap="round"
                 animate={isOpen
                     ? { y: 8, rotate: 45 }
@@ -30,27 +30,10 @@ export function MenuCloseIcon({ size = 40, color = "currentColor", className = "
     );
 }
 
-/* ─── 7. HEART → FILLED ─── heart fills with bounce */
-export function HeartIcon({ size = 40, color = "currentColor", className = "", isFilled = false }) {
-    return (
-        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }}>
-            <motion.path
-                d="M20 34s-12-7.5-12-16a7.5 7.5 0 0112-6 7.5 7.5 0 0112 6c0 8.5-12 16-12 16z"
-                stroke={isFilled ? "#EF4444" : color}
-                strokeWidth={2}
-                fill={isFilled ? "#EF4444" : "none"}
-                animate={isFilled ? { scale: [1, 1.25, 1] } : { scale: 1 }}
-                transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}
-                style={{ transformOrigin: "20px 22px" }}
-            />
-        </svg>
-    );
-}
-
 /* ─── 9. SEND ─── paper plane flies off then resets */
 export function SendIcon({ size = 40, color = "currentColor", className = "", isSent = false }) {
     return (
-        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }}>
+        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }} aria-hidden="true" focusable="false">
             <motion.g
                 animate={isSent
                     ? { x: 30, y: -30, opacity: 0, scale: 0.5 }
@@ -67,7 +50,7 @@ export function SendIcon({ size = 40, color = "currentColor", className = "", is
 /* ─── 11. EYE → HIDDEN ─── eye opens/closes with slash */
 export function EyeToggleIcon({ size = 40, color = "currentColor", className = "", isHidden = false }) {
     return (
-        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }}>
+        <svg viewBox="0 0 40 40" fill="none" className={className} style={{ width: size, height: size }} aria-hidden="true" focusable="false">
             <motion.path d="M4 20s6-10 16-10 16 10 16 10-6 10-16 10S4 20 4 20z"
                 stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"
                 animate={isHidden ? { opacity: 0.3 } : { opacity: 1 }}

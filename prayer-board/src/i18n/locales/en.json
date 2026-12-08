@@ -4,7 +4,7 @@
     "title": "Prayer Board"
   },
   "feed": {
-    "allPrayersLoaded": "You've seen all prayers 🙏"
+    "allPrayersLoaded": "You’ve seen all prayers 🙏"
   },
   "auth": {
     "confirmNewPasswordLabel": "Confirm New Password",
@@ -13,7 +13,7 @@
     "confirmPasswordPlaceholder": "Repeat your password",
     "createAccountBtn": "Create Account",
     "createPasswordPlaceholder": "Create a password",
-    "creatingAccount": "Creating account...",
+    "creatingAccount": "Creating account…",
     "displayName": "Display Name",
     "displayNamePlaceholder": "How you want to be known",
     "email": "Email",
@@ -41,7 +41,7 @@
     "nameUpdateLabel": "Display Name",
     "newPasswordLabel": "New Password",
     "newPasswordPlaceholder": "Enter new password (optional)",
-    "noAccount": "Don't have an account?",
+    "noAccount": "Don’t have an account?",
     "or": "or",
     "password": "Password",
     "passwordHint": "Must be at least 8 characters with 1 uppercase and 1 number",
@@ -51,7 +51,7 @@
     "profileUpdateSuccess": "Profile updated successfully!",
     "register": "Create Account",
     "registerTitle": "Create Account",
-    "saving": "Saving changes...",
+    "saving": "Saving changes…",
     "updateProfileBtn": "Update Profile"
   },
   "comments": {
@@ -64,15 +64,15 @@
     "empty": "Be the first to offer encouragement and prayers",
     "error_send": "Could not send. Try again.",
     "load_more": "Load more comments",
-    "loading": "Loading comments...",
+    "loading": "Loading comments…",
     "namePlaceholder": "Your name (optional)",
-    "placeholder": "Share encouragement or prayers...",
+    "placeholder": "Share encouragement or prayers…",
     "quick": {
       "not_alone": "❤️ You are not alone",
       "praying": "🙏 Praying for you",
       "strength": "💪 God strengthens you"
     },
-    "rate_limit": "You've shared a lot of love 💛 Thank you",
+    "rate_limit": "You’ve shared a lot of love 💛 Thank you",
     "sectionAria": "Comments section. {{count}} comments.",
     "send": "Send comment",
     "title": "Comments ({{count}})"
@@ -81,7 +81,7 @@
     "close": "Close"
   },
   "errorBoundary": {
-    "message": "We're sorry, but something unexpected happened. Please try refreshing the page.",
+    "message": "We’re sorry, but something unexpected happened. Please try refreshing the page.",
     "refresh": "Refresh Page",
     "title": "Something went wrong"
   },
@@ -104,30 +104,30 @@
   },
   "newRequest": {
     "anonymous": "Post anonymously",
-    "anonymousHint": "Your request will appear as \"Anonymous\" to others",
+    "anonymousHint": "Your request will appear as “Anonymous” to others",
     "cancel": "Cancel",
     "charCount": "{{count}}/{{max}}",
     "close": "Close prayer request form",
-    "guestNotice": "You are posting as a guest. Your request will appear as \"Anonymous.\" Create an account to post with your name.",
-    "guestNoticeWithLink": "You are posting as a guest. Your request will appear as \"Anonymous.\" <1>Create an account</1> to post with your name.",
+    "guestNotice": "You are posting as a guest. Your request will appear as “Anonymous.” Create an account to post with your name.",
+    "guestNoticeWithLink": "You are posting as a guest. Your request will appear as “Anonymous.” <1>Create an account</1> to post with your name.",
     "minChars": "Minimum 10 characters required",
     "minCharsError": "Please write at least 10 characters",
-    "placeholder": "Share what you would like prayer for...",
+    "placeholder": "Share what you would like prayer for…",
     "prayerBodyLabel": "Your prayer request",
     "privacyNotice": "Your request will be visible to everyone on the prayer wall.",
     "submit": "Share Request",
-    "submitting": "Posting...",
+    "submitting": "Posting…",
     "title": "Share a Prayer Request",
     "wizard": {
       "anonymousDesc": "Your name will be hidden from the community. Only God knows your heart.",
       "anonymousLabel": "I want to post anonymously",
       "back": "Back",
-      "guestDesc": "You aren't logged in. Requests will be anonymous by default.",
+      "guestDesc": "You aren’t logged in. Requests will be anonymous by default.",
       "guestLabel": "Post as Guest (Anonymous)",
       "namedDesc": "Share your request as {{name}}. Let the community support you personally.",
       "namedLabel": "Post with my name",
       "next": "Next",
-      "reviewDesc": "Take a moment to breathe and review your heart's request before sharing it with the community.",
+      "reviewDesc": "Take a moment to breathe and review your heart’s request before sharing it with the community.",
       "reviewTitle": "Final Review",
       "status": "Step {{current}} of {{total}}",
       "step1": "Write",
@@ -139,7 +139,6 @@
     }
   },
   "notifications": {
-    "newComment": "{{name}} commented on your prayer request",
     "prayed": "Your prayer has been noted. Thank you for lifting this up."
   },
   "prayerCard": {
@@ -151,6 +150,7 @@
     "comments": "{{count}} comments",
     "delete": "Delete request",
     "deleteConfirm": "Are you sure you want to remove this prayer request?",
+    "editComment": "Edit comment",
     "hide": "Hide request",
     "hideComments": "Hide comments",
     "iPrayed": "I Pray",
@@ -161,10 +161,10 @@
     "showComments": "Show {{count}} comments",
     "signInToMark": "Sign in to mark your prayer as answered.",
     "testimony": "Testimony",
-    "testimonyPlaceholder": "Share how God answered this prayer (optional)...",
+    "testimonyPlaceholder": "Share how God answered this prayer (optional)…",
     "timeAgo": "{{time}} ago",
     "youPrayedAria": "You have prayed for this request",
-    "readMore": "Read more...",
+    "readMore": "Read more…",
     "readLess": "Show less",
     "tapToRead": "Tap to read full prayer",
     "fullPrayer": "Full Prayer",
@@ -174,8 +174,10 @@
     "empty": "No prayer requests yet. Be the first to share!",
     "filterAnswered": "Answered",
     "filterPending": "Pending",
-    "loading": "Loading prayer requests...",
+    "loading": "Loading prayer requests…",
     "loadMore": "Load More",
+    "pauseIntentions": "Pause the prayer intentions",
+    "resumeIntentions": "Resume the prayer intentions",
     "loopItems": {
       "all": "Everything",
       "baptism": "Baptism in the Holy Spirit",
@@ -237,7 +239,7 @@
   "share": {
     "ariaLabel": "Share prayer request",
     "button": "Share",
-    "commentPlaceholder": "Share encouragement or prayers...",
+    "commentPlaceholder": "Share encouragement or prayers…",
     "copied": "Link copied!",
     "createAccount": "Create an Account",
     "emptyComments": "Be the first to offer encouragement",

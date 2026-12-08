@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Version bump to force cache refresh - change this number when deploying updates
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.5';
 
 export default defineConfig({
   build: {
-    target: 'es2015',
+    target: 'es2020',
   },
 
   plugins: [
@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'Prayer Board | Muro de Oración',
         short_name: 'Prayer Board',
         description: 'Comparte peticiones de oración y ora por los demás.',
-        theme_color: '#1a1a2e',
-        background_color: '#1a1a2e',
+        theme_color: '#0c0d17',
+        background_color: '#0c0d17',
         display: 'standalone',
         scope: '/',
         start_url: '/',

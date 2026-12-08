@@ -1,30 +1,21 @@
-/* === RippleShareButton — Flat Design === */
 .ripple-share-button .share-icon {
-  transition: transform var(--transition-fast), color var(--transition-fast);
+  display: inline-flex;
   width: 18px;
   height: 18px;
-}
-
-.ripple-share-button:hover .share-icon {
-  transform: scale(1.1) rotate(15deg);
-  color: var(--color-accent-gold);
+  color: currentColor;
 }
 
 .ripple-share-button.copied {
-  border-color: var(--color-accent-green);
-  background-color: var(--color-accent-green-light);
+  border-color: color-mix(in oklab, var(--color-success) 42%, transparent);
+  background-color: color-mix(in oklab, var(--color-success) 10%, transparent);
 }
 
-.ripple-share-button.copied .share-icon {
-  color: var(--color-accent-green);
-}
-
+.ripple-share-button.copied .share-icon,
 .ripple-share-button.copied .share-text {
-  color: var(--color-accent-green);
+  color: var(--color-success);
 }
 
 .share-text {
   font-size: var(--text-sm);
   font-weight: 500;
-  transition: color var(--transition-fast);
 }

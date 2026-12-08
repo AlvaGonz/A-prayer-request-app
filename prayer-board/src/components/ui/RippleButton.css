@@ -1,44 +1,52 @@
-/* === RippleButton — Flat Design Base === */
+/* The wall's quiet control: a hairline, a small label, one gold state. */
 .ripple-button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background-color: var(--color-bg-card);
-  border: var(--border-base);
-  border-radius: var(--radius-full);
-  color: var(--color-text-primary);
+  gap: var(--space-2xs);
+  min-height: 40px;
+  padding: 0 var(--space-xs);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-ink-2);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
-  overflow: hidden;
-  min-height: 38px;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast),
-    color var(--transition-fast);
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out);
 }
 
 .ripple-button:hover:not(:disabled) {
-  background-color: var(--color-bg-secondary);
-  border-color: var(--color-accent-gold);
+  background-color: var(--color-paper-2);
+  border-color: var(--color-rule);
+  color: var(--color-ink);
 }
 
 .ripple-button:active:not(:disabled) {
-  opacity: 0.9;
+  transform: translateY(1px);
 }
 
 .ripple-button:focus-visible {
-  outline: 2px solid var(--color-accent-gold);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
+.ripple-button:disabled,
 .ripple-button-disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
+}
+
+.ripple-button[aria-busy="true"] {
+  cursor: progress;
 }
 
 .ripple-button-content {
@@ -47,23 +55,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  pointer-events: none;
+  gap: var(--space-2xs);
+  min-width: 0;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .ripple-button-ripples {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   overflow: hidden;
   border-radius: inherit;
+  pointer-events: none;
 }
 
 .ripple-button-ripple {
   position: absolute;
   border-radius: 50%;
   transform: scale(0);
-  animation: rippling 600ms ease-out forwards;
+  animation: rippling 600ms var(--ease-out) forwards;
   pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .ripple-button {
+    min-height: 44px;
+  }
 }

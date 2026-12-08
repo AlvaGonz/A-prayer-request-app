@@ -55,7 +55,7 @@ const PrayerDetailModal = ({
                 initial={isMobile ? { y: '100%', opacity: 1 } : { y: '-45%', x: '-50%', opacity: 0, scale: 0.95 }}
                 animate={isMobile ? { y: 0, opacity: 1 } : { y: '-50%', x: '-50%', opacity: 1, scale: 1 }}
                 exit={isMobile ? { y: '100%', opacity: 1 } : { y: '-45%', x: '-50%', opacity: 0, scale: 0.95 }}
-                transition={{ type: 'spring', damping: 25, stiffness: 300, mass: 1 }}
+                transition={{ type: 'spring', damping: 25, stiffness: 300, mass: 1, bounce: 0 }}
                 aria-describedby="prayer-detail-description"
               >
                 <Dialog.Title className="sr-only">
@@ -66,7 +66,7 @@ const PrayerDetailModal = ({
                     <div className="modal-author-info">
                       {request.isAnonymous ? (
                         <div className="modal-avatar anonymous">
-                          <User size={20} className="user-icon" strokeWidth={2.5} />
+                          <User size={20} className="user-icon" strokeWidth={2.5} aria-hidden="true" />
                         </div>
                       ) : (
                         <div className="modal-avatar">
@@ -79,7 +79,7 @@ const PrayerDetailModal = ({
                         </div>
                         <div className="modal-time-ago">
                           {isAnswered && (
-                            <CheckCircle2 size={14} color="var(--color-accent-gold)" />
+                            <CheckCircle2 size={14} color="var(--color-accent)" aria-hidden="true" />
                           )}
                           <span id="prayer-detail-description">{timeAgo}</span>
                         </div>
@@ -88,7 +88,7 @@ const PrayerDetailModal = ({
                     
                     <Dialog.Close asChild>
                       <button className="modal-close-btn" aria-label={t('common.close') || 'Close'}>
-                        <X size={20} strokeWidth={2.5} />
+                        <X size={20} strokeWidth={2.5} aria-hidden="true" />
                       </button>
                     </Dialog.Close>
                   </div>
@@ -99,11 +99,11 @@ const PrayerDetailModal = ({
                     {isAnswered && request.testimony && (
                       <div className="modal-testimony-area">
                         <div className="modal-testimony-header">
-                          <Flame size={18} className="flame-icon" strokeWidth={2.5} />
+                          <Flame size={18} className="flame-icon" strokeWidth={2.5} aria-hidden="true" />
                           {t('prayerCard.testimony')}
                         </div>
                         <div className="modal-testimony-text">
-                          "{request.testimony}"
+                          “{request.testimony}”
                         </div>
                       </div>
                     )}

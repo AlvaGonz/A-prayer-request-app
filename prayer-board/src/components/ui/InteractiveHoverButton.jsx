@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import './InteractiveHoverButton.css';
 
 const InteractiveHoverButton = React.forwardRef(
@@ -8,17 +7,12 @@ const InteractiveHoverButton = React.forwardRef(
       <button
         ref={ref}
         type={type}
-        className={`interactive-hover-btn ${className}`}
+        className={`interactive-hover-btn btn btn--primary ${className}`}
         onClick={onClick}
         disabled={disabled}
         {...props}
       >
         <span className="interactive-hover-btn__text">{text}</span>
-        <div className="interactive-hover-btn__reveal">
-          <span>{text}</span>
-          <ArrowRight size={16} />
-        </div>
-        <div className="interactive-hover-btn__blob" />
       </button>
     );
   }

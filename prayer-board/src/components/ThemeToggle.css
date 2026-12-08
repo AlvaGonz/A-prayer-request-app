@@ -1,77 +1,33 @@
-.theme-toggle-capsule {
-  display: flex;
-  width: 64px;
-  height: 32px;
-  padding: 4px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-  box-sizing: border-box;
-}
-
-.theme-toggle-capsule.dark {
-  background-color: #16213e;
-  border: 1px solid var(--color-accent-gold, #cba258);
-}
-
-.theme-toggle-capsule.light {
-  background-color: #ffffff;
-  border: 1px solid #e4e4e7;
-}
-
-.theme-toggle-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
+.theme-toggle {
   position: relative;
-}
-
-.theme-toggle-puck,
-.theme-toggle-stationary {
-  display: flex;
-  justify-content: center;
+  display: inline-flex;
   align-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--color-ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
+}
+
+.theme-toggle::after {
+  content: '';
   position: absolute;
+  inset: -2px;
 }
 
-.theme-toggle-puck.puck-dark-left {
-  transform: translateX(0);
-  background-color: #27272a;
+.theme-toggle:hover {
+  background-color: var(--color-paper-2);
+  border-color: var(--color-rule);
+  color: var(--color-ink);
 }
 
-.theme-toggle-puck.puck-light-right {
-  transform: translateX(30px);
-  background-color: #e5e7eb;
-}
-
-.theme-toggle-stationary.station-dark-right {
-  background-color: transparent;
-  transform: translateX(30px);
-}
-
-.theme-toggle-stationary.station-light-left {
-  background-color: transparent;
-  transform: translateX(0px);
-}
-
-/* Base Icon Colors closely matching Tailwind */
-.icon-white {
-  color: #ffffff;
-}
-
-.icon-gray-700 {
-  color: #374151;
-}
-
-.icon-gray-500 {
-  color: #6b7280;
-}
-
-.icon-black {
-  color: #000000;
+.theme-toggle:active {
+  transform: translateY(1px);
 }

@@ -7,7 +7,6 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
 import LanguageSelector from './LanguageSelector';
-import { motion as m } from 'framer-motion';
 import './Header.css';
 
 const Header = () => {
@@ -34,26 +33,13 @@ const Header = () => {
     <header className="app-header">
       <div className="header-container">
         <Link to="/" className="header-logo" onClick={closeMenu}>
-          {/* Spiritual Animated Icon set: Cross with entrance animation */}
-          <div className="logo-icon-wrapper">
-            <m.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <m.div
-                initial={{ rotate: -15, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                transition={{ type: "spring", stiffness: 200, damping: 15 }}
-              >
-                <img
-                  src="/icons/Prayer%20Board%20ico%20no%20background.svg"
-                  alt="Prayer Board Logo"
-                  className="logo-icon"
-                  style={{ width: 38, height: 38 }}
-                />
-              </m.div>
-            </m.div>
-          </div>
+          <img
+            src="/icons/Prayer%20Board%20ico%20no%20background.svg"
+            alt=""
+            className="logo-icon"
+            width="30"
+            height="30"
+          />
           <span className="logo-text">{t('app.title')}</span>
         </Link>
 
@@ -116,10 +102,10 @@ const Header = () => {
             </DropdownMenu.Root>
           ) : (
             <div className="auth-buttons">
-              <Link to="/login" className="btn btn-secondary" onClick={closeMenu}>
+              <Link to="/login" className="btn btn--quiet" onClick={closeMenu}>
                 {t('header.login')}
               </Link>
-              <Link to="/register" className="btn btn-primary" onClick={closeMenu}>
+              <Link to="/register" className="btn btn--secondary" onClick={closeMenu}>
                 {t('header.signup')}
               </Link>
             </div>

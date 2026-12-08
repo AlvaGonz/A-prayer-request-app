@@ -24,10 +24,6 @@ const userSchema = new mongoose.Schema({
     enum: ['member', 'admin'],
     default: 'member'
   },
-  pushSubscription: {
-    type: mongoose.Schema.Types.Mixed,
-    default: null
-  },
   isActive: {
     type: Boolean,
     default: true
@@ -39,11 +35,15 @@ const userSchema = new mongoose.Schema({
 // Note: email field has unique: true which automatically creates an index
 // No need for explicit userSchema.index({ email: 1 })
 
-// Hash password before saving
-userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
-    next();
-  }
+// Accepts a plaintext password; the pre-save hook is the only hasher.
+userSchema.methods.setPassword = function(plainPassword) {
+  this.password = plainPassword;
+};
+
+// Hash the password once per change. Saves that leave it untouched (profile
+// edits) must keep the stored hash, or the next login fails.
+userSchema.pre('save', async function() {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
@@ -53,4 +53,15 @@ userSchema.methods.matchPassword = async function(enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-module.exports = mongoose.model('User', userSchema);
+// The one user shape every auth response returns.
+const userView = (user) => ({
+  id: user._id,
+  displayName: user.displayName,
+  email: user.email,
+  role: user.role
+});
+
+const User = mongoose.model('User', userSchema);
+User.userView = userView;
+
+module.exports = User;

@@ -3,6 +3,10 @@ const crypto = require('crypto');
 const PrayerRequest = require('../models/PrayerRequest');
 const Comment = require('../models/Comment');
 const { isValidObjectId } = require('../middleware/validateObjectId');
+const { recordPrayerResponse } = require('../services/prayerResponse');
+const { wallView, sharedView } = require('../services/requestView');
+const { reconcileCommentCount } = require('../modules/commentAuthority');
+const { applyStatusChange } = require('../modules/statusTransition');
 
 // Sanitize input
 const sanitizeInput = (input) => {
@@ -38,19 +42,7 @@ const getRequests = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const formattedRequests = requests.map(req => ({
-      id: req._id,
-      body: req.body,
-      authorName: req.authorName,
-      isAnonymous: req.isAnonymous,
-      prayedCount: req.prayedCount,
-      commentCount: req.commentCount || 0,
-      status: req.status,
-      testimony: req.testimony || null,
-      answeredAt: req.answeredAt || null,
-      createdAt: req.createdAt,
-      author: req.author ? req.author.toString() : null
-    }));
+    const formattedRequests = requests.map(wallView);
 
     res.json({
       requests: formattedRequests,
@@ -93,17 +85,7 @@ const createRequest = async (req, res) => {
     });
 
     res.status(201).json({
-      request: {
-        id: request._id,
-        body: request.body,
-        authorName: request.authorName,
-        isAnonymous: request.isAnonymous,
-        prayedCount: request.prayedCount,
-        commentCount: request.commentCount || 0,
-        status: request.status,
-        createdAt: request.createdAt,
-        author: request.author ? request.author.toString() : null
-      }
+      request: wallView(request)
     });
   } catch (error) {
     console.error('Create request error:', error.message);
@@ -111,76 +93,39 @@ const createRequest = async (req, res) => {
   }
 };
 
-// @desc    Increment prayer count
-// @route   POST /api/requests/:id/pray
+// @desc    Record or remove a prayer response
+// @route   POST /api/requests/:id/(un)pray, POST /api/shared/:token/(un)pray
 // @access  Public
-const pray = async (req, res) => {
+const prayerResponse = (action) => async (req, res) => {
   try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
+    const result = await recordPrayerResponse(
+      { id: req.params.id, token: req.params.token },
+      action
+    );
 
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Increment count safely
-    const currentCount = typeof request.prayedCount === 'number' ? request.prayedCount : 0;
-    request.prayedCount = currentCount + 1;
-
-    await request.save();
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Your prayer has been noted. Thank you for lifting this up.'
-    });
-  } catch (error) {
-    console.error('Pray error:', error);
-    res.status(500).json({ error: 'Failed to record prayer', details: error.message });
-  }
-};
-
-// @desc    Decrement prayer count
-// @route   POST /api/requests/:id/unpray
-// @access  Public
-const unpray = async (req, res) => {
-  try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
-
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Decrement count safely
-    const currentCount = typeof request.prayedCount === 'number' ? request.prayedCount : 0;
-    if (currentCount > 0) {
-      request.prayedCount = currentCount - 1;
-      await request.save();
+    if (result.error) {
+      return res.status(result.status).json({ error: result.error });
     }
 
     res.json({
-      prayedCount: request.prayedCount,
-      message: 'Praise removed.'
+      prayedCount: result.prayedCount,
+      message: result.message
     });
   } catch (error) {
-    console.error('Unpray error:', error);
-    res.status(500).json({ error: 'Failed to record unpray', details: error.message });
+    console.error('Prayer response error:', error);
+    res.status(500).json({ error: 'Failed to record prayer' });
   }
 };
 
-// @desc    Update request status
-// @route   PATCH /api/requests/:id/status
+const pray = prayerResponse('pray');
+const unpray = prayerResponse('unpray');
+
+// @desc    Change request status
+// @route   PATCH /api/requests/:id/status, PATCH /api/requests/:id/answer
 // @access  Private
-const updateStatus = async (req, res) => {
+// Both status routes are thin adapters over the transition module.
+const statusChange = (targetStatus) => async (req, res) => {
   try {
-    const { status } = req.body;
-
     if (!isValidObjectId(req.params.id)) {
       return res.status(400).json({ error: 'Invalid request ID' });
     }
@@ -191,36 +136,32 @@ const updateStatus = async (req, res) => {
       return res.status(404).json({ error: 'Request not found' });
     }
 
-    const isAuthor = request.author && request.author.toString() === req.user._id.toString();
-    const isAdmin = req.user.role === 'admin';
+    const body = req.body || {};
+    const testimony = typeof body.testimony === 'string'
+      ? sanitizeInput(body.testimony) || null
+      : null;
 
-    if (!isAuthor && !isAdmin) {
-      return res.status(403).json({ error: 'Not authorized' });
+    const result = await applyStatusChange(
+      request,
+      { status: targetStatus || body.status, testimony },
+      req.user
+    );
+
+    if (!result.ok) {
+      return res.status(result.status).json({ error: result.error });
     }
-
-    // Validate transitions
-    if (status === 'answered' && !isAuthor) {
-      return res.status(403).json({ error: 'Only the author can mark as answered' });
-    }
-
-    if (['hidden', 'archived'].includes(status) && !isAdmin) {
-      return res.status(403).json({ error: 'Only admins can hide or archive' });
-    }
-
-    request.status = status;
-    await request.save();
 
     res.json({
-      request: {
-        id: request._id,
-        status: request.status
-      }
+      request: wallView(result.request)
     });
   } catch (error) {
     console.error('Update status error:', error.message);
     res.status(500).json({ error: 'Failed to update status' });
   }
 };
+
+const updateStatus = statusChange();
+const markAnswered = statusChange('answered');
 
 // @desc    Soft delete request
 // @route   DELETE /api/requests/:id
@@ -301,7 +242,10 @@ const getSharedRequest = async (req, res) => {
       return res.status(404).json({ error: 'Shared prayer request not found' });
     }
 
-    const comments = await Comment.find({ prayerRequest: request._id })
+    const comments = await Comment.find({
+      prayerRequest: request._id,
+      isDeleted: false
+    })
       .sort({ createdAt: 1 })
       .lean();
 
@@ -313,77 +257,12 @@ const getSharedRequest = async (req, res) => {
     }));
 
     res.json({
-      request: {
-        id: request._id,
-        body: request.body,
-        authorName: request.authorName,
-        isAnonymous: request.isAnonymous,
-        prayedCount: request.prayedCount,
-        commentCount: request.commentCount || 0,
-        status: request.status,
-        createdAt: request.createdAt
-      },
+      request: sharedView(request),
       comments: formattedComments
     });
   } catch (error) {
     console.error('Get shared request error:', error.message);
     res.status(500).json({ error: 'Failed to fetch shared prayer request' });
-  }
-};
-
-// @desc    Pray for a shared request by token
-// @route   POST /api/shared/:token/pray
-// @access  Public
-const prayShared = async (req, res) => {
-  try {
-    const request = await PrayerRequest.findOne({
-      shareToken: req.params.token,
-      isDeleted: false
-    });
-
-    if (!request) {
-      return res.status(404).json({ error: 'Shared prayer request not found' });
-    }
-
-    request.prayedCount += 1;
-    await request.save();
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Your prayer has been noted. Thank you for lifting this up.'
-    });
-  } catch (error) {
-    console.error('Pray shared error:', error.message);
-    res.status(500).json({ error: 'Failed to record prayer' });
-  }
-};
-
-// @desc    Unpray for a shared request by token
-// @route   POST /api/shared/:token/unpray
-// @access  Public
-const unprayShared = async (req, res) => {
-  try {
-    const request = await PrayerRequest.findOne({
-      shareToken: req.params.token,
-      isDeleted: false
-    });
-
-    if (!request) {
-      return res.status(404).json({ error: 'Shared prayer request not found' });
-    }
-
-    if (request.prayedCount > 0) {
-      request.prayedCount -= 1;
-      await request.save();
-    }
-
-    res.json({
-      prayedCount: request.prayedCount,
-      message: 'Praise removed.'
-    });
-  } catch (error) {
-    console.error('Unpray shared error:', error.message);
-    res.status(500).json({ error: 'Failed to record unpray' });
   }
 };
 
@@ -421,8 +300,7 @@ const commentShared = async (req, res) => {
       prayerRequest: request._id
     });
 
-    request.commentCount = (request.commentCount || 0) + 1;
-    await request.save();
+    await reconcileCommentCount(request._id);
 
     res.status(201).json({
       comment: {
@@ -438,58 +316,6 @@ const commentShared = async (req, res) => {
   }
 };
 
-// @desc    Mark prayer request as answered with optional testimony
-// @route   PATCH /api/requests/:id/answer
-// @access  Private (author only)
-const markAnswered = async (req, res) => {
-  try {
-    if (!isValidObjectId(req.params.id)) {
-      return res.status(400).json({ error: 'Invalid request ID' });
-    }
-
-    const request = await PrayerRequest.findById(req.params.id);
-
-    if (!request || request.isDeleted) {
-      return res.status(404).json({ error: 'Request not found' });
-    }
-
-    // Only the author can mark as answered
-    if (!request.author || request.author.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ error: 'Only the author can mark a prayer as answered' });
-    }
-
-    // Sanitize optional testimony
-    let testimony = null;
-    if (req.body.testimony && typeof req.body.testimony === 'string') {
-      testimony = sanitizeInput(req.body.testimony);
-      if (testimony && testimony.length > 1000) {
-        return res.status(400).json({ error: 'Testimony must not exceed 1000 characters' });
-      }
-      if (testimony && !testimony.trim()) {
-        testimony = null;
-      }
-    }
-
-    request.status = 'answered';
-    request.testimony = testimony;
-    request.answeredAt = new Date();
-    request.answeredBy = req.user._id;
-    await request.save();
-
-    res.json({
-      request: {
-        id: request._id,
-        status: request.status,
-        testimony: request.testimony,
-        answeredAt: request.answeredAt
-      }
-    });
-  } catch (error) {
-    console.error('Mark answered error:', error.message);
-    res.status(500).json({ error: 'Failed to mark prayer as answered' });
-  }
-};
-
 module.exports = {
   getRequests,
   createRequest,
@@ -499,8 +325,6 @@ module.exports = {
   deleteRequest,
   generateShareLink,
   getSharedRequest,
-  prayShared,
-  unprayShared,
   commentShared,
   markAnswered
 };

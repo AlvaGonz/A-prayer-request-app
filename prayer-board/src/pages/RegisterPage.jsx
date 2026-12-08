@@ -4,7 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { EyeToggleIcon } from '../components/ui/animated-state-icons';
 import { useAuth } from '../context/AuthContext';
-import { motion as m } from 'framer-motion';
+import { usePageMeta } from '../hooks/usePageMeta';
+import AnimatedCandle from '../components/AnimatedCandle';
 import './AuthPages.css';
 
 const RegisterPage = () => {
@@ -17,7 +18,15 @@ const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  usePageMeta({
+    title: 'Create Account | Prayer Board',
+    description: 'Create a Prayer Board account to share prayer requests and pray for others.',
+    path: '/register',
+    noindex: true,
+    language: i18n.language,
+  });
 
   const validatePassword = (pass) => {
     if (pass.length < 8) return t('auth.errors.passwordMinLength');
@@ -63,27 +72,24 @@ const RegisterPage = () => {
   };
 
   return (
-    <m.div
-      className="auth-page"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-    >
-      <div className="auth-container">
-        <div className="auth-header">
+    <div className="auth-page">
+      <div className="auth-shell">
+        <aside className="auth-votive">
           <Link to="/" className="auth-logo">
             <img
               src="/icons/Prayer%20Board%20ico%20no%20background.svg"
-              alt="Prayer Board Logo"
+              alt=""
               className="logo-icon"
-              style={{ width: 58, height: 58 }}
+              width="36"
+              height="36"
             />
             <span>{t('app.title')}</span>
           </Link>
-        </div>
+          <AnimatedCandle size={112} className="auth-candle" />
+        </aside>
 
-        <div className="auth-card">
+        <div className="auth-container">
+          <div className="auth-card">
           <h1>{t('auth.registerTitle')}</h1>
           <p className="auth-subtitle">{t('header.signup')}</p>
 
@@ -168,12 +174,12 @@ const RegisterPage = () => {
 
             <button
               type="submit"
-              className="auth-submit-btn"
+              className="btn btn--primary auth-submit-btn"
               disabled={isLoading}
             >
               {isLoading ? (
                 <>
-                  <Loader2 size={18} className="spinner" />
+                  <Loader2 size={18} className="spinner" aria-hidden="true" />
                   {t('auth.creatingAccount')}
                 </>
               ) : (
@@ -191,11 +197,12 @@ const RegisterPage = () => {
           </Link>
         </div>
 
-        <p className="auth-footer">
-          {t('auth.hasAccount')} <Link to="/login">{t('header.login')}</Link>
-        </p>
+          <p className="auth-footer">
+            {t('auth.hasAccount')} <Link to="/login">{t('header.login')}</Link>
+          </p>
+        </div>
       </div>
-    </m.div>
+    </div>
   );
 };
 

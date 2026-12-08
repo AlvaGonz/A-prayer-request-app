@@ -23,7 +23,7 @@ const contentVariants = {
     scale: 1,
     x: "-50%",
     y: "-50%",
-    transition: { type: 'spring', damping: 25, stiffness: 300 },
+    transition: { type: 'spring', damping: 25, stiffness: 300, bounce: 0 },
   },
   exit: {
     opacity: 0,
@@ -40,7 +40,7 @@ const mobileContentVariants = {
     opacity: 1,
     x: 0,
     y: 0,
-    transition: { type: 'spring', damping: 30, stiffness: 350 },
+    transition: { type: 'spring', damping: 30, stiffness: 350, bounce: 0 },
   },
   exit: {
     opacity: 0,
@@ -85,7 +85,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
   const { t } = useTranslation();
   const closeButtonRef = useRef(null);
   const isMobile = useIsMobile();
-  
+
   // Wizard State
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(0); // 1 for forward, -1 for back
@@ -150,7 +150,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
       const isStep1Valid = await trigger('body');
       if (!isStep1Valid) return;
     }
-    
+
     if (step < totalSteps) {
       setDirection(1);
       setStep(prev => prev + 1);
@@ -195,12 +195,11 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                   initial="hidden"
                   animate="visible"
                   exit="exit"
-                  style={{ overflow: 'hidden' }} // Keep transitions inside
                 >
                     <div className="modal-header">
                       <Dialog.Title asChild>
-                        <h2 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <AnimatedCandle size={26} />
+                        <h2 className="modal-title">
+                          <AnimatedCandle size={26} gradientId="flameGradientDialog" />
                           {t('newRequest.title')}
                         </h2>
                       </Dialog.Title>
@@ -221,8 +220,8 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                     <div className="wizard-progress" role="navigation" aria-label="Creation steps">
                       <div className="wizard-steps">
                         {[1, 2, 3].map((num) => (
-                          <div 
-                            key={num} 
+                          <div
+                            key={num}
                             className={`wizard-step ${step === num ? 'active' : ''} ${step > num ? 'completed' : ''}`}
                             aria-current={step === num ? 'step' : undefined}
                           >
@@ -279,9 +278,9 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
 
                         {step === 2 && (
                           <div className="identity-selection">
-                            <h4 className="step-title">{t('newRequest.wizard.visibilityTitle')}</h4>
+                            <h3 className="step-title">{t('newRequest.wizard.visibilityTitle')}</h3>
                             <p className="step-description">{t('newRequest.anonymousHint')}</p>
-                            
+
                             <div className="identity-options">
                               {isAuthenticated ? (
                                 <>
@@ -296,7 +295,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                                       <span className="identity-desc">{t('newRequest.wizard.namedDesc', { name: user.displayName })}</span>
                                     </div>
                                   </button>
-                                  
+
                                   <button
                                     type="button"
                                     className={`identity-card ${isAnonymousValue ? 'active' : ''}`}
@@ -319,9 +318,9 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                                 </div>
                               )}
                             </div>
-                            
+
                             {!isAuthenticated && (
-                              <p className="guest-notice" style={{ marginTop: '24px' }}>
+                              <p className="guest-notice">
                                 <Trans i18nKey="newRequest.guestNoticeWithLink">
                                   You are posting as a guest. <Link to="/register">Create an account</Link> to post with your name.
                                 </Trans>
@@ -332,40 +331,40 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
 
                         {step === 3 && (
                           <div className="review-step">
-                            <h4 className="step-title">{t('newRequest.wizard.reviewTitle')}</h4>
+                            <h3 className="step-title">{t('newRequest.wizard.reviewTitle')}</h3>
                             <p className="step-description">{t('newRequest.wizard.reviewDesc')}</p>
-                            
-                            <div className="review-summary">
+
+                            <dl className="review-summary">
                               <div className="review-item">
-                                <span className="review-label">{t('newRequest.wizard.summary')}</span>
-                                <div className="review-text">{bodyContent}</div>
+                                <dt className="review-label">{t('newRequest.wizard.summary')}</dt>
+                                <dd className="review-text">{bodyContent}</dd>
                               </div>
-                              
+
                               <div className="review-item">
-                                <span className="review-label">{t('newRequest.wizard.identity')}</span>
-                                <div className="review-identity">
+                                <dt className="review-label">{t('newRequest.wizard.identity')}</dt>
+                                <dd className="review-identity">
                                   {isAnonymousValue ? (
                                     <>
-                                      <div className="identity-avatar anonymous"><User size={16} /></div>
+                                      <div className="identity-avatar anonymous"><User size={16} aria-hidden="true" /></div>
                                       <span className="identity-name">{t('prayerCard.anonymous')}</span>
                                     </>
                                   ) : (
                                     <>
-                                      <div className="identity-avatar"><UserCheck size={16} /></div>
+                                      <div className="identity-avatar"><UserCheck size={16} aria-hidden="true" /></div>
                                       <span className="identity-name">{user.displayName}</span>
                                     </>
                                   )}
-                                </div>
+                                </dd>
                               </div>
-                            </div>
+                            </dl>
 
-                            <p className="privacy-notice" style={{ marginTop: '20px' }}>
+                            <p className="privacy-notice">
                               <Globe size={16} className="icon-inline" aria-hidden="true" />
                               {t('newRequest.privacyNotice')}
                             </p>
 
                             {errors.root && (
-                              <div className="error-message" role="alert" style={{ marginTop: '16px' }}>
+                              <div className="error-message" role="alert">
                                 <AlertCircle size={16} className="icon-inline" aria-hidden="true" />
                                 {errors.root.message}
                               </div>
@@ -392,11 +391,11 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                       {step < totalSteps ? (
                         <button
                           type="button"
-                          className="btn btn-primary"
+                          className="btn btn--secondary"
                           onClick={nextStep}
                           disabled={!bodyContent?.trim() || !!errors.body}
                         >
-                          {t('newRequest.wizard.next')} <ChevronRight size={18} />
+                          {t('newRequest.wizard.next')} <ChevronRight size={18} aria-hidden="true" />
                         </button>
                       ) : (
                         <InteractiveHoverButton

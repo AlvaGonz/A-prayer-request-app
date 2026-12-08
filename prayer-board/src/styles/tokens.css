@@ -1,0 +1,71 @@
+:root {
+  /* Shared scale */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display: 2.074rem; --text-display-s: 1.728rem; --text-section: 1.44rem; --text-title: 1.2rem; --text-lead: 1.2rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(68% 0.16 25); --color-success: oklch(74% 0.11 155);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Dark ground: the sanctuary at night, and the brand's primary surface */
+  color-scheme: dark;
+  --color-paper: oklch(16.5% 0.02 279);
+  --color-paper-2: oklch(20% 0.022 279);
+  --color-paper-3: oklch(24.5% 0.024 279);
+  --color-ink: oklch(94.5% 0.012 85);
+  --color-ink-2: oklch(82% 0.015 85);
+  --color-muted: oklch(69% 0.014 82);
+  --color-rule: oklch(32% 0.02 279);
+  --color-accent: oklch(78% 0.115 84);
+  --color-accent-ink: oklch(18% 0.025 280);
+  --color-link: var(--color-accent);
+  --color-link-hover: color-mix(in oklab, var(--color-link) 82%, var(--color-ink));
+  --color-focus: oklch(82% 0.14 84);
+  --color-wax: oklch(88% 0.03 85);
+  --color-flame-1: oklch(72% 0.16 62);
+  --color-flame-2: oklch(82% 0.16 82);
+  --color-flame-3: oklch(93% 0.1 95);
+
+  /* Type: Playfair Display for the intention and the titles, Fira Sans for the work */
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --display-weight: 500;
+  --tracking-display: -0.015em;
+
+  /* One radius per level, one hairline, no card shadow; the modal is the only raised plane */
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --radius-input: 6px;
+  --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: none;
+  --shadow-raised: 0 8px 24px -12px oklch(8% 0.02 279 / 0.55);
+  --shadow-modal: 0 32px 64px -24px oklch(6% 0.02 279 / 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --color-paper: oklch(96.5% 0.012 88);
+  --color-paper-2: oklch(93.5% 0.014 88);
+  --color-paper-3: oklch(89.5% 0.016 88);
+  --color-ink: oklch(24% 0.03 280);
+  --color-ink-2: oklch(38% 0.022 280);
+  --color-muted: oklch(47% 0.02 280);
+  --color-rule: oklch(82% 0.015 85);
+  --color-accent: oklch(62% 0.12 78);
+  --color-accent-ink: oklch(18% 0.025 280);
+  --color-link: oklch(47% 0.11 72);
+  --color-link-hover: color-mix(in oklab, var(--color-link) 78%, var(--color-ink));
+  --color-focus: oklch(50% 0.14 70);
+  --color-error: oklch(50% 0.18 27);
+  --color-success: oklch(46% 0.1 155);
+  --color-wax: oklch(91% 0.015 85);
+  --color-flame-1: oklch(60% 0.16 55);
+  --color-flame-2: oklch(72% 0.16 75);
+  --color-flame-3: oklch(84% 0.13 92);
+  --shadow-raised: 0 8px 24px -12px oklch(30% 0.03 279 / 0.18);
+  --shadow-modal: 0 32px 64px -24px oklch(30% 0.03 279 / 0.24);
+}
