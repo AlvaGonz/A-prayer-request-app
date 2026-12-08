@@ -155,6 +155,37 @@ describe('SharedPrayerPage prayer response', () => {
     expect(await screen.findByRole('button', { name: 'prayerCard.youPrayedAria' })).toBeInTheDocument();
   });
 
+  it('keeps the footer and modal counts in sync on a shared link', async () => {
+    shareAPI.getShared.mockResolvedValue({
+      request: { ...sharedRequest(4), body: 'A long prayer '.repeat(20) },
+      comments: [],
+    });
+    shareAPI.prayShared.mockResolvedValue({ prayedCount: 5, message: 'noted' });
+    shareAPI.unprayShared.mockResolvedValue({ prayedCount: 4, message: 'removed' });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'prayerCard.tapToRead' }));
+    const dialog = await screen.findByRole('dialog');
+    // The open modal hides the page from the accessibility tree, so the
+    // footer control is read from the DOM.
+    const footerButton = () => document.querySelector('.prayer-card-footer .ripple-prayed-button');
+    const footerCount = () => document.querySelector('.prayer-card-footer .prayed-count').textContent;
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'prayerCard.prayAria' }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'prayerCard.youPrayedAria' })).toBeInTheDocument()
+    );
+    expect(footerButton()).toHaveAttribute('aria-pressed', 'true');
+    expect(footerCount()).toBe('5');
+
+    fireEvent.click(footerButton());
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'prayerCard.prayAria' })).toBeInTheDocument()
+    );
+    expect(footerButton()).toHaveAttribute('aria-pressed', 'false');
+    expect(footerCount()).toBe('4');
+  });
+
   it('renders a testimony on a shared answered request', async () => {
     const testimony = 'God answered our prayer in a way we did not expect.';
     shareAPI.getShared.mockResolvedValue({

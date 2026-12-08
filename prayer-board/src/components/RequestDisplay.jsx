@@ -16,6 +16,7 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog';
 import { useToast } from '../hooks/useToast';
 import { useMarkAnswered } from '../hooks/usePrayerRequests';
 import { useCommentCount } from '../hooks/useComments';
+import { usePrayerResponse } from '../hooks/usePrayerResponse';
 import './PrayerRequestCard.css';
 
 const TEXT_CLAMP_THRESHOLD = 200;
@@ -49,6 +50,12 @@ const RequestDisplay = ({
 
   const [showComments, setShowComments] = useState(initialCommentsOpen);
   const commentCount = useCommentCount(request.id, request.commentCount || 0);
+  // One response for the whole display: footer and modal controls share it.
+  const prayerResponse = usePrayerResponse({
+    requestId: request.id,
+    initialCount: request.prayedCount,
+    transport: prayTransport,
+  });
   const [showTestimonyForm, setShowTestimonyForm] = useState(false);
   const [testimonyText, setTestimonyText] = useState('');
   const [celebrate, setCelebrate] = useState(false);
@@ -255,13 +262,7 @@ const RequestDisplay = ({
 
       <footer className="prayer-card-footer">
         <div className="prayer-card-actions-left">
-          {canPray && (
-            <RipplePrayedButton
-              requestId={request.id}
-              initialCount={request.prayedCount}
-              transport={prayTransport}
-            />
-          )}
+          {canPray && <RipplePrayedButton response={prayerResponse} />}
 
           {canComment && (
             <RippleCommentButton
@@ -412,13 +413,7 @@ const RequestDisplay = ({
         timeAgo={timeAgo}
         isAnswered={isAnswered}
       >
-        {canPray && (
-          <RipplePrayedButton
-            requestId={request.id}
-            initialCount={request.prayedCount}
-            transport={prayTransport}
-          />
-        )}
+        {canPray && <RipplePrayedButton response={prayerResponse} />}
         {canComment && (
           <RippleCommentButton
             commentCount={commentCount}

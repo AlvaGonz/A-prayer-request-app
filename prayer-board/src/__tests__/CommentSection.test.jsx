@@ -182,6 +182,44 @@ describe('CommentSection - UI Logic', () => {
     expect(screen.getByLabelText('prayerCard.editComment')).toBeInTheDocument();
   });
 
+  it('creates the guest identity after mount and reuses it on every mount', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    let idDuringLayout;
+    const Probe = () => {
+      React.useLayoutEffect(() => {
+        idDuringLayout = safeStorage.getItem('prayer_guest_comment_id');
+      });
+      return null;
+    };
+
+    let first;
+    await act(async () => {
+      first = render(
+        <QueryClientProvider client={createTestQueryClient()}>
+          <AuthProvider>
+            <ToastProvider>
+              <CommentSection requestId={REQUEST_ID} isOpen={true} onToggle={() => {}} />
+              <Probe />
+            </ToastProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      );
+    });
+
+    // Render wrote nothing; the identity appears after the mount effect.
+    expect(idDuringLayout).toBeNull();
+    const created = safeStorage.getItem('prayer_guest_comment_id');
+    expect(created).toBeTruthy();
+    await waitFor(() =>
+      expect(commentsAPI.getByRequest).toHaveBeenCalledWith(REQUEST_ID, created)
+    );
+    expect(commentsAPI.getByRequest.mock.calls.every(([, guestId]) => guestId)).toBe(true);
+
+    first.unmount();
+    await renderSection();
+    expect(safeStorage.getItem('prayer_guest_comment_id')).toBe(created);
+  });
+
   it('edit shows the server comment without the component writing the cache', async () => {
     commentsAPI.getByRequest.mockResolvedValue({
       comments: [comment('1', 'Before edit')],

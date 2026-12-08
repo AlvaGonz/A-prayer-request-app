@@ -17,12 +17,22 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   const { t } = useTranslation();
   const { showToast } = useToast();
   const commentsListRef = useRef(null);
-  // Created on mount, before the first comment, and reused by the editor
-  // from the persisted identity on every later visit.
-  const [guestId] = useState(getGuestIdentity);
+  // Created after mount, once per browser; every later mount reuses the
+  // persisted identity. The list waits for it so canEdit is answered correctly.
+  const [guestId, setGuestId] = useState('');
   const [guestName, setGuestName] = useState(() => viewerName || getGuestDisplayName());
 
-  const { data: comments = [], isLoading: loading } = useComments(requestId, isOpen, guestId);
+  useEffect(() => {
+    // One storage write after mount, never during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setGuestId(getGuestIdentity());
+  }, []);
+
+  const { data: comments = [], isLoading: loading } = useComments(
+    requestId,
+    isOpen && Boolean(guestId),
+    guestId
+  );
 
   const createMutation = useCreateComment(requestId, guestId);
   const updateMutation = useUpdateComment(requestId, guestId);
