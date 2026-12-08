@@ -1,0 +1,94 @@
+name: Verify Prayer Board
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: verify-prayer-board-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: prayer-board/package-lock.json
+
+      - name: Install dependencies
+        working-directory: prayer-board
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: prayer-board
+        run: npx playwright install chromium
+
+      - name: Warm the live API
+        shell: pwsh
+        run: |
+          for ($i = 0; $i -lt 12; $i++) {
+            try {
+              $r = Invoke-RestMethod 'https://prayer-board-api.onrender.com/api/health' -TimeoutSec 20
+              if ($r.status -eq 'ok') { Write-Host "API ready after $($i * 5)s"; break }
+            } catch { }
+            Start-Sleep -Seconds 5
+          }
+
+      - name: Launch the preview
+        shell: pwsh
+        run: |
+          $E = Join-Path $env:RUNNER_TEMP 'verify-prayer-board'
+          New-Item -ItemType Directory -Force $E | Out-Null
+          "EVIDENCE=$E" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          powershell -NoProfile -ExecutionPolicy Bypass -File ".opencode/skills/verify-prayer-board/helpers/launch.ps1" -EvidenceDir $E
+
+      - name: Doctor
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File ".opencode/skills/verify-prayer-board/helpers/doctor.ps1" -EvidenceDir $env:EVIDENCE
+
+      - name: Drive the wall proof
+        shell: pwsh
+        env:
+          VERIFY_ALLOW_SPARSE: '1'
+        run: |
+          $env:VERIFY_EVIDENCE_DIR = $env:EVIDENCE
+          $env:VERIFY_BASE_URL = 'http://localhost:5173'
+          $env:PRAYER_BOARD_DIR = (Resolve-Path 'prayer-board').Path
+          $config = (Resolve-Path '.opencode/skills/verify-prayer-board/helpers/playwright.verify.config.js').Path
+          Push-Location prayer-board
+          try {
+            npx playwright test --config $config 2>&1 | Tee-Object (Join-Path $env:EVIDENCE 'playwright.log')
+            $code = $LASTEXITCODE
+          } finally {
+            Pop-Location
+          }
+          exit $code
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-prayer-board-evidence
+          path: ${{ env.EVIDENCE }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cleanup preview
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:EVIDENCE -and (Test-Path (Join-Path $env:EVIDENCE 'run.json'))) {
+            powershell -NoProfile -ExecutionPolicy Bypass -File ".opencode/skills/verify-prayer-board/helpers/cleanup.ps1" -EvidenceDir $env:EVIDENCE
+          } else {
+            Write-Host 'No preview run.json; nothing to clean.'
+          }

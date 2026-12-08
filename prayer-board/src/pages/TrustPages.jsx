@@ -1,7 +1,7 @@
 import React from 'react';
 import Header from '../components/Header';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { LEGAL_NOTE, TRUST_ROUTES } from '../lib/trustRoutes';
+import { TRUST_ROUTES } from '../lib/trustRoutes';
 import './TrustPages.css';
 
 const OPERATOR = 'Adrian Alexander Alvarez Gonzalez';
@@ -243,7 +243,6 @@ const TrustPages = ({ page }) => {
         <header className="trust-header">
           <p className="trust-eyebrow">Prayer Board</p>
           <h1 className="trust-title">{entry.heading}</h1>
-          <p className="trust-legal-note">{LEGAL_NOTE}</p>
           {entry.updated && <p className="trust-updated">Última actualización: {entry.updated}</p>}
         </header>
         <div className="trust-body">
