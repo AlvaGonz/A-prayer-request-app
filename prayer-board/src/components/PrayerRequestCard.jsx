@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 const PrayerRequestCard = ({ request, onUpdateStatus, onDelete, index = 0 }) => {
   const { user, isAuthenticated } = useAuth();
 
-  const isAuthor = isAuthenticated && request.author === user?.id;
+  const isAuthor = Boolean(request.viewer?.isAuthor);
   const isAdmin = isAuthenticated && user?.role === 'admin';
 
   return (

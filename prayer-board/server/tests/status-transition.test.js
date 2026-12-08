@@ -260,7 +260,7 @@ describe.each(statusRoutes)('$name', (route) => {
         const saved = await PrayerRequest.findById(doc._id);
 
         expect(res.status).toBe(200);
-        expect(res.body.request).toEqual(JSON.parse(JSON.stringify(wallView(saved))));
+        expect(res.body.request).toEqual(JSON.parse(JSON.stringify(wallView(saved, author))));
         expect(saved.status).toBe('answered');
         expect(saved.testimony).toBe(TESTIMONY);
         expect(saved.answeredAt).toBeInstanceOf(Date);
