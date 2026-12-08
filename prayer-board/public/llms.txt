@@ -1,0 +1,19 @@
+# Prayer Board — Muro de oración comunitario
+
+> Muro de oración comunitario bilingüe. Cualquier persona puede leer peticiones, orar por ellas y compartir una petición propia, con cuenta o como invitado. El documento servido y la interfaz por defecto están en español; el inglés sigue disponible.
+
+## Páginas
+
+- [Muro de oración](https://prayer-board-virid.vercel.app/): peticiones públicas abiertas y respondidas.
+- [Acerca de](https://prayer-board-virid.vercel.app/about): quién opera el proyecto y cómo contactar.
+- [Privacidad](https://prayer-board-virid.vercel.app/privacy): datos que se guardan, conservación y derechos.
+- [Términos de uso](https://prayer-board-virid.vercel.app/terms): uso aceptable, contenido y moderación.
+- [Moderación y anonimato](https://prayer-board-virid.vercel.app/moderation): cómo se oculta o archiva el contenido y qué significa publicar de forma anónima.
+- [Contacto](https://prayer-board-virid.vercel.app/contact): correo del responsable.
+
+## Contexto
+
+- Operador: Adrian Alexander Alvarez Gonzalez.
+- Contacto: adrian.aalvarezgonz@gmail.com.
+- Ley aplicable: República Dominicana.
+- Rutas privadas (`/login`, `/register`, `/profile`, `/shared/*`) no son indexables.

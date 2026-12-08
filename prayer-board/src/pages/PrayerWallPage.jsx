@@ -27,8 +27,8 @@ const PrayerWallPage = () => {
   const queryClient = useQueryClient();
 
   usePageMeta({
-    title: 'Prayer Board — Community Prayer Wall',
-    description: 'Share prayer requests and pray for one another. A bilingual community prayer wall in English and Spanish.',
+    title: 'Muro de Oración Comunitario | Prayer Board',
+    description: 'Comparte tu petición de oración, de forma anónima si lo prefieres, y ora por los demás. Un muro de oración comunitario abierto a todos.',
     path: '/',
     language: i18n.language,
   });
@@ -126,7 +126,8 @@ const PrayerWallPage = () => {
       <main className="wall-content">
         <div className="wall-header">
           <div className="wall-intro">
-            <h1 className="wall-title">
+            <h1 className="wall-title">{t('prayerWall.title')}</h1>
+            <div className="wall-intentions">
               {t('prayerWall.loopPrefix')}
               <TextLoop interval={6} paused={loopPaused}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
@@ -180,7 +181,7 @@ const PrayerWallPage = () => {
                 <span>{t('prayerWall.loopItems.mission')}</span>
                 <span>{t('prayerWall.loopItems.all')}</span>
               </TextLoop>
-            </h1>
+            </div>
             <div className="wall-subtitle-row">
               <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
               <button

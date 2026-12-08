@@ -1,5 +1,4 @@
 import React from 'react';
-import * as Sentry from '@sentry/react';
 import i18next from 'i18next';
 
 class ErrorBoundary extends React.Component {
@@ -13,7 +12,11 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    Sentry.captureException(error, { contexts: { react: errorInfo } });
+    // Sentry loads after first paint, so queue the capture behind its dynamic import
+    // instead of pulling the SDK into the initial bundle.
+    import('../instrument')
+      .then(({ captureException }) => captureException(error, { contexts: { react: errorInfo } }))
+      .catch(() => {});
   }
 
   render() {

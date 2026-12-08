@@ -16,7 +16,7 @@
     "admin": "Admin"
   },
   "prayerWall": {
-    "title": "Muro de Oración Comunitario",
+    "title": "Muro de oración comunitario",
     "subtitle": "Comparte tus peticiones de oración y levanta oraciones por otros",
     "loopPrefix": "Ora por: ",
     "loopItems": {

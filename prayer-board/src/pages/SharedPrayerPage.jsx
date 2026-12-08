@@ -14,8 +14,8 @@ const SharedPrayerPage = () => {
     const { t, i18n } = useTranslation();
 
     usePageMeta({
-        title: 'Shared Prayer Request | Prayer Board',
-        description: 'A prayer request shared with you. Pray and encourage one another.',
+        title: 'Petición compartida | Prayer Board',
+        description: 'Una petición de oración compartida contigo. Ora y anima a los demás.',
         path: `/shared/${token}`,
         noindex: true,
         language: i18n.language,

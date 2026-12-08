@@ -19,8 +19,8 @@ const LoginPage = () => {
   const { t, i18n } = useTranslation();
 
   usePageMeta({
-    title: 'Sign In | Prayer Board',
-    description: 'Sign in to Prayer Board to share prayer requests and encourage your community.',
+    title: 'Iniciar sesión | Prayer Board',
+    description: 'Entra en Prayer Board para publicar una petición de oración o comentar. También puedes continuar como invitado.',
     path: '/login',
     noindex: true,
     language: i18n.language,
@@ -51,7 +51,7 @@ const LoginPage = () => {
         <aside className="auth-votive">
           <Link to="/" className="auth-logo">
             <img
-              src="/icons/Prayer%20Board%20ico%20no%20background.svg"
+              src="/icons/logo-76.png"
               alt=""
               className="logo-icon"
               width="36"

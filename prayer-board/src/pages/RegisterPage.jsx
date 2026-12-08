@@ -21,8 +21,8 @@ const RegisterPage = () => {
   const { t, i18n } = useTranslation();
 
   usePageMeta({
-    title: 'Create Account | Prayer Board',
-    description: 'Create a Prayer Board account to share prayer requests and pray for others.',
+    title: 'Crear una cuenta | Prayer Board',
+    description: 'Crea tu cuenta de Prayer Board para compartir peticiones de oración y animar a otros. La contraseña debe tener 8 caracteres, 1 mayúscula y 1 número.',
     path: '/register',
     noindex: true,
     language: i18n.language,
@@ -77,7 +77,7 @@ const RegisterPage = () => {
         <aside className="auth-votive">
           <Link to="/" className="auth-logo">
             <img
-              src="/icons/Prayer%20Board%20ico%20no%20background.svg"
+              src="/icons/logo-76.png"
               alt=""
               className="logo-icon"
               width="36"
