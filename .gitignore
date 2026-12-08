@@ -16,6 +16,7 @@ prayer-board-plan/
 prayer-board-plan
 *.txt
 !prayer-board/public/robots.txt
+!prayer-board/public/llms.txt
 .agent/skills/
 _tmp_skills/
 tasks/

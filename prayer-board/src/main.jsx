@@ -1,4 +1,3 @@
-import './instrument'; // Sentry must init before all other imports
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css';
@@ -40,3 +39,12 @@ createRoot(document.getElementById('root')).render(
     </LazyMotion>
   </StrictMode>,
 )
+
+// Sentry starts after first render so it stays off the critical path.
+// Errors raised before this runs are not captured.
+const loadSentry = () => import('./instrument').catch(() => {});
+if ('requestIdleCallback' in window) {
+  window.requestIdleCallback(loadSentry, { timeout: 3000 });
+} else {
+  setTimeout(loadSentry, 2000);
+}

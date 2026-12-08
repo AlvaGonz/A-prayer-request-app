@@ -17,8 +17,8 @@ const ProfilePage = () => {
   const navigate = useNavigate();
 
   usePageMeta({
-    title: 'Your Profile | Prayer Board',
-    description: 'Manage your Prayer Board profile, display name, email, and password.',
+    title: 'Tu perfil | Prayer Board',
+    description: 'Administra tu perfil de Prayer Board: nombre visible, correo electrónico y contraseña.',
     path: '/profile',
     noindex: true,
     language: i18n.language,
@@ -74,7 +74,7 @@ const ProfilePage = () => {
         <aside className="auth-votive">
           <Link to="/" className="auth-logo">
             <img
-              src="/icons/Prayer%20Board%20ico%20no%20background.svg"
+              src="/icons/logo-76.png"
               alt=""
               className="logo-icon"
               width="36"

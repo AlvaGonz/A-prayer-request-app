@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastProvider';
 import ErrorBoundary from './components/ErrorBoundary';
+import SiteFooter from './components/SiteFooter';
 import PrayerWallPage from './pages/PrayerWallPage';
 import './styles/themes.css';
 
@@ -12,6 +13,7 @@ const SharedPrayerPage = lazy(() => import('./pages/SharedPrayerPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const TrustPages = lazy(() => import('./pages/TrustPages'));
 
 const PageLoader = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', backgroundColor: 'var(--color-bg-primary)' }}>
@@ -31,6 +33,11 @@ function AnimatedRoutes() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/about" element={<TrustPages page="about" />} />
+          <Route path="/privacy" element={<TrustPages page="privacy" />} />
+          <Route path="/terms" element={<TrustPages page="terms" />} />
+          <Route path="/contact" element={<TrustPages page="contact" />} />
+          <Route path="/moderation" element={<TrustPages page="moderation" />} />
         </Routes>
       </Suspense>
     </AnimatePresence>
@@ -45,6 +52,7 @@ function App() {
           <AuthProvider>
             <Router>
               <AnimatedRoutes />
+              <SiteFooter />
             </Router>
           </AuthProvider>
         </ToastProvider>

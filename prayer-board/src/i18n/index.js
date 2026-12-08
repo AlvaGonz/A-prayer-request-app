@@ -19,11 +19,13 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
+    fallbackLng: 'es',
     debug: false,
     
     detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
+      // First visit follows the served document (es); navigator is deliberately
+      // dropped so a Spanish-first document is not overridden by browser locale.
+      order: ['localStorage', 'htmlTag'],
       caches: ['localStorage'],
       lookupLocalStorage: 'prayerBoard_language'
     },

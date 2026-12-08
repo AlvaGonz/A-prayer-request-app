@@ -34,7 +34,7 @@ const Header = () => {
       <div className="header-container">
         <Link to="/" className="header-logo" onClick={closeMenu}>
           <img
-            src="/icons/Prayer%20Board%20ico%20no%20background.svg"
+            src="/icons/logo-76.png"
             alt=""
             className="logo-icon"
             width="30"

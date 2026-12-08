@@ -2,27 +2,29 @@
 <html lang="es">
 
 <head>
-  <!-- Language is client-side (en/es) with a single URL, so there are no hreflang alternates. -->
+  <!-- Served document, metadata and default UI are Spanish; English is a client-side locale. -->
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/icons/Prayer%20Board%20ico%20no%20background.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0c0d17" />
   <script>document.documentElement.classList.add('js');</script>
   <meta name="description"
-    content="Share prayer requests and pray for one another. A bilingual community prayer wall in English and Spanish." />
+    content="Comparte tu petición de oración, de forma anónima si lo prefieres, y ora por los demás. Un muro de oración comunitario abierto a todos." />
   <meta name="robots" content="index, follow" />
   <link rel="preconnect" href="https://prayer-board-api.onrender.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://prayer-board-virid.vercel.app/" />
-  <meta property="og:title" content="Prayer Board — Community Prayer Wall" />
+  <meta property="og:title" content="Muro de Oración Comunitario | Prayer Board" />
   <meta property="og:description"
-    content="Share prayer requests and pray for one another. A bilingual community prayer wall in English and Spanish." />
+    content="Comparte tu petición de oración, de forma anónima si lo prefieres, y ora por los demás. Un muro de oración comunitario abierto a todos." />
   <meta property="og:image" content="https://prayer-board-virid.vercel.app/og-image-1200x630.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Prayer Board — gold praying hands on a dark background" />
+  <meta property="og:image:alt" content="Prayer Board — manos en oración doradas sobre fondo oscuro" />
   <meta property="og:site_name" content="Prayer Board" />
   <meta property="og:locale" content="es_LA" />
   <meta property="og:locale:alternate" content="en_US" />
@@ -30,9 +32,9 @@
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://prayer-board-virid.vercel.app/" />
-  <meta name="twitter:title" content="Prayer Board — Community Prayer Wall" />
+  <meta name="twitter:title" content="Muro de Oración Comunitario | Prayer Board" />
   <meta name="twitter:description"
-    content="Share prayer requests and pray for one another. A bilingual community prayer wall in English and Spanish." />
+    content="Comparte tu petición de oración, de forma anónima si lo prefieres, y ora por los demás. Un muro de oración comunitario abierto a todos." />
   <meta name="twitter:image" content="https://prayer-board-virid.vercel.app/og-image-1200x630.jpg" />
 
   <!-- Canonical URL -->
@@ -41,8 +43,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Prayer Board" />
-  <link rel="apple-touch-icon" href="/icons/Prayer%20Board%20ico%20no%20background.svg" />
-  <title>Prayer Board — Community Prayer Wall</title>
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>Muro de Oración Comunitario | Prayer Board</title>
 
   <script type="application/ld+json">
     {
@@ -55,7 +57,7 @@
           "url": "https://prayer-board-virid.vercel.app/",
           "logo": {
             "@type": "ImageObject",
-            "url": "https://prayer-board-virid.vercel.app/icons/icon-512.svg"
+            "url": "https://prayer-board-virid.vercel.app/icons/icon-512.png"
           }
         },
         {
