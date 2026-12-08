@@ -1,10 +1,14 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { requestsAPI } from '../api/index.js';
 import { queryKeys } from '../lib/queryKeys.js';
+import { readPrerenderSnapshot } from '../lib/prerenderSnapshot.js';
 
 export const usePrayerRequests = (statusFilter = 'open') => {
     return useInfiniteQuery({
         queryKey: queryKeys.prayerRequests(statusFilter),
+        // The wall's open view is the one the build renders, so it starts from the
+        // snapshot; refetchOnMount still refreshes it right away.
+        initialData: statusFilter === 'open' ? readPrerenderSnapshot : undefined,
         queryFn: async ({ pageParam = 1 }) => {
             return await requestsAPI.getAll({
                 page: pageParam,

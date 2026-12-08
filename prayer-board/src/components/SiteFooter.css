@@ -23,6 +23,8 @@
 }
 
 .site-footer-links a {
+  display: inline-block;
+  padding-block: 4px;
   color: var(--color-ink-2);
   font-size: var(--text-sm);
   text-decoration: none;

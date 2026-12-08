@@ -1,7 +1,7 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { LEGAL_NOTE, TRUST_ROUTES } from '../lib/trustRoutes';
 import './TrustPages.css';
 
 const OPERATOR = 'Adrian Alexander Alvarez Gonzalez';
@@ -71,14 +71,17 @@ function Privacy() {
       <p>
         Los datos se conservan hasta que solicites su eliminación, salvo que deban mantenerse para
         cumplir una obligación legal o resolver un abuso. Al eliminar una petición, el contenido
-        deja de mostrarse en el muro; los registros técnicos pueden conservarse por más tiempo.
+        deja de mostrarse en el muro, pero el registro se marca como eliminado y puede conservarse
+        en la base de datos y en copias de seguridad. Los registros técnicos también pueden
+        conservarse por más tiempo.
       </p>
 
       <h2>Tus derechos</h2>
       <p>
         Puedes solicitar acceso, corrección o eliminación de tus datos, y oponerte a su tratamiento,
         escribiendo a <ContactLink />. Indica el correo de tu cuenta o el contenido que quieres
-        gestionar para poder localizarlo.
+        gestionar para poder localizarlo. Las peticiones publicadas no se pueden editar ni eliminar
+        desde la cuenta: si necesitas retirar una, escribe al responsable.
       </p>
 
       <h2>Encargados y procesamiento internacional</h2>
@@ -88,10 +91,9 @@ function Privacy() {
         se cargan desde Google Fonts.
       </p>
 
-      <h2>Cambios y revisión legal</h2>
+      <h2>Cambios</h2>
       <p>
-        Este aviso puede cambiar cuando cambie el servicio. Última actualización: diciembre de
-        2026. <strong>El texto está pendiente de revisión legal.</strong>
+        Este aviso puede cambiar cuando cambie el servicio. Última actualización: diciembre de 2026.
       </p>
     </>
   );
@@ -122,9 +124,9 @@ function Terms() {
 
       <h2>Moderación</h2>
       <p>
-        Los administradores pueden ocultar o archivar peticiones y comentarios. No hay una revisión
-        previa garantizada: el contenido puede publicarse antes de ser revisado. Consulta la página
-        de moderación para saber cómo funciona y cómo reportar.
+        Los administradores pueden ocultar o archivar peticiones y eliminar comentarios. No hay una
+        revisión previa garantizada: el contenido puede publicarse antes de ser revisado. Consulta
+        la página de moderación para saber cómo funciona y cómo reportar.
       </p>
 
       <h2>Garantías y disponibilidad</h2>
@@ -140,10 +142,9 @@ function Terms() {
         someterá a los tribunales competentes de ese país.
       </p>
 
-      <h2>Cambios y revisión legal</h2>
+      <h2>Cambios</h2>
       <p>
-        Podemos actualizar estos términos. Última actualización: diciembre de 2026.{' '}
-        <strong>El texto está pendiente de revisión legal.</strong>
+        Podemos actualizar estos términos. Última actualización: diciembre de 2026.
       </p>
     </>
   );
@@ -159,27 +160,35 @@ function Moderation() {
 
       <h2>Cómo funciona</h2>
       <ul>
-        <li>Un administrador puede ocultar una petición o un comentario para retirarlo del muro.</li>
+        <li>
+          Un administrador puede ocultar una petición y eliminar un comentario para retirarlos del
+          muro. La persona autora también puede eliminar su propio comentario.
+        </li>
         <li>
           Un administrador puede archivar una petición para sacarla del listado de peticiones
           abiertas sin borrar su historial.
         </li>
         <li>La persona autora puede marcar su petición como respondida y añadir un testimonio.</li>
+        <li>
+          La persona autora no puede editar ni eliminar su petición desde el muro: puede pedir su
+          eliminación escribiendo al responsable.
+        </li>
         <li>No hay una revisión previa garantizada de todo el contenido.</li>
       </ul>
 
       <h2>Cómo reportar</h2>
       <p>
         Escribe a <ContactLink /> con el enlace de la petición o del comentario y el motivo del
-        reporte. Revisaremos el contenido y podremos ocultarlo, archivarlo o pedir contexto.
+        reporte. Revisaremos el contenido y podremos ocultar la petición, eliminar el comentario o
+        pedir contexto.
       </p>
 
       <h2>Qué significa «anónimo»</h2>
       <p>
         Una petición anónima no muestra tu nombre en el muro. Si publicas con una cuenta, la
-        petición puede seguir vinculada a ella internamente para que puedas editarla o eliminarla.
-        El identificador de invitado vive en el almacenamiento del navegador y no se muestra a los
-        demás.
+        petición queda vinculada a ella internamente, pero no puedes editarla ni eliminarla desde el
+        muro: para retirarla, escribe al responsable. El identificador de invitado vive en el
+        almacenamiento del navegador y no se muestra a los demás.
       </p>
     </>
   );
@@ -205,56 +214,27 @@ function Contact() {
   );
 }
 
-const PAGES = {
-  about: {
-    title: 'Acerca de Prayer Board',
-    description: 'Quién opera Prayer Board, para qué existe el muro de oración y cómo contactar al responsable.',
-    heading: 'Acerca de Prayer Board',
-    updated: null,
-    Content: About,
-  },
-  privacy: {
-    title: 'Privacidad | Prayer Board',
-    description: 'Qué datos guarda Prayer Board, para qué se usan, cuánto tiempo se conservan y cómo ejercer tus derechos.',
-    heading: 'Política de privacidad',
-    updated: 'diciembre de 2026',
-    Content: Privacy,
-  },
-  terms: {
-    title: 'Términos de uso | Prayer Board',
-    description: 'Reglas de uso, contenido, moderación, garantías y ley aplicable de Prayer Board.',
-    heading: 'Términos de uso',
-    updated: 'diciembre de 2026',
-    Content: Terms,
-  },
-  moderation: {
-    title: 'Moderación y anonimato | Prayer Board',
-    description: 'Cómo se ocultan o archivan las peticiones, cómo reportar contenido y qué significa publicar de forma anónima.',
-    heading: 'Moderación y anonimato',
-    updated: 'diciembre de 2026',
-    Content: Moderation,
-  },
-  contact: {
-    title: 'Contacto | Prayer Board',
-    description: 'Escribe al responsable de Prayer Board para consultas, reportes o solicitudes sobre tus datos.',
-    heading: 'Contacto',
-    updated: null,
-    Content: Contact,
-  },
+const CONTENT = {
+  about: About,
+  privacy: Privacy,
+  terms: Terms,
+  moderation: Moderation,
+  contact: Contact,
 };
 
 const TrustPages = ({ page }) => {
-  const { i18n } = useTranslation();
-  const entry = PAGES[page] || PAGES.about;
+  const entry = TRUST_ROUTES[page] || TRUST_ROUTES.about;
 
+  // The copy on these pages is Spanish-only, so the document language is Spanish
+  // regardless of the UI locale the visitor picked.
   usePageMeta({
     title: entry.title,
     description: entry.description,
-    path: `/${page}`,
-    language: i18n.language,
+    path: entry.path,
+    language: 'es',
   });
 
-  const Content = entry.Content;
+  const Content = CONTENT[page] || CONTENT.about;
 
   return (
     <div className="trust-page">
@@ -263,6 +243,7 @@ const TrustPages = ({ page }) => {
         <header className="trust-header">
           <p className="trust-eyebrow">Prayer Board</p>
           <h1 className="trust-title">{entry.heading}</h1>
+          <p className="trust-legal-note">{LEGAL_NOTE}</p>
           {entry.updated && <p className="trust-updated">Última actualización: {entry.updated}</p>}
         </header>
         <div className="trust-body">

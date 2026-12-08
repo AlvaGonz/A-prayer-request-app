@@ -12,3 +12,6 @@ Sentry.init({
         /serviceWorker\.register/i
     ]
 });
+
+// The error boundary imports this module lazily, so it captures only after init.
+export const captureException = (error, context) => Sentry.captureException(error, context);

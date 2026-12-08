@@ -127,7 +127,7 @@ const PrayerWallPage = () => {
         <div className="wall-header">
           <div className="wall-intro">
             <h1 className="wall-title">{t('prayerWall.title')}</h1>
-            <p className="wall-intentions">
+            <div className="wall-intentions">
               {t('prayerWall.loopPrefix')}
               <TextLoop interval={6} paused={loopPaused}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
@@ -181,7 +181,7 @@ const PrayerWallPage = () => {
                 <span>{t('prayerWall.loopItems.mission')}</span>
                 <span>{t('prayerWall.loopItems.all')}</span>
               </TextLoop>
-            </p>
+            </div>
             <div className="wall-subtitle-row">
               <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
               <button

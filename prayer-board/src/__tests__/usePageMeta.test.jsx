@@ -15,7 +15,9 @@ function headValue(selector) {
 describe('usePageMeta', () => {
   beforeEach(() => {
     document.head
-      .querySelectorAll('meta[name="description"], meta[name="robots"], link[rel="canonical"]')
+      .querySelectorAll(
+        'meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]'
+      )
       .forEach((el) => el.remove());
   });
 
@@ -71,5 +73,17 @@ describe('usePageMeta', () => {
     render(<Probe title="Muro" description="Ora" path="/" language="es" />);
 
     expect(document.documentElement.lang).toBe('es');
+  });
+
+  it('mirrors the route into Open Graph and Twitter tags', () => {
+    render(<Probe title="Acerca de Prayer Board" description="Quién lo opera." path="/about" language="es" />);
+
+    const url = `${SITE_URL}/about`;
+    expect(headValue('meta[property="og:title"]')).toBe('Acerca de Prayer Board');
+    expect(headValue('meta[property="og:description"]')).toBe('Quién lo opera.');
+    expect(headValue('meta[property="og:url"]')).toBe(url);
+    expect(headValue('meta[name="twitter:title"]')).toBe('Acerca de Prayer Board');
+    expect(headValue('meta[name="twitter:description"]')).toBe('Quién lo opera.');
+    expect(headValue('meta[name="twitter:url"]')).toBe(url);
   });
 });
