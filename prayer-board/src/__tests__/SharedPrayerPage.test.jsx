@@ -194,12 +194,12 @@ describe('SharedPrayerPage prayer response', () => {
     expect(textarea).toHaveAttribute('maxlength', '300');
     expect(screen.getByText('0 / 300')).toBeInTheDocument();
     expect(await screen.findByText('An encouraging word')).toBeInTheDocument();
-    expect(screen.getByTitle('Edit')).toBeInTheDocument();
+    expect(screen.getByLabelText('prayerCard.editComment')).toBeInTheDocument();
     expect(screen.getByLabelText('comments.deleteAria')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('comments.namePlaceholder')).toBeInTheDocument();
 
     expect(screen.queryByTestId('mark-answered-btn')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('share.ariaLabel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'share.button' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('prayerCard.hide')).not.toBeInTheDocument();
   });
 });

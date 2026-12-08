@@ -13,7 +13,7 @@ const {
 const { protect, adminOnly, optionalAuth } = require('../middleware/auth');
 
 // Public routes
-router.get('/', getRequests);
+router.get('/', optionalAuth, getRequests);
 router.post('/', optionalAuth, createRequest); // Guests allowed
 router.post('/:id/pray', pray);
 router.post('/:id/unpray', unpray);

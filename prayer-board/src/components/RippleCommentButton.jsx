@@ -23,7 +23,6 @@ const RippleCommentButton = ({ commentCount = 0, isOpen = false, onClick }) => {
     <RippleButton
       onClick={onClick}
       className={`ripple-comment-button ${isOpen ? 'is-open' : ''}`}
-      aria-label={isOpen ? t('comments.hide') : t('comments.show')}
       aria-expanded={isOpen}
       rippleColor="rgba(100, 149, 237, 0.3)"
     >

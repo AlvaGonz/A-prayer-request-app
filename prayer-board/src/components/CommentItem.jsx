@@ -17,9 +17,10 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
     locale
   });
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (editBody.trim() && editBody !== comment.body) {
-      onEdit(comment.id, editBody.trim());
+      const saved = await onEdit(comment.id, editBody.trim());
+      if (!saved) return;
     }
     setIsEditing(false);
   };
@@ -75,7 +76,6 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
       <div className="comment-actions">
         {canEdit && !comment.isPending && !isEditing && (
           <button
-            title="Edit"
             onClick={() => setIsEditing(true)}
             className="comment-edit-btn"
             aria-label={t('prayerCard.editComment')}
@@ -87,7 +87,6 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
           <AlertDialog.Root>
             <AlertDialog.Trigger asChild>
               <button
-                title="Delete"
                 className="comment-delete-btn"
                 aria-label={t('comments.deleteAria')}
               >

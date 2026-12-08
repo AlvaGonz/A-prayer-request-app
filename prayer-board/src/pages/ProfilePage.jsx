@@ -85,7 +85,7 @@ const ProfilePage = () => {
           <AnimatedCandle size={112} className="auth-candle" />
         </aside>
 
-        <main id="main" className="auth-container">
+        <main id="main" className="auth-container" tabIndex={-1}>
           <div className="auth-tools">
             <LanguageSelector />
             <ThemeToggle />

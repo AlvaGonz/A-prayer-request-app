@@ -58,11 +58,16 @@ function SkipLink() {
 function OfflineBanner() {
   const online = useOnlineStatus();
   const { t } = useTranslation();
-  if (online) return null;
   return (
-    <div className="offline-banner" role="status">
-      {t('offline.message')}
-    </div>
+    <>
+      {/* The live region is always mounted so the change is announced. */}
+      <p className="sr-only" role="status">{online ? '' : t('offline.message')}</p>
+      {!online && (
+        <div className="offline-banner" aria-hidden="true">
+          {t('offline.message')}
+        </div>
+      )}
+    </>
   );
 }
 

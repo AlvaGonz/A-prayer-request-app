@@ -123,8 +123,10 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   const handleEdit = async (commentId, newText) => {
     try {
       await updateMutation.mutateAsync({ commentId, newText });
+      return true;
     } catch {
       showToast(t('comments.error_send'), 'error');
+      return false;
     }
   };
 

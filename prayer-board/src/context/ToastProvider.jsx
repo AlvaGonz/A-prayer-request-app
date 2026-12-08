@@ -15,7 +15,7 @@ export const ToastProvider = ({ children }) => {
 
     // Errors stay until dismissed; everything else times out. Cap the stack so
     // a burst of messages cannot bury the page.
-    const effectiveDuration = type === 'error' ? 0 : duration;
+    const effectiveDuration = (type === 'error' || type === 'warning') ? 0 : duration;
     const newToast = { id, message, type, duration: effectiveDuration };
     setToasts(prev => [...prev, newToast].slice(-3));
 

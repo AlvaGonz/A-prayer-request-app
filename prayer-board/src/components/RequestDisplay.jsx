@@ -215,7 +215,9 @@ const RequestDisplay = ({
               </m.div>
             ) : (
               <>
+                <label htmlFor="testimony-text" className="sr-only">{t('prayerCard.testimony')}</label>
                 <textarea
+                  id="testimony-text"
                   className="prayer-card__testimony-textarea"
                   placeholder={t('prayerCard.testimonyPlaceholder')}
                   value={testimonyText}
@@ -303,7 +305,7 @@ const RequestDisplay = ({
             {(request.status === 'hidden' || request.status === 'archived') && (
               <button
                 className="action-btn restore"
-                onClick={() => handleStatusUpdate('open')}
+                onClick={() => handleStatusUpdate(request.answeredAt ? 'answered' : 'open')}
                 aria-label={t('prayerCard.restore')}
               >
                 <RotateCcw size={16} aria-hidden="true" />

@@ -89,6 +89,7 @@
     "retry": "Reintentar",
     "filterPending": "Pendientes",
     "filterAnswered": "Respondidas",
+    "seePending": "Ver peticiones pendientes",
     "filterHidden": "Ocultas",
     "filterArchived": "Archivadas",
     "filtersAria": "Filtros de oración"

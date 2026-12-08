@@ -57,6 +57,14 @@ const PrayerWallPage = () => {
     if (error) console.error('Prayer wall load failed:', error);
   }, [error]);
 
+  useEffect(() => {
+    if (!isAdmin && ['hidden', 'archived'].includes(statusFilter)) {
+      // The admin tabs vanish on logout; fall back to the public list.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatusFilter('open');
+    }
+  }, [isAdmin, statusFilter]);
+
   const filterTabs = useMemo(() => {
     const tabs = [
       { id: 'open', label: t('prayerWall.filterPending') },
@@ -169,7 +177,7 @@ const PrayerWallPage = () => {
     <div className="prayer-wall-page">
       <Header />
 
-      <main className="wall-content" id="main">
+      <main className="wall-content" id="main" tabIndex={-1}>
         <div className="wall-header">
           <div className="wall-intro">
             <h1 className="wall-title">{t('prayerWall.title')}</h1>
@@ -244,7 +252,6 @@ const PrayerWallPage = () => {
                   className="intentions-toggle intentions-toggle--pause"
                   onClick={() => setLoopPaused((paused) => !paused)}
                   aria-label={loopPaused ? t('prayerWall.resumeIntentions') : t('prayerWall.pauseIntentions')}
-                  aria-pressed={loopPaused}
                 >
                   {loopPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
                 </button>
@@ -311,14 +318,24 @@ const PrayerWallPage = () => {
             <div className="empty-state">
               <p>{emptyCopy}</p>
               {!isModerationFilter && (
-                <button
-                  type="button"
-                  className="btn btn--secondary empty-state__cta"
-                  onClick={() => setIsModalOpen(true)}
-                >
-                  <Plus size={18} aria-hidden="true" />
-                  {t('prayerWall.newRequest')}
-                </button>
+                statusFilter === 'answered' ? (
+                  <button
+                    type="button"
+                    className="btn btn--secondary empty-state__cta"
+                    onClick={() => handleFilterChange('open')}
+                  >
+                    {t('prayerWall.seePending')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn--secondary empty-state__cta"
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                    {t('prayerWall.newRequest')}
+                  </button>
+                )
               )}
             </div>
           ) : (

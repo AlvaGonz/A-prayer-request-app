@@ -46,7 +46,7 @@ const SharedPrayerPage = () => {
         return (
             <div className="shared-page">
                 <Header />
-                <main id="main" className="shared-loading">
+                <main id="main" className="shared-loading" tabIndex={-1}>
                     <Loader2 size={32} className="spinner" aria-hidden="true" />
                     <p>{t('share.loading') || t('prayerWall.loading')}</p>
                 </main>
@@ -59,7 +59,7 @@ const SharedPrayerPage = () => {
         return (
             <div className="shared-page">
                 <Header />
-                <main id="main" className="shared-error">
+                <main id="main" className="shared-error" tabIndex={-1}>
                     <AlertCircle size={48} aria-hidden="true" />
                     <h1>{isNotFound ? t('share.notFound') : t('errors.loading')}</h1>
                     <p>{isNotFound ? t('share.notAvailable') : t('errors.generic')}</p>
@@ -84,7 +84,7 @@ const SharedPrayerPage = () => {
         <div className="shared-page">
             <Header />
 
-            <main className="shared-content" id="main">
+            <main className="shared-content" id="main" tabIndex={-1}>
                 <header className="shared-banner">
                     <AnimatedCandle size={56} className="shared-candle" />
                     <h1>{t('share.title')}</h1>

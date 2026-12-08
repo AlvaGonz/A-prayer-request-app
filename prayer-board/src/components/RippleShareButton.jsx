@@ -64,7 +64,6 @@ const RippleShareButton = ({ requestId }) => {
             className={`ripple-share-button ${copied ? 'copied' : ''}`}
             onClick={handleShare}
             disabled={loading}
-            aria-label={copied ? t('share.blinkCopied') || t('share.copied') : t('share.ariaLabel')}
             rippleColor="rgba(221, 179, 104, 0.3)"
         >
             <div className="share-icon">
@@ -76,7 +75,7 @@ const RippleShareButton = ({ requestId }) => {
                     <Share2 size={16} aria-hidden="true" />
                 )}
             </div>
-            <span className="share-text">{copied ? t('share.copied') : t('share.button')}</span>
+            <span className="share-text" aria-live="polite">{copied ? t('share.copied') : t('share.button')}</span>
         </RippleButton>
     );
 };

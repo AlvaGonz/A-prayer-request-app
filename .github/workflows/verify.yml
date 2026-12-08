@@ -85,6 +85,7 @@ jobs:
 
       - name: Cleanup preview
         if: always()
+        continue-on-error: true
         shell: pwsh
         run: |
           if ($env:EVIDENCE -and (Test-Path (Join-Path $env:EVIDENCE 'run.json'))) {

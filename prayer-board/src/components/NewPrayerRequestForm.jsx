@@ -263,9 +263,9 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                                 disabled={isSubmitting}
                                 autoFocus
                                 aria-invalid={errors.body ? "true" : "false"}
-                                aria-describedby={errors.body ? "prayer-body-error" : undefined}
+                                aria-describedby={errors.body ? "prayer-body-count prayer-body-error" : "prayer-body-count"}
                               />
-                              <div className="char-count" aria-live="polite">
+                              <div className="char-count" id="prayer-body-count">
                                 {t('newRequest.charCount', { count: bodyContent?.length || 0, max: maxLength })}
                               </div>
                               {errors.body && (

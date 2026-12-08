@@ -26,6 +26,13 @@ const getRequests = async (req, res) => {
     const limit = parseInt(req.query.limit) || 20;
     const status = req.query.status || 'open';
 
+    // Moderation states are admin-only. The wall's admin tabs rely on this;
+    // without it anyone could read hidden or archived prayers by URL.
+    const moderationStatuses = ['hidden', 'archived', 'all'];
+    if (moderationStatuses.includes(status) && req.user?.role !== 'admin') {
+      return res.status(403).json({ error: 'Not authorized' });
+    }
+
     const query = {
       isDeleted: false
     };

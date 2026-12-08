@@ -179,7 +179,7 @@ describe('CommentSection - UI Logic', () => {
     await screen.findByText('My first comment');
 
     expect(commentsAPI.getByRequest).toHaveBeenLastCalledWith(REQUEST_ID, guestId);
-    expect(screen.getByTitle('Edit')).toBeInTheDocument();
+    expect(screen.getByLabelText('prayerCard.editComment')).toBeInTheDocument();
   });
 
   it('edit shows the server comment without the component writing the cache', async () => {
@@ -193,7 +193,7 @@ describe('CommentSection - UI Logic', () => {
     await renderSection();
     await screen.findByText('Before edit');
 
-    fireEvent.click(screen.getByTitle('Edit'));
+    fireEvent.click(screen.getByLabelText('prayerCard.editComment'));
     fireEvent.change(screen.getByDisplayValue('Before edit'), {
       target: { value: 'After edit' },
     });

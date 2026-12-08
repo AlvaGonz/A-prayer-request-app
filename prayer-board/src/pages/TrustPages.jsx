@@ -46,8 +46,9 @@ function Privacy() {
         <li>Contenido: peticiones de oración, comentarios, testimonios y sus fechas.</li>
         <li>
           Identidad de invitado y sesión: un identificador persistente en el almacenamiento del
-          navegador permite editar o eliminar tus propios comentarios sin cuenta. La sesión y las
-          preferencias de idioma y tema también se guardan en el navegador.
+          navegador permite editar o eliminar tus propios comentarios sin cuenta; el nombre que
+          escribes como invitado también se guarda allí para no pedirlo en cada comentario. La sesión
+          y las preferencias de idioma y tema también se guardan en el navegador.
         </li>
         <li>Datos técnicos de uso y errores descritos abajo.</li>
       </ul>
@@ -241,7 +242,7 @@ const TrustPages = ({ page }) => {
   return (
     <div className="trust-page">
       <Header />
-      <main className="trust-content" id="main">
+      <main className="trust-content" id="main" tabIndex={-1}>
         <header className="trust-header">
           <h1 className="trust-title">{entry.heading}</h1>
           {entry.updated && <p className="trust-updated">Última actualización: {entry.updated}</p>}
