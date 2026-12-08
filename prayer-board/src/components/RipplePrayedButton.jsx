@@ -7,17 +7,7 @@ import Sparkles from './Sparkles';
 import { RippleButton } from './ui/RippleButton';
 import './RipplePrayedButton.css';
 
-/**
- * RipplePrayedButton - prayer control: the wall's flame, lit when this viewer prays.
- * Adapter over usePrayerResponse; it only renders and reports the outcome.
- * Surfaces pass their transport: the wall's request API or a share token.
- */
-const RipplePrayedButton = ({ requestId, initialCount, transport }) => {
-  const { count, hasPrayed, isPending, togglePray } = usePrayerResponse({
-    requestId,
-    initialCount,
-    transport,
-  });
+const PrayedControl = ({ count, hasPrayed, isPending, togglePray }) => {
   const [showSparkles, setShowSparkles] = useState(false);
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -65,5 +55,19 @@ const RipplePrayedButton = ({ requestId, initialCount, transport }) => {
     </div>
   );
 };
+
+const HookedPrayedButton = ({ requestId, initialCount, transport }) => {
+  const response = usePrayerResponse({ requestId, initialCount, transport });
+  return <PrayedControl {...response} />;
+};
+
+/**
+ * RipplePrayedButton - prayer control: the wall's flame, lit when this viewer prays.
+ * Adapter over usePrayerResponse; it only renders and reports the outcome.
+ * Surfaces pass their transport: the wall's request API or a share token.
+ * A display that owns the response passes it so every control shares one count.
+ */
+const RipplePrayedButton = ({ response, ...props }) =>
+  response ? <PrayedControl {...response} /> : <HookedPrayedButton {...props} />;
 
 export default RipplePrayedButton;
