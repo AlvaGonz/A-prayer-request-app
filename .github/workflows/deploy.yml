@@ -32,6 +32,8 @@ jobs:
       
       - name: Install Dependencies
         working-directory: ./prayer-board
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
         run: npm ci
       
       - name: Build Frontend
