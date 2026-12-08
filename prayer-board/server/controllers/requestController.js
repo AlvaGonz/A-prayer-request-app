@@ -49,7 +49,7 @@ const getRequests = async (req, res) => {
       .limit(limit)
       .lean();
 
-    const formattedRequests = requests.map(wallView);
+    const formattedRequests = requests.map((request) => wallView(request, req.user));
 
     res.json({
       requests: formattedRequests,
@@ -92,7 +92,7 @@ const createRequest = async (req, res) => {
     });
 
     res.status(201).json({
-      request: wallView(request)
+      request: wallView(request, req.user)
     });
   } catch (error) {
     console.error('Create request error:', error.message);
@@ -159,7 +159,7 @@ const statusChange = (targetStatus) => async (req, res) => {
     }
 
     res.json({
-      request: wallView(result.request)
+      request: wallView(result.request, req.user)
     });
   } catch (error) {
     console.error('Update status error:', error.message);

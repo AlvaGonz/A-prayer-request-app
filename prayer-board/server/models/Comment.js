@@ -14,7 +14,8 @@ const commentSchema = new mongoose.Schema({
   },
   authorName: {
     type: String,
-    required: true
+    required: true,
+    maxlength: 50
   },
   body: {
     type: String,
@@ -45,7 +46,9 @@ const commentSchema = new mongoose.Schema({
     default: null
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  // Existing docs may carry a longer name; only validate what a save changes.
+  validateModifiedOnly: true
 });
 
 // Index for fast lookup by prayer request

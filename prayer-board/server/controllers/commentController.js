@@ -27,6 +27,16 @@ const getComments = async (req, res) => {
       return res.status(400).json({ error: 'Invalid request ID' });
     }
 
+    // Match create: a missing or deleted request is a 404, not an empty list.
+    const prayerRequest = await PrayerRequest.exists({
+      _id: req.params.id,
+      isDeleted: false
+    });
+
+    if (!prayerRequest) {
+      return res.status(404).json({ error: 'Prayer request not found' });
+    }
+
     const comments = await Comment.find({
       prayerRequest: req.params.id,
       isDeleted: false
