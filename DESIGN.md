@@ -284,6 +284,9 @@ A 26–64px inline SVG: wax body in Candle Wax with a Hairline stroke, a wick in
 - **Do** use the 6px radius for cards, controls, and inputs, 10px only for dialogs, and pills or circles for badges and avatars.
 - **Do** cap reading measure at 65ch and lead paragraphs at 52ch.
 - **Do** give touch controls 44px on coarse pointers, and keep every transition under the reduced-motion guard.
+- **Do** prefer warm, legible motion in this web app: one entrance per container, a role-based stagger (never uniform), `ease-out`, a reduced-motion path, and never blocking interaction.
+  Why: the owner asked for fluency and a warm welcome entrance. This is a preference for this product, not a universal rule.
+  <!-- 2026-12-09: "I want to give the webpage fluency, smooth animations, a warm welcome entrance" -->
 - **Do** step Raised Night for hover and High Night for pressed states instead of adding a shadow.
 
 ### Don't:
@@ -294,4 +297,7 @@ A 26–64px inline SVG: wax body in Candle Wax with a Hairline stroke, a wick in
 - **Don't** use radii above 10px except for pills and circles, and never a heavy border.
 - **Don't** put the display serif in buttons, tabs, chips, or metadata.
 - **Don't** animate decoratively or leave an animation without a `prefers-reduced-motion` path.
+- **Don't** add a "pending legal review" disclaimer to trust pages.
+  Why: it reads as unfinished.
+  <!-- 2026-12-09: "remove the texto pendiente de revision legal" · "looked unfinished" -->
 - **Don't** hardcode a hex when a sanctuary token already names the value.
