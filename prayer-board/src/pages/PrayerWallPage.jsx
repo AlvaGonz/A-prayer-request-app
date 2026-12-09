@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Pause, Play, SkipForward } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
+import { motion as m, useReducedMotion } from 'framer-motion';
 import Header from '../components/Header';
 import AnimatedCandle from '../components/AnimatedCandle';
 import PrayerRequestCard from '../components/PrayerRequestCard';
@@ -175,15 +176,37 @@ const PrayerWallPage = () => {
   }[statusFilter] || t('prayerWall.empty');
   const isModerationFilter = statusFilter === 'hidden' || statusFilter === 'archived';
 
+  // One warm entrance for the wall lead: a short stagger, settled quickly,
+  // with no travel or blur when the reader prefers reduced motion.
+  const reduceMotion = useReducedMotion();
+  const entranceItem = {
+    hidden: { opacity: 0, y: reduceMotion ? 0 : 12, filter: reduceMotion ? 'blur(0px)' : 'blur(4px)' },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: 'blur(0px)',
+      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
+    },
+  };
+  const entranceParent = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
+  };
+
   return (
     <div className="prayer-wall-page">
       <Header />
 
       <main className="wall-content" id="main" tabIndex={-1}>
-        <div className="wall-header">
+        <m.div
+          className="wall-header"
+          variants={entranceParent}
+          initial="hidden"
+          animate="visible"
+        >
           <div className="wall-intro">
-            <h1 className="wall-title">{t('prayerWall.title')}</h1>
-            <div className="wall-intentions">
+            <m.h1 className="wall-title" variants={entranceItem}>{t('prayerWall.title')}</m.h1>
+            <m.div className="wall-intentions" variants={entranceItem}>
               {t('prayerWall.loopPrefix')}
               <TextLoop interval={6} paused={loopPaused} advance={intentionAdvance}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
@@ -237,8 +260,8 @@ const PrayerWallPage = () => {
                 <span>{t('prayerWall.loopItems.mission')}</span>
                 <span>{t('prayerWall.loopItems.all')}</span>
               </TextLoop>
-            </div>
-            <div className="wall-subtitle-row">
+            </m.div>
+            <m.div className="wall-subtitle-row" variants={entranceItem}>
               <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
               <div className="intentions-controls">
                 <button
@@ -258,10 +281,10 @@ const PrayerWallPage = () => {
                   {loopPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
                 </button>
               </div>
-            </div>
+            </m.div>
           </div>
 
-          <div className="wall-votive">
+          <m.div className="wall-votive" variants={entranceItem}>
             <AnimatedCandle size={112} className="wall-candle" />
             <button
               className="btn btn--primary new-request-btn"
@@ -270,8 +293,8 @@ const PrayerWallPage = () => {
               <Plus size={18} aria-hidden="true" />
               {t('prayerWall.newRequest')}
             </button>
-          </div>
-        </div>
+          </m.div>
+        </m.div>
 
         {status === 'error' && (
           <div className="error-banner" role="alert">

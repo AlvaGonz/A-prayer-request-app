@@ -23,6 +23,9 @@ export const ThemeProvider = ({ children }) => {
     // Force the class to be committed before the attribute changes.
     void root.offsetHeight;
     root.setAttribute('data-theme', theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'light' ? '#f8f4ec' : '#0c0d17');
 
     const removeClass = () => root.classList.remove('theme-switching');
     const frame = typeof window.requestAnimationFrame === 'function'
