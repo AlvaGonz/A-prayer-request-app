@@ -114,6 +114,8 @@ Every run writes to `$EVIDENCE = <TEMP>\opencode\verify-prayer-board\<yyyyMMdd-H
 
 Proof standards:
 
+- Read `wall-proof.json` and `wall-feed-end.aria.txt` first: they answer most questions about counts, pagination, filters and errors. Open a screenshot only when they cannot, and at most one per check at the target viewport. Raw image reads are the most expensive evidence in the run.
+
 - Drive the real user path (`/`, scroll, network page 2); never call internal setters or test-only endpoints.
 - Capture the action and the resulting state. For pagination: page 1 rendered, the `page=2` network response, the feed-end message, and a final screenshot.
 - Verify side effects alongside the visible screen. The proof JSON records the actual API pagination (`totalPages`, request counts), not just a screenshot.
