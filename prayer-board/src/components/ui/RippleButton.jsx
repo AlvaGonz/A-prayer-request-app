@@ -32,12 +32,11 @@ const RippleButton = React.forwardRef(
     const [ripples, setRipples] = useState([]);
 
     const createRipple = useCallback(
-      (event) => {
-        const button = event.currentTarget;
+      (button, clientX, clientY) => {
         const rect = button.getBoundingClientRect();
         const size = Math.max(rect.width, rect.height);
-        const x = event.clientX - rect.left - size / 2;
-        const y = event.clientY - rect.top - size / 2;
+        const x = clientX - rect.left - size / 2;
+        const y = clientY - rect.top - size / 2;
 
         const newRipple = {
           x,
@@ -51,9 +50,19 @@ const RippleButton = React.forwardRef(
       []
     );
 
+    // Feedback starts on press, not on release.
+    const handlePointerDown = (event) => {
+      if (disabled || event.button !== 0) return;
+      createRipple(event.currentTarget, event.clientX, event.clientY);
+    };
+
     const handleClick = (event) => {
       if (!disabled) {
-        createRipple(event);
+        // Keyboard activation has no pointer coordinates: ripple from the centre.
+        if (event.detail === 0) {
+          const rect = event.currentTarget.getBoundingClientRect();
+          createRipple(event.currentTarget, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
         onClick?.(event);
       }
     };
@@ -78,6 +87,7 @@ const RippleButton = React.forwardRef(
         disabled={disabled}
         className={cn("ripple-button", disabled && "ripple-button-disabled", className)}
         onClick={handleClick}
+        onPointerDown={handlePointerDown}
         {...props}
       >
         <span className="ripple-button-content">{children}</span>

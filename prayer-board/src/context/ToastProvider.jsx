@@ -1,5 +1,6 @@
 import React, { useCallback, useContext } from 'react';
 import { Toaster, toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { ToastContext } from './ToastContext';
 import ThemeContext from './ThemeContext';
 
@@ -9,6 +10,7 @@ import ThemeContext from './ThemeContext';
  */
 export const ToastProvider = ({ children }) => {
   const theme = useContext(ThemeContext)?.theme || 'dark';
+  const { t } = useTranslation();
 
   const removeToast = useCallback((id) => toast.dismiss(id), []);
 
@@ -32,6 +34,8 @@ export const ToastProvider = ({ children }) => {
         position="bottom-center"
         richColors
         closeButton
+        visibleToasts={3}
+        containerAriaLabel={t('notifications.containerAria')}
         offset="calc(24px + env(safe-area-inset-bottom, 0px))"
         mobileOffset="calc(16px + env(safe-area-inset-bottom, 0px))"
         toastOptions={{

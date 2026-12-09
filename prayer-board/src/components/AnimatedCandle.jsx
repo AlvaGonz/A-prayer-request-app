@@ -52,20 +52,21 @@ const AnimatedCandle = ({ size = 64, className = '', gradientId = 'flameGradient
         {/* Wick */}
         <path d="M50 55 Q52 50 50 48" stroke="var(--color-ink-2)" strokeWidth="1.5" fill="none" />
 
-        {/* The flame: a slow breath, still under reduced motion and off-screen */}
+        {/* The flame: a slow breath of scale and skew, still under reduced
+            motion and off-screen. Transforms stay on the compositor; the old
+            path morph repainted the SVG on the main thread every frame. */}
         <m.path
+          d={FLAME}
           initial={false}
+          style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
           animate={
             live
               ? {
-                  d: [
-                    'M50 48 Q42 35 50 20 Q58 35 50 48 Z',
-                    'M50 48 Q45 35 53 18 Q59 36 50 48 Z',
-                    'M50 48 Q41 36 48 19 Q57 34 50 48 Z',
-                    'M50 48 Q43 35 51 21 Q58 36 50 48 Z',
-                  ],
+                  scaleY: [1, 1.06, 0.96, 1.03],
+                  scaleX: [1, 0.97, 1.04, 0.98],
+                  skewX: [0, 1.5, -1.5, 0.8],
                 }
-              : { d: FLAME }
+              : { scaleY: 1, scaleX: 1, skewX: 0 }
           }
           transition={live ? { duration: 8, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' } : undefined}
           fill={`url(#${gradientId})`}
@@ -73,17 +74,17 @@ const AnimatedCandle = ({ size = 64, className = '', gradientId = 'flameGradient
 
         {/* Brighter core */}
         <m.path
+          d={INNER}
           initial={false}
+          style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
           animate={
             live
               ? {
-                  d: [
-                    'M50 48 Q46 40 50 30 Q54 40 50 48 Z',
-                    'M50 48 Q47 40 52 28 Q55 40 50 48 Z',
-                    'M50 48 Q45 40 48 29 Q53 40 50 48 Z',
-                  ],
+                  scaleY: [1, 1.08, 0.94, 1.04],
+                  scaleX: [1, 0.95, 1.05, 0.97],
+                  skewX: [0, -1.2, 1.2, -0.6],
                 }
-              : { d: INNER }
+              : { scaleY: 1, scaleX: 1, skewX: 0 }
           }
           transition={live ? { duration: 11, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' } : undefined}
           fill="var(--color-flame-3)"

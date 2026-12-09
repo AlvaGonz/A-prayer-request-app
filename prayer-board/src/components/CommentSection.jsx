@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { X, Send, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { motion as m, AnimatePresence } from 'framer-motion';
+import { motion as m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import CommentItem from './CommentItem';
 import { useComments, useCreateComment, useUpdateComment, useDeleteComment } from '../hooks/useComments';
 import { getGuestIdentity, getGuestDisplayName, saveGuestDisplayName } from '../lib/guestIdentity';
@@ -19,7 +19,9 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   // The outer section animates to a measured height so the list can load and
   // swap inside without the panel snapping mid-transition.
   const panelRef = useRef(null);
+  const panelAnimatingRef = useRef(false);
   const [panelHeight, setPanelHeight] = useState(0);
+  const reduceMotion = useReducedMotion();
   // Created after mount, once per browser; every later mount reuses the
   // persisted identity. The list waits for it so canEdit is answered correctly.
   const [guestId, setGuestId] = useState('');
@@ -59,8 +61,14 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   useLayoutEffect(() => {
     if (!isOpen || !panelRef.current) return undefined;
     const panel = panelRef.current;
-    const measure = () => setPanelHeight(panel.offsetHeight);
-    measure();
+    // Freeze the measurement while the open transition runs, so the
+    // ResizeObserver cannot retarget the height mid-flight.
+    panelAnimatingRef.current = true;
+    const measure = () => {
+      if (!panelAnimatingRef.current) setPanelHeight(panel.offsetHeight);
+    };
+    const initial = panel.offsetHeight;
+    setPanelHeight(initial);
     if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(panel);
@@ -172,10 +180,16 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
             className="comment-section"
             id={id}
             aria-label={t('comments.sectionAria', { count: comments.length })}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: panelHeight }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, height: panelHeight }}
+            exit={reduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, height: 0, transition: { duration: 0.2, ease: 'easeOut' } }}
+            transition={{
+              duration: reduceMotion ? 0.15 : Math.min(0.27, Math.max(0.15, panelHeight / 2000)),
+              ease: 'easeOut',
+            }}
+            onAnimationComplete={() => { panelAnimatingRef.current = false; }}
           >
             <div className="comment-section__inner" ref={panelRef}>
               <div className="comment-section-header">
