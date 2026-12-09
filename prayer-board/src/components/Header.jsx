@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogOut, User as UserIcon } from 'lucide-react';
-import { MenuCloseIcon } from './ui/animated-state-icons';
+import { LogOut, User as UserIcon, Menu, X } from 'lucide-react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
@@ -49,7 +48,7 @@ const Header = () => {
           aria-label={isMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
           aria-expanded={isMenuOpen}
         >
-          <MenuCloseIcon size={26} isOpen={isMenuOpen} />
+          {isMenuOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
         </button>
 
         <div className={`header-actions ${isMenuOpen ? 'open' : ''}`}>
@@ -66,7 +65,7 @@ const Header = () => {
                     <div className="user-avatar">
                       {user.displayName.charAt(0).toUpperCase()}
                     </div>
-                    <span className="user-name">{user.displayName}</span>
+                    <span className="user-name" title={user.displayName}>{user.displayName}</span>
                     {user.role === 'admin' && (
                       <span className="admin-badge">{t('header.admin')}</span>
                     )}

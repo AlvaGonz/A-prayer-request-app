@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { X, Globe, AlertCircle, ChevronRight, ChevronLeft, User, UserCheck } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
@@ -80,6 +80,18 @@ const useIsMobile = () => {
   return isMobile;
 };
 
+// The step body replaces the previous one; focus its heading so the new step
+// is announced instead of leaving focus on the footer button.
+const StepHeading = ({ id, children }) => {
+  const ref = useRef(null);
+  useEffect(() => { ref.current?.focus(); }, []);
+  return (
+    <h3 ref={ref} id={id} className="step-title" tabIndex={-1}>
+      {children}
+    </h3>
+  );
+};
+
 const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
   const { user, isAuthenticated } = useAuth();
   const { t } = useTranslation();
@@ -98,7 +110,8 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
     reset,
     setError,
     setValue,
-    formState: { errors, isValid, isSubmitting },
+    setFocus,
+    formState: { errors, isSubmitting },
     clearErrors,
     trigger,
   } = useForm({
@@ -111,6 +124,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
   const maxLength = 1000;
 
   const onSubmit = async (data) => {
+    if (isSubmitting) return;
     clearErrors('root');
 
     try {
@@ -162,6 +176,14 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
       setDirection(-1);
       setStep(prev => prev - 1);
     }
+  };
+
+  const handleInvalid = (formErrors) => {
+    if (!formErrors.body) return;
+    // The body lives on step 1; go back so its error is visible and focused.
+    setDirection(-1);
+    setStep(1);
+    requestAnimationFrame(() => setFocus('body'));
   };
 
   const activeContentVariants = isMobile ? mobileContentVariants : contentVariants;
@@ -235,7 +257,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                       </div>
                     </div>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="wizard-step-container">
+                    <form onSubmit={handleSubmit(onSubmit, handleInvalid)} className="wizard-step-container">
                       <AnimatePresence mode="wait" custom={direction}>
                         <m.div
                           key={step}
@@ -278,7 +300,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
 
                         {step === 2 && (
                           <div className="identity-selection">
-                            <h3 className="step-title" id="identity-title">{t('newRequest.wizard.visibilityTitle')}</h3>
+                            <StepHeading id="identity-title">{t('newRequest.wizard.visibilityTitle')}</StepHeading>
                             <p className="step-description">{t('newRequest.anonymousHint')}</p>
 
                             <div className="identity-options" role="group" aria-labelledby="identity-title">
@@ -333,7 +355,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
 
                         {step === 3 && (
                           <div className="review-step">
-                            <h3 className="step-title">{t('newRequest.wizard.reviewTitle')}</h3>
+                            <StepHeading>{t('newRequest.wizard.reviewTitle')}</StepHeading>
                             <p className="step-description">{t('newRequest.wizard.reviewDesc')}</p>
 
                             <dl className="review-summary">
@@ -395,7 +417,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                           type="button"
                           className="btn btn--secondary"
                           onClick={nextStep}
-                          disabled={!bodyContent?.trim() || !!errors.body}
+                          aria-disabled={!bodyContent?.trim() || !!errors.body}
                         >
                           {t('newRequest.wizard.next')} <ChevronRight size={18} aria-hidden="true" />
                         </button>
@@ -403,7 +425,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
                         <InteractiveHoverButton
                           text={isSubmitting ? t('newRequest.submitting') : t('newRequest.submit')}
                           type="submit"
-                          disabled={!isValid || isSubmitting}
+                          aria-disabled={isSubmitting}
                           aria-busy={isSubmitting}
                           className="submit-prayer-btn"
                         />

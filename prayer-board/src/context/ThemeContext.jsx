@@ -15,9 +15,24 @@ export const ThemeProvider = ({ children }) => {
 
   const [theme, setTheme] = useState(getInitialTheme);
 
-  // Apply theme to document
+  // Apply theme to document. The switching class suppresses every color
+  // transition for one frame so the page swaps palettes instead of smearing.
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    // Force the class to be committed before the attribute changes.
+    void root.offsetHeight;
+    root.setAttribute('data-theme', theme);
+
+    const removeClass = () => root.classList.remove('theme-switching');
+    const frame = typeof window.requestAnimationFrame === 'function'
+      ? window.requestAnimationFrame(removeClass)
+      : window.setTimeout(removeClass, 0);
+
+    return () => {
+      if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(frame);
+      else window.clearTimeout(frame);
+    };
   }, [theme]);
 
   // Listen for system preference changes

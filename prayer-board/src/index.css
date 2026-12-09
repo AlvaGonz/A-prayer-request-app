@@ -39,9 +39,11 @@ a {
               text-decoration-color var(--dur-micro) var(--ease-out);
 }
 
-a:hover {
-  color: var(--color-link-hover);
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
 }
 
 /* One button system, one filled primary per screen. */
@@ -73,22 +75,28 @@ a:hover {
   color: var(--color-accent-ink);
 }
 
-.btn--primary:hover {
-  background-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-ink));
-  border-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-ink));
-  color: var(--color-accent-ink);
+@media (hover: hover) {
+  .btn--primary:hover {
+    /* Away from the label, not toward it: mixing with paper keeps the dark
+       accent-ink above 4.5:1 in both themes. */
+    background-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-paper));
+    border-color: color-mix(in oklab, var(--color-accent) 84%, var(--color-paper));
+    color: var(--color-accent-ink);
+  }
 }
 
 .btn--secondary {
   background-color: transparent;
-  border-color: var(--color-rule);
+  border-color: var(--color-border-default);
   color: var(--color-ink);
 }
 
-.btn--secondary:hover {
-  background-color: var(--color-paper-2);
-  border-color: var(--color-muted);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .btn--secondary:hover {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-muted);
+    color: var(--color-ink);
+  }
 }
 
 .btn--quiet {
@@ -96,9 +104,11 @@ a:hover {
   color: var(--color-ink-2);
 }
 
-.btn--quiet:hover {
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .btn--quiet:hover {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+  }
 }
 
 .btn:active {
@@ -170,6 +180,14 @@ a:hover {
 
 main:focus {
   outline: none;
+}
+
+/* One frame of no transitions while the theme attribute flips, so every
+   color changes together instead of animating through the other palette. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 .offline-banner {

@@ -133,7 +133,8 @@ const PrayerWallPage = () => {
   const handleUpdateStatus = async (requestId, reqStatus) => {
     updateMutation.mutate({ requestId, data: { status: reqStatus }, user }, {
       onError: (err) => {
-        showToast(err.message || 'Failed to update request', 'error');
+        console.error('Update request failed:', err);
+        showToast(t('errors.generic'), 'error');
       }
     });
   };
@@ -141,7 +142,8 @@ const PrayerWallPage = () => {
   const handleDelete = async (requestId) => {
     deleteMutation.mutate({ requestId, user }, {
       onError: (err) => {
-        showToast(err.message || 'Failed to delete request', 'error');
+        console.error('Delete request failed:', err);
+        showToast(t('errors.generic'), 'error');
       }
     });
   };

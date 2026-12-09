@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,22 @@ const PageLoader = () => (
 
 function AnimatedRoutes() {
   const location = useLocation();
+  const previousPath = useRef(location.pathname);
+
+  // A route change replaces the view; move focus to its main landmark so the
+  // next Tab starts in the new page, not in the unmounted one.
+  useEffect(() => {
+    if (previousPath.current === location.pathname) return undefined;
+    previousPath.current = location.pathname;
+    let frame;
+    const focusMain = () => {
+      const main = document.getElementById('main');
+      if (main) main.focus({ preventScroll: true });
+      else frame = requestAnimationFrame(focusMain); // lazy route still loading
+    };
+    frame = requestAnimationFrame(focusMain);
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname]);
 
   return (
     <AnimatePresence mode="wait">

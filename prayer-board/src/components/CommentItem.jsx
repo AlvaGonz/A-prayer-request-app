@@ -39,7 +39,7 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
               {comment.authorName.charAt(0).toUpperCase()}
             </div>
           ) : null}
-          <span className="comment-author-name">
+          <span className="comment-author-name" title={comment.authorName || undefined}>
             {comment.authorName || t('comments.anonymous_author')}
           </span>
         </div>
@@ -61,6 +61,7 @@ const CommentItem = ({ comment, onDelete, onEdit, canDelete, canEdit }) => {
               value={editBody}
               onChange={(e) => setEditBody(e.target.value)}
               maxLength={300}
+              aria-label={t('prayerCard.editComment')}
               autoFocus
             />
             <div className="comment-edit-actions">

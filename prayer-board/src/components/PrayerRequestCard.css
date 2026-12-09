@@ -152,8 +152,10 @@
   cursor: pointer;
 }
 
-.read-more-btn:hover {
-  color: var(--color-link-hover);
+@media (hover: hover) {
+  .read-more-btn:hover {
+    color: var(--color-link-hover);
+  }
 }
 
 .read-more-icon {
@@ -205,26 +207,28 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.action-btn:hover {
-  border-color: var(--color-rule);
-  background-color: var(--color-paper-3);
-  color: var(--color-ink);
-}
+@media (hover: hover) {
+  .action-btn:hover {
+    border-color: var(--color-rule);
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
 
-.action-btn.archive:hover {
-  color: var(--color-ink);
-}
+  .action-btn.archive:hover {
+    color: var(--color-ink);
+  }
 
-.action-btn.restore:hover {
-  border-color: color-mix(in oklab, var(--color-success) 42%, transparent);
-  background-color: color-mix(in oklab, var(--color-success) 10%, transparent);
-  color: var(--color-success);
-}
+  .action-btn.restore:hover {
+    border-color: color-mix(in oklab, var(--color-success) 42%, transparent);
+    background-color: color-mix(in oklab, var(--color-success) 10%, transparent);
+    color: var(--color-success);
+  }
 
-.action-btn.delete:hover {
-  border-color: color-mix(in oklab, var(--color-error) 42%, transparent);
-  background-color: var(--color-error-tint);
-  color: var(--color-error);
+  .action-btn.delete:hover {
+    border-color: color-mix(in oklab, var(--color-error) 42%, transparent);
+    background-color: var(--color-error-tint);
+    color: var(--color-error);
+  }
 }
 
 .action-btn:disabled {
@@ -235,14 +239,14 @@
 .action-btn.mark-answered {
   height: 36px;
   padding: 0 var(--space-sm);
-  border-color: var(--color-rule);
+  border-color: var(--color-border-default);
   color: var(--color-ink);
 }
 
 .action-btn--text {
   height: 36px;
   padding: 0 var(--space-sm);
-  border-color: var(--color-rule);
+  border-color: var(--color-border-default);
   color: var(--color-ink);
 }
 
@@ -298,7 +302,7 @@
   width: 100%;
   min-height: 88px;
   padding: var(--space-sm);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-input);
   outline: 2px solid transparent;
   outline-offset: -3px;
@@ -344,11 +348,16 @@
   left: 50%;
   z-index: calc(var(--z-modal) + 1);
   width: min(90%, 400px);
+  max-height: calc(100dvh - 2 * var(--space-md));
+  overflow-y: auto;
   padding: var(--space-lg);
   border: 1px solid var(--color-rule);
   border-radius: 10px;
   background: var(--color-paper-2);
   box-shadow: var(--shadow-modal);
+  /* The delete-request dialog is a motion element whose inline transform also
+     centers it; this rule centers the dialogs that have no motion wrapper. */
+  transform: translate(-50%, -50%);
 }
 
 .alert-dialog-title {
@@ -380,15 +389,21 @@
   color: var(--color-paper);
 }
 
-.alert-dialog-actions .action-btn.delete:hover {
-  border-color: var(--color-error);
-  background-color: color-mix(in oklab, var(--color-error) 84%, var(--color-ink));
-  color: var(--color-paper);
+@media (hover: hover) {
+  .alert-dialog-actions .action-btn.delete:hover {
+    border-color: var(--color-error);
+    background-color: color-mix(in oklab, var(--color-error) 84%, var(--color-ink));
+    color: var(--color-paper);
+  }
 }
 
 @media (max-width: 40rem) {
   .prayer-card {
     padding-bottom: var(--space-lg);
+  }
+
+  .prayer-card__testimony-textarea {
+    font-size: max(16px, 1rem);
   }
 
   .prayer-card-header {

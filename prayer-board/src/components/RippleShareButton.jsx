@@ -20,6 +20,7 @@ const RippleShareButton = ({ requestId }) => {
 
     const handleShare = async (e) => {
         if (e) e.stopPropagation();
+        if (loading) return;
         setLoading(true);
 
         let fullUrl;
@@ -63,7 +64,8 @@ const RippleShareButton = ({ requestId }) => {
         <RippleButton
             className={`ripple-share-button ${copied ? 'copied' : ''}`}
             onClick={handleShare}
-            disabled={loading}
+            aria-disabled={loading}
+            aria-busy={loading}
             rippleColor="rgba(221, 179, 104, 0.3)"
         >
             <div className="share-icon">

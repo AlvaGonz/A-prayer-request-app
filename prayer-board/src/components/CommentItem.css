@@ -76,9 +76,14 @@
   transition: opacity var(--dur-short) var(--ease-out);
 }
 
-.comment-item:hover .comment-actions,
 .comment-item:focus-within .comment-actions {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .comment-item:hover .comment-actions {
+    opacity: 1;
+  }
 }
 
 .comment-delete-btn,
@@ -101,25 +106,27 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.comment-delete-btn:hover {
-  border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
-  background-color: var(--color-error-tint);
-  color: var(--color-error);
-}
-
-.comment-edit-btn:hover,
-.comment-cancel-btn:hover {
-  border-color: var(--color-rule);
-  background-color: var(--color-paper-3);
-  color: var(--color-ink);
-}
-
 .comment-save-btn {
   color: var(--color-success);
 }
 
-.comment-save-btn:hover {
-  background-color: color-mix(in oklab, var(--color-success) 12%, transparent);
+@media (hover: hover) {
+  .comment-delete-btn:hover {
+    border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
+    background-color: var(--color-error-tint);
+    color: var(--color-error);
+  }
+
+  .comment-edit-btn:hover,
+  .comment-cancel-btn:hover {
+    border-color: var(--color-rule);
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
+
+  .comment-save-btn:hover {
+    background-color: color-mix(in oklab, var(--color-success) 12%, transparent);
+  }
 }
 
 .comment-edited-mark {
@@ -137,7 +144,7 @@
   width: 100%;
   min-height: 60px;
   padding: var(--space-xs) var(--space-sm);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-input);
   outline: 2px solid transparent;
   outline-offset: -3px;
@@ -162,5 +169,10 @@
 @media (max-width: 40rem) {
   .comment-actions {
     opacity: 1;
+  }
+
+  /* 16px keeps iOS Safari from zooming the page when the field takes focus. */
+  .comment-edit-state textarea {
+    font-size: max(16px, 1rem);
   }
 }

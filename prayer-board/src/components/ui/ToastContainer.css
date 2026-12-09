@@ -85,9 +85,11 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.toast-close:hover {
-  background-color: var(--color-paper-3);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .toast-close:hover {
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
 }
 
 @media (max-width: 40rem) {

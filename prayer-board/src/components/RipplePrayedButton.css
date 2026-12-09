@@ -20,10 +20,12 @@
   color: var(--color-link);
 }
 
-.ripple-prayed-button.prayed:hover {
-  border-color: color-mix(in oklab, var(--color-accent) 55%, transparent);
-  background-color: var(--gold-tint-medium);
-  color: var(--color-link);
+@media (hover: hover) {
+  .ripple-prayed-button.prayed:hover {
+    border-color: color-mix(in oklab, var(--color-accent) 55%, transparent);
+    background-color: var(--gold-tint-medium);
+    color: var(--color-link);
+  }
 }
 
 .ripple-prayed-button.prayed .prayed-icon {

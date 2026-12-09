@@ -11,7 +11,7 @@
     "confirmNewPasswordPlaceholder": "Repeat new password",
     "confirmPassword": "Confirm Password",
     "confirmPasswordPlaceholder": "Repeat your password",
-    "createAccountBtn": "Create Account",
+    "createAccountBtn": "Sign up",
     "createPasswordPlaceholder": "Create a password",
     "creatingAccount": "Creating account…",
     "displayName": "Display Name",
@@ -24,9 +24,9 @@
       "createFailed": "Failed to create account",
       "displayNameMin": "Display name must be at least 2 characters",
       "emailExists": "An account with this email already exists",
-      "invalidCredentials": "Invalid email or password",
+      "invalidCredentials": "Email or password don’t match. Check them and try again.",
       "invalidEmail": "Please enter a valid email address",
-      "network": "Unable to connect to server. Please check your internet connection.",
+      "network": "Unable to connect to server. Check your connection and try again.",
       "passwordMinLength": "Password must be at least 8 characters",
       "passwordNumber": "Password must contain at least one number",
       "passwordsDoNotMatch": "Passwords do not match",
@@ -37,7 +37,7 @@
     "guest": "Continue as Guest",
     "hasAccount": "Already have an account?",
     "hidePassword": "Hide password",
-    "login": "Sign In",
+    "login": "Sign in",
     "loginTitle": "Welcome Back",
     "nameUpdateLabel": "Display Name",
     "newPasswordLabel": "New Password",
@@ -48,10 +48,11 @@
     "passwordHint": "Must be at least 8 characters with 1 uppercase and 1 number",
     "passwordPlaceholder": "Enter your password",
     "profileTitle": "Profile Settings",
+    "profileSignedOut": "Sign in to manage your profile.",
     "profileUpdateError": "Failed to update profile",
     "profileUpdateSuccess": "Profile updated successfully!",
-    "register": "Create Account",
-    "registerTitle": "Create Account",
+    "register": "Sign up",
+    "registerTitle": "Sign up",
     "roles": {
       "admin": "Admin",
       "member": "Member"
@@ -80,10 +81,13 @@
       "strength": "💪 God strengthens you"
     },
     "rate_limit": "You’ve shared a lot of love 💛 Thank you",
-    "sectionAria": "Comments section. {{count}} comments.",
+    "required": "Write a comment first.",
+    "sectionAria_one": "Comments section. {{count}} comment.",
+    "sectionAria_other": "Comments section. {{count}} comments.",
     "send": "Send comment",
     "show": "Show comments",
-    "title": "Comments ({{count}})"
+    "title_one": "Comment ({{count}})",
+    "title_other": "Comments ({{count}})"
   },
   "common": {
     "close": "Close",
@@ -112,10 +116,10 @@
   "header": {
     "admin": "Admin",
     "closeMenu": "Close menu",
-    "login": "Log In",
+    "login": "Sign in",
     "logout": "Logout",
     "openMenu": "Open menu",
-    "signup": "Sign Up"
+    "signup": "Sign up"
   },
   "language": {
     "en": "English",
@@ -169,7 +173,8 @@
     "answered": "Answered",
     "archive": "Archive request",
     "cancel": "Cancel",
-    "comments": "{{count}} comments",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments",
     "delete": "Delete request",
     "deleteConfirm": "Are you sure you want to remove this prayer request?",
     "deleteWarning": "This action cannot be undone.",
@@ -197,7 +202,8 @@
     "readLess": "Show less",
     "tapToRead": "Tap to read full prayer",
     "fullPrayer": "Full Prayer",
-    "answeredSuccess": "Praise God! Testimony saved."
+    "answeredSuccess": "Praise God! Testimony saved.",
+    "answeredError": "Could not save the testimony. Try again."
   },
   "prayerWall": {
     "empty": "No prayer requests yet. Be the first to share!",

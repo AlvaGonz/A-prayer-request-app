@@ -91,6 +91,8 @@ export const Theme = ({
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng);
     setIsOpen(false);
+    // The menu item unmounts with the menu; return focus to its trigger.
+    triggerRef.current?.focus();
   };
 
   if (!isMounted) return null

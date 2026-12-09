@@ -18,6 +18,8 @@
   --color-ink-2: oklch(82% 0.015 85);
   --color-muted: oklch(69% 0.014 82);
   --color-rule: oklch(32% 0.02 279);
+  /* Control boundaries, not separators: the rule is a hairline, this is an edge. */
+  --color-border-default: var(--color-muted);
   --color-accent: oklch(78% 0.115 84);
   /* Text gold: the same flame, deepened only where small type needs the contrast. */
   --color-accent-text: var(--color-accent);
@@ -59,16 +61,16 @@
   --color-rule: oklch(82% 0.015 85);
   --color-accent: oklch(62% 0.12 78);
   /* 6.30:1 on daylight paper (5.76:1 on paper-2) where 62% gold measures 3.35:1. */
-  --color-accent-text: oklch(47% 0.11 72);
+  --color-accent-text: oklch(47% 0.1 72);
   --color-accent-ink: oklch(18% 0.025 280);
-  --color-link: oklch(47% 0.11 72);
+  --color-link: oklch(47% 0.1 72);
   --color-link-hover: color-mix(in oklab, var(--color-link) 78%, var(--color-ink));
-  --color-focus: oklch(50% 0.14 70);
+  --color-focus: oklch(50% 0.108 70);
   --color-error: oklch(50% 0.18 27);
   --color-success: oklch(46% 0.1 155);
   --color-wax: oklch(91% 0.015 85);
-  --color-flame-1: oklch(60% 0.16 55);
-  --color-flame-2: oklch(72% 0.16 75);
+  --color-flame-1: oklch(60% 0.148 55);
+  --color-flame-2: oklch(72% 0.15 75);
   --color-flame-3: oklch(84% 0.13 92);
   --shadow-raised: 0 8px 24px -12px oklch(30% 0.03 279 / 0.18);
   --shadow-modal: 0 32px 64px -24px oklch(30% 0.03 279 / 0.24);

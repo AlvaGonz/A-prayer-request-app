@@ -25,10 +25,11 @@ const PrayedControl = ({ count, hasPrayed, isPending, togglePray }) => {
         setShowSparkles(true);
       }
     } catch (error) {
+      console.error('Prayer response failed:', error);
       if (error.statusCode === 429) {
         showToast(t('auth.errors.rateLimit'), 'warning');
       } else {
-        showToast(error.message || t('errors.pray'), 'error');
+        showToast(t('errors.pray'), 'error');
       }
     }
   };
@@ -37,7 +38,8 @@ const PrayedControl = ({ count, hasPrayed, isPending, togglePray }) => {
     <div className="ripple-prayed-button-container">
       <RippleButton
         onClick={handlePray}
-        disabled={isPending}
+        aria-disabled={isPending}
+        aria-busy={isPending}
         className={`ripple-prayed-button ${hasPrayed ? 'prayed' : ''} ${isPending ? 'loading' : ''}`}
         aria-label={hasPrayed ? t('prayerCard.youPrayedAria', { count }) : t('prayerCard.prayAria', { count })}
         aria-pressed={hasPrayed}

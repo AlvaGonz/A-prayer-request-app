@@ -91,7 +91,7 @@
   height: 36px;
   flex-shrink: 0;
   padding: 0;
-  border: 1px solid var(--color-rule);
+  border: 1px solid var(--color-border-default);
   border-radius: 50%;
   background: transparent;
   color: var(--color-ink-2);
@@ -101,10 +101,12 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.modal-close-btn:hover {
-  border-color: var(--color-muted);
-  background-color: var(--color-paper-3);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .modal-close-btn:hover {
+    border-color: var(--color-muted);
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
 }
 
 .modal-scroll-area {
@@ -172,9 +174,11 @@
   color: var(--color-ink-2);
 }
 
-.modal-actions .ripple-button:hover:not(:disabled) {
-  border-color: var(--color-muted);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .modal-actions .ripple-button:hover:not(:disabled) {
+    border-color: var(--color-muted);
+    color: var(--color-ink);
+  }
 }
 
 @media (max-width: 40rem) {

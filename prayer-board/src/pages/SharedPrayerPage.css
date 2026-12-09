@@ -49,9 +49,11 @@
   display: none;
 }
 
-.shared-content > .prayer-card:hover {
-  border-color: var(--color-rule);
-  border-top-color: var(--color-accent);
+@media (hover: hover) {
+  .shared-content > .prayer-card:hover {
+    border-color: var(--color-rule);
+    border-top-color: var(--color-accent);
+  }
 }
 
 .shared-cta {

@@ -12,8 +12,8 @@
     "skipToContent": "Saltar al contenido principal"
   },
   "header": {
-    "login": "Iniciar Sesión",
-    "signup": "Registrarse",
+    "login": "Iniciar sesión",
+    "signup": "Crear cuenta",
     "logout": "Cerrar Sesión",
     "admin": "Admin",
     "openMenu": "Abrir menú",
@@ -100,7 +100,8 @@
     "timeAgo": "hace {{time}}",
     "prayed": "Orado",
     "iPrayed": "Yo Oro",
-    "comments": "{{count}} comentarios",
+    "comments_one": "{{count}} comentario",
+    "comments_other": "{{count}} comentarios",
     "addComment": "Agregar comentario",
     "markAnswered": "Marcar Respondida",
     "hide": "Ocultar petición",
@@ -128,12 +129,15 @@
     "readLess": "Ver menos",
     "tapToRead": "Toca para leer la oración completa",
     "fullPrayer": "Oración Completa",
-    "answeredSuccess": "¡Gloria a Dios! Testimonio guardado."
+    "answeredSuccess": "¡Gloria a Dios! Testimonio guardado.",
+    "answeredError": "No se pudo guardar el testimonio. Inténtalo de nuevo."
   },
   "comments": {
-    "title": "Comentarios ({{count}})",
+    "title_one": "Comentario ({{count}})",
+    "title_other": "Comentarios ({{count}})",
     "close": "Cerrar comentarios",
-    "sectionAria": "Sección de comentarios. {{count}} comentarios.",
+    "sectionAria_one": "Sección de comentarios. {{count}} comentario.",
+    "sectionAria_other": "Sección de comentarios. {{count}} comentarios.",
     "loading": "Cargando comentarios…",
     "empty": "Sé el primero en ofrecer ánimo y oraciones",
     "placeholder": "Comparte ánimo u oraciones…",
@@ -145,6 +149,7 @@
     "namePlaceholder": "Tu nombre (opcional)",
     "anonymous_author": "Alguien que ora 🙏",
     "rate_limit": "Has compartido mucho amor 💛 Gracias",
+    "required": "Escribe un comentario primero.",
     "load_more": "Ver más comentarios",
     "error_send": "No se pudo enviar. Intenta de nuevo.",
     "hide": "Ocultar comentarios",
@@ -195,24 +200,24 @@
   },
   "auth": {
     "loginTitle": "Bienvenido de Nuevo",
-    "registerTitle": "Crear Cuenta",
+    "registerTitle": "Crear cuenta",
     "email": "Correo Electrónico",
     "password": "Contraseña",
     "displayName": "Nombre para Mostrar",
-    "login": "Iniciar Sesión",
-    "register": "Crear Cuenta",
+    "login": "Iniciar sesión",
+    "register": "Crear cuenta",
     "noAccount": "¿No tienes una cuenta?",
     "hasAccount": "¿Ya tienes una cuenta?",
     "guest": "Continuar como Invitado",
     "or": "o",
     "errors": {
-      "invalidCredentials": "Correo o contraseña inválidos",
+      "invalidCredentials": "El correo o la contraseña no coinciden. Revísalos e inténtalo de nuevo.",
       "accountDeactivated": "Tu cuenta ha sido desactivada",
       "emailExists": "Ya existe una cuenta con este correo electrónico",
       "weakPassword": "La contraseña debe contener al menos una mayúscula, una minúscula y un número",
       "invalidEmail": "Por favor ingresa un correo electrónico válido",
       "rateLimit": "Demasiados intentos. Por favor intenta más tarde.",
-      "network": "No se puede conectar al servidor. Por favor verifica tu conexión a internet.",
+      "network": "No se puede conectar al servidor. Revisa tu conexión e inténtalo de nuevo.",
       "passwordMinLength": "La contraseña debe tener al menos 8 caracteres",
       "passwordUppercase": "La contraseña debe contener al menos una letra mayúscula",
       "passwordNumber": "La contraseña debe contener al menos un número",
@@ -221,6 +226,7 @@
       "createFailed": "Error al crear la cuenta"
     },
     "profileTitle": "Ajustes del Perfil",
+    "profileSignedOut": "Inicia sesión para administrar tu perfil.",
     "profileUpdateSuccess": "¡Perfil actualizado con éxito!",
     "profileUpdateError": "Error al actualizar el perfil",
     "roles": {
@@ -245,7 +251,7 @@
     "confirmPassword": "Confirmar Contraseña",
     "confirmPasswordPlaceholder": "Repite tu contraseña",
     "creatingAccount": "Creando cuenta…",
-    "createAccountBtn": "Crear Cuenta"
+    "createAccountBtn": "Crear cuenta"
   },
   "notifications": {
     "prayed": "Tu oración ha sido registrada. Gracias por elevarla."
