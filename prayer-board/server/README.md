@@ -49,3 +49,10 @@ Server runs on http://localhost:5000
 ## Deployment
 
 See DEPLOYMENT.md in project root.
+
+## Tests
+
+```bash
+npm test
+```n
+If `mongodb-memory-server` fails with `spawn EFTYPE` or a truncated `mongod` binary after install, run `node node_modules/mongodb-memory-server/postinstall.js` (or approve the install script with `npm install-scripts approve mongodb-memory-server`).

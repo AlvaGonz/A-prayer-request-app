@@ -329,6 +329,8 @@ describe('CommentSection - UI Logic', () => {
     expect(await screen.findByText('comments.required')).toBeInTheDocument();
     expect(textarea).toHaveAttribute('aria-invalid', 'true');
     expect(textarea).toHaveAttribute('aria-describedby', expect.stringContaining('new-comment-error'));
+    // Focus lands a frame after the error state under full-suite load; 1s was flaky,
+    // and shuffled runs did not reproduce a leaked cause (see docs/audits/2026-12-09).
     await waitFor(() => expect(textarea).toHaveFocus(), { timeout: 3000 });
   });
 
