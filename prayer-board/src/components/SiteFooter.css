@@ -14,6 +14,7 @@
   max-width: var(--container);
   margin-inline: auto;
   padding: var(--space-md) var(--gutter);
+  padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
 }
 
 .site-footer-links {

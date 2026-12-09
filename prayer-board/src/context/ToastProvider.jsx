@@ -1,36 +1,48 @@
-import React, { useState, useCallback } from 'react';
-import ToastContainer from '../components/ui/ToastContainer';
+import React, { useCallback, useContext } from 'react';
+import { Toaster, toast } from 'sonner';
 import { ToastContext } from './ToastContext';
+import ThemeContext from './ThemeContext';
 
+/**
+ * Keeps the app's showToast contract, now backed by Sonner.
+ * Errors and warnings stay until dismissed; routine messages time out.
+ */
 export const ToastProvider = ({ children }) => {
-  const [toasts, setToasts] = useState([]);
+  const theme = useContext(ThemeContext)?.theme || 'dark';
 
-  const removeToast = useCallback((id) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
-  }, []);
+  const removeToast = useCallback((id) => toast.dismiss(id), []);
 
-  const showToast = useCallback((message, type = 'info', duration = 4000) => {
-    // Generate unique ID without relying on crypto just in case
-    const id = Date.now().toString(36) + Math.random().toString(36).substring(2);
-
-    // Errors stay until dismissed; everything else times out. Cap the stack so
-    // a burst of messages cannot bury the page.
-    const effectiveDuration = (type === 'error' || type === 'warning') ? 0 : duration;
-    const newToast = { id, message, type, duration: effectiveDuration };
-    setToasts(prev => [...prev, newToast].slice(-3));
-
-    if (effectiveDuration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, effectiveDuration);
+  const showToast = useCallback((message, type = 'info', duration) => {
+    const options = {
+      duration: duration ?? ((type === 'error' || type === 'warning') ? Infinity : 4000),
+    };
+    switch (type) {
+      case 'success': return toast.success(message, options);
+      case 'error': return toast.error(message, options);
+      case 'warning': return toast.warning(message, options);
+      default: return toast.info(message, options);
     }
-  }, [removeToast]);
+  }, []);
 
   return (
     <ToastContext.Provider value={{ showToast, removeToast }}>
       {children}
-      <ToastContainer toasts={toasts} removeToast={removeToast} />
+      <Toaster
+        theme={theme}
+        position="bottom-center"
+        richColors
+        closeButton
+        offset="calc(24px + env(safe-area-inset-bottom, 0px))"
+        mobileOffset="calc(16px + env(safe-area-inset-bottom, 0px))"
+        toastOptions={{
+          style: {
+            background: 'var(--color-paper-2)',
+            color: 'var(--color-ink)',
+            border: '1px solid var(--color-rule)',
+            fontFamily: 'var(--font-body)',
+          },
+        }}
+      />
     </ToastContext.Provider>
   );
 };
-
