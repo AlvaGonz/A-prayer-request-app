@@ -32,9 +32,11 @@
   text-decoration: none;
 }
 
-.site-footer-links a:hover {
-  color: var(--color-ink);
-  text-decoration: underline;
+@media (hover: hover) {
+  .site-footer-links a:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+  }
 }
 
 .site-footer-note {

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
 import { useTranslation } from 'react-i18next';
-import { Flame, CheckCircle2, Trash2, Archive, ChevronsDown, User, RotateCcw } from 'lucide-react';
-import { EyeToggleIcon } from './ui/animated-state-icons';
+import { Flame, CheckCircle2, Trash2, Archive, ChevronsDown, User, RotateCcw, EyeOff } from 'lucide-react';
 import { motion as m, AnimatePresence } from 'framer-motion';
 import RipplePrayedButton from './RipplePrayedButton';
 import RippleShareButton from './RippleShareButton';
@@ -103,7 +102,8 @@ const RequestDisplay = ({
           }, 2500);
         },
         onError: (err) => {
-          showToast(err.message || 'Failed to mark as answered', 'error');
+          console.error('Mark answered failed:', err);
+          showToast(t('prayerCard.answeredError'), 'error');
         }
       }
     );
@@ -134,7 +134,7 @@ const RequestDisplay = ({
               <div className="author-avatar" aria-hidden="true">
                 {request.authorName.charAt(0).toUpperCase()}
               </div>
-              <span id={`prayer-author-${request.id}`} className="author-name">{request.authorName}</span>
+              <span id={`prayer-author-${request.id}`} className="author-name" title={request.authorName}>{request.authorName}</span>
             </>
           )}
         </div>
@@ -289,7 +289,7 @@ const RequestDisplay = ({
                 onClick={() => setModerationAction('hidden')}
                 aria-label={t('prayerCard.hide')}
               >
-                <EyeToggleIcon size={18} isHidden={true} />
+                <EyeOff size={18} aria-hidden="true" />
               </button>
             )}
 

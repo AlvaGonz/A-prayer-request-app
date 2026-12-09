@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
-import { EyeToggleIcon } from '../components/ui/animated-state-icons';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AnimatedCandle from '../components/AnimatedCandle';
@@ -18,6 +17,7 @@ const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
@@ -40,21 +40,22 @@ const RegisterPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     setError(null);
 
-    if (password !== confirmPassword) {
-      setError(t('auth.errors.passwordsDoNotMatch') || 'Passwords do not match');
-      return;
-    }
-
+    const nextErrors = {};
+    if (displayName.trim().length < 2) nextErrors.displayName = t('auth.errors.displayNameMin');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) nextErrors.email = t('auth.errors.invalidEmail');
     const passwordError = validatePassword(password);
-    if (passwordError) {
-      setError(passwordError);
-      return;
-    }
+    if (passwordError) nextErrors.password = passwordError;
+    if (password !== confirmPassword) nextErrors.confirmPassword = t('auth.errors.passwordsDoNotMatch');
 
-    if (displayName.length < 2) {
-      setError(t('auth.errors.displayNameMin'));
+    setFieldErrors(nextErrors);
+    const firstInvalid = ['displayName', 'email', 'password', 'confirmPassword'].find(
+      (field) => nextErrors[field]
+    );
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
       return;
     }
 
@@ -64,10 +65,15 @@ const RegisterPage = () => {
       await register({ displayName, email, password });
       navigate('/');
     } catch (err) {
+      console.error('Sign up failed:', err);
       if (err.statusCode === 429) {
         setError(t('auth.errors.rateLimit'));
+      } else if (err.statusCode === 0) {
+        setError(t('auth.errors.network'));
+      } else if (err.statusCode === 409) {
+        setError(t('auth.errors.emailExists'));
       } else {
-        setError(err.message || t('auth.errors.createFailed'));
+        setError(t('auth.errors.createFailed'));
       }
     } finally {
       setIsLoading(false);
@@ -98,7 +104,6 @@ const RegisterPage = () => {
           </div>
           <div className="auth-card">
           <h1>{t('auth.registerTitle')}</h1>
-          <p className="auth-subtitle">{t('header.signup')}</p>
 
           {error && (
             <div className="auth-error" role="alert">
@@ -106,20 +111,26 @@ const RegisterPage = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="auth-form">
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-field">
               <label htmlFor="displayName">{t('auth.displayName')}</label>
               <input
                 type="text"
                 id="displayName"
                 name="displayName"
+                autoComplete="nickname"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder={t('auth.displayNamePlaceholder')}
                 required
                 disabled={isLoading}
                 maxLength={50}
+                aria-invalid={fieldErrors.displayName ? 'true' : 'false'}
+                aria-describedby={fieldErrors.displayName ? 'displayName-error' : undefined}
               />
+              {fieldErrors.displayName && (
+                <p id="displayName-error" className="field-error" role="alert">{fieldErrors.displayName}</p>
+              )}
             </div>
 
             <div className="form-field">
@@ -128,12 +139,18 @@ const RegisterPage = () => {
                 type="email"
                 id="email"
                 name="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.emailPlaceholder')}
                 required
                 disabled={isLoading}
+                aria-invalid={fieldErrors.email ? 'true' : 'false'}
+                aria-describedby={fieldErrors.email ? 'email-error' : undefined}
               />
+              {fieldErrors.email && (
+                <p id="email-error" className="field-error" role="alert">{fieldErrors.email}</p>
+              )}
             </div>
 
             <div className="form-field">
@@ -143,11 +160,14 @@ const RegisterPage = () => {
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   name="password"
+                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('auth.createPasswordPlaceholder')}
                   required
                   disabled={isLoading}
+                  aria-invalid={fieldErrors.password ? 'true' : 'false'}
+                  aria-describedby={fieldErrors.password ? 'password-hint password-error' : 'password-hint'}
                 />
                 <button
                   type="button"
@@ -155,12 +175,15 @@ const RegisterPage = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
-                  <EyeToggleIcon size={20} isHidden={!showPassword} />
+                  {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                 </button>
               </div>
-              <p className="field-hint">
+              <p className="field-hint" id="password-hint">
                 {t('auth.passwordHint')}
               </p>
+              {fieldErrors.password && (
+                <p id="password-error" className="field-error" role="alert">{fieldErrors.password}</p>
+              )}
             </div>
 
             <div className="form-field">
@@ -172,11 +195,14 @@ const RegisterPage = () => {
                   type={showConfirmPassword ? 'text' : 'password'}
                   id="confirmPassword"
                   name="confirmPassword"
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={t('auth.confirmPasswordPlaceholder') || 'Repeat your password'}
                   required
                   disabled={isLoading}
+                  aria-invalid={fieldErrors.confirmPassword ? 'true' : 'false'}
+                  aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
                 />
                 <button
                   type="button"
@@ -184,15 +210,19 @@ const RegisterPage = () => {
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   aria-label={showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
-                  <EyeToggleIcon size={20} isHidden={!showConfirmPassword} />
+                  {showConfirmPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                 </button>
               </div>
+              {fieldErrors.confirmPassword && (
+                <p id="confirmPassword-error" className="field-error" role="alert">{fieldErrors.confirmPassword}</p>
+              )}
             </div>
 
             <button
               type="submit"
               className="btn btn--primary auth-submit-btn"
-              disabled={isLoading}
+              aria-disabled={isLoading}
+              aria-busy={isLoading}
             >
               {isLoading ? (
                 <>

@@ -24,7 +24,14 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.language-theme-trigger:hover,
+@media (hover: hover) {
+  .language-theme-trigger:hover {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-rule);
+    color: var(--color-ink);
+  }
+}
+
 .language-theme-trigger[aria-expanded="true"] {
   background-color: var(--color-paper-2);
   border-color: var(--color-rule);
@@ -100,9 +107,14 @@
   transition: background-color var(--dur-micro) var(--ease-out);
 }
 
-.language-theme-item:hover,
 .language-theme-item:focus-visible {
   background-color: var(--color-paper-3);
+}
+
+@media (hover: hover) {
+  .language-theme-item:hover {
+    background-color: var(--color-paper-3);
+  }
 }
 
 .language-theme-item-selected {
@@ -141,10 +153,12 @@
   cursor: pointer;
 }
 
-.language-theme-button:hover {
-  background-color: var(--color-paper-2);
-  border-color: var(--color-muted);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .language-theme-button:hover {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-muted);
+    color: var(--color-ink);
+  }
 }
 
 @media (max-width: 48rem) {

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
-import { EyeToggleIcon } from '../components/ui/animated-state-icons';
+import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 import AnimatedCandle from '../components/AnimatedCandle';
@@ -30,6 +29,7 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return;
     setError(null);
     setIsLoading(true);
 
@@ -37,10 +37,13 @@ const LoginPage = () => {
       await login(email, password);
       navigate('/');
     } catch (err) {
+      console.error('Sign in failed:', err);
       if (err.statusCode === 429) {
         setError(t('auth.errors.rateLimit'));
+      } else if (err.statusCode === 0) {
+        setError(t('auth.errors.network'));
       } else {
-        setError(err.message || t('auth.errors.invalidCredentials'));
+        setError(t('auth.errors.invalidCredentials'));
       }
     } finally {
       setIsLoading(false);
@@ -85,6 +88,8 @@ const LoginPage = () => {
               <input
                 type="email"
                 id="email"
+                name="email"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('auth.emailPlaceholder')}
@@ -99,6 +104,8 @@ const LoginPage = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="password"
+                  name="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('auth.passwordPlaceholder')}
@@ -111,7 +118,7 @@ const LoginPage = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
-                  <EyeToggleIcon size={20} isHidden={!showPassword} />
+                  {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -119,7 +126,8 @@ const LoginPage = () => {
             <button
               type="submit"
               className="btn btn--primary auth-submit-btn"
-              disabled={isLoading}
+              aria-disabled={isLoading}
+              aria-busy={isLoading}
             >
               {isLoading ? (
                 <>

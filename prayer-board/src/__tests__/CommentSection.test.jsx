@@ -303,4 +303,48 @@ describe('CommentSection - UI Logic', () => {
     });
     expect(screen.getByText('comments.title:0')).toBeInTheDocument();
   });
+
+  it('names the inline edit field', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({
+      comments: [comment('1', 'Fix my wording')],
+    });
+
+    await renderSection();
+    await screen.findByText('Fix my wording');
+    fireEvent.click(screen.getByLabelText('prayerCard.editComment'));
+
+    expect(screen.getByLabelText('prayerCard.editComment').tagName).toBe('TEXTAREA');
+  });
+
+  it('keeps an empty submit enabled, then describes and focuses the field', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+
+    await renderSection();
+    const submit = screen.getByLabelText('comments.send');
+    expect(submit).not.toBeDisabled();
+
+    fireEvent.click(submit);
+
+    const textarea = screen.getByPlaceholderText('comments.placeholder');
+    expect(await screen.findByText('comments.required')).toBeInTheDocument();
+    expect(textarea).toHaveAttribute('aria-invalid', 'true');
+    expect(textarea).toHaveAttribute('aria-describedby', expect.stringContaining('new-comment-error'));
+    await waitFor(() => expect(textarea).toHaveFocus());
+  });
+
+  it('keeps focus on the send button while a comment is pending', async () => {
+    commentsAPI.getByRequest.mockResolvedValue({ comments: [] });
+    commentsAPI.create.mockReturnValue(new Promise(() => {}));
+
+    await renderSection();
+    fireEvent.change(screen.getByPlaceholderText('comments.placeholder'), {
+      target: { value: 'Slow comment' },
+    });
+    const submit = screen.getByLabelText('comments.send');
+    submit.focus();
+    fireEvent.click(submit);
+
+    await waitFor(() => expect(submit).toHaveAttribute('aria-busy', 'true'));
+    await waitFor(() => expect(submit).toHaveFocus());
+  });
 });

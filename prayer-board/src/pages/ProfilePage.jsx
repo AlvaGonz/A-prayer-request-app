@@ -14,7 +14,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import './AuthPages.css';
 
 const ProfilePage = () => {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, loading } = useAuth();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
@@ -35,23 +35,44 @@ const ProfilePage = () => {
   const [isUpdating, setIsUpdating] = useState(false);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  if (loading) return null;
 
   if (!user) {
-    navigate('/login');
-    return null;
+    return (
+      <div className="auth-page">
+        <main id="main" className="auth-container" tabIndex={-1}>
+          <div className="auth-card profile-signed-out">
+            <h1>{t('auth.profileTitle')}</h1>
+            <p className="auth-subtitle">{t('auth.profileSignedOut')}</p>
+            <Link to="/login" className="btn btn--primary auth-submit-btn">
+              {t('header.login')}
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsUpdating(true);
+    if (isUpdating) return;
+
+    const nextErrors = {};
+    if (password && password !== confirmPassword) {
+      nextErrors.confirmPassword = t('auth.errors.passwordsDoNotMatch');
+    }
+    setFieldErrors(nextErrors);
     setMessage(null);
     setError(null);
 
-    if (password && password !== confirmPassword) {
-      setError(t('auth.errors.passwordsDoNotMatch'));
-      setIsUpdating(false);
+    if (nextErrors.confirmPassword) {
+      document.getElementById('confirmPassword')?.focus();
       return;
     }
+
+    setIsUpdating(true);
 
     try {
       const updateData = { displayName, email };
@@ -62,7 +83,8 @@ const ProfilePage = () => {
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
-      setError(err.message || t('auth.profileUpdateError'));
+      console.error('Profile update failed:', err);
+      setError(t('auth.profileUpdateError'));
     } finally {
       setIsUpdating(false);
     }
@@ -138,6 +160,8 @@ const ProfilePage = () => {
                 <input
                   type="text"
                   id="displayName"
+                  name="displayName"
+                  autoComplete="nickname"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder={t('auth.displayNamePlaceholder')}
@@ -154,6 +178,8 @@ const ProfilePage = () => {
                 <input
                   type="email"
                   id="email"
+                  name="email"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('auth.emailPlaceholder')}
@@ -171,6 +197,8 @@ const ProfilePage = () => {
                   <input
                     type={showPassword ? "text" : "password"}
                     id="password"
+                    name="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('auth.newPasswordPlaceholder')}
@@ -201,11 +229,15 @@ const ProfilePage = () => {
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       id="confirmPassword"
+                      name="confirmPassword"
+                      autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder={t('auth.confirmNewPasswordPlaceholder')}
                       required={!!password}
                       disabled={isUpdating}
+                      aria-invalid={fieldErrors.confirmPassword ? 'true' : 'false'}
+                      aria-describedby={fieldErrors.confirmPassword ? 'confirm-password-error' : undefined}
                     />
                     <button
                       type="button"
@@ -216,13 +248,20 @@ const ProfilePage = () => {
                       {showConfirmPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                     </button>
                   </div>
+                  {fieldErrors.confirmPassword && (
+                    <p id="confirm-password-error" className="field-error" role="alert">
+                      {fieldErrors.confirmPassword}
+                    </p>
+                  )}
                 </m.div>
               )}
 
               <button
                 type="submit"
                 className="btn btn--primary auth-submit-btn"
-                disabled={isUpdating || (displayName === user.displayName && email === user.email && !password)}
+                aria-disabled={isUpdating}
+                aria-busy={isUpdating}
+                disabled={!isUpdating && displayName === user.displayName && email === user.email && !password}
               >
                 {isUpdating ? (
                   <>

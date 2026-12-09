@@ -13,6 +13,17 @@ p { margin: 0; text-wrap: pretty; }
 p:not([class]) { max-width: 65ch; }
 img, video { max-width: 100%; height: auto; display: block; }
 svg { display: block; }
+
+/* Icons: Lucide draws on a 24 grid at many sizes. Pin one rendered stroke by
+   making the stroke width independent of the grid scale instead of chasing
+   per-size strokeWidth props. */
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+svg.lucide * {
+  vector-effect: non-scaling-stroke;
+}
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; }
 .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); box-sizing: border-box; }

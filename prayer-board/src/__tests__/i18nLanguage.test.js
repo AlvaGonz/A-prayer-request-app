@@ -44,4 +44,18 @@ describe('i18n served language', () => {
 
     expect(i18n.language).toBe('en');
   });
+
+  it('pluralizes counted comment strings in both locales', async () => {
+    const { default: i18n } = await import('../i18n/index.js');
+    await ready(i18n);
+
+    await i18n.changeLanguage('es');
+    expect(i18n.t('comments.title', { count: 1 })).toBe('Comentario (1)');
+    expect(i18n.t('comments.title', { count: 2 })).toBe('Comentarios (2)');
+    expect(i18n.t('comments.sectionAria', { count: 1 })).toContain('1 comentario.');
+
+    await i18n.changeLanguage('en');
+    expect(i18n.t('comments.title', { count: 1 })).toBe('Comment (1)');
+    expect(i18n.t('comments.title', { count: 0 })).toBe('Comments (0)');
+  });
 });

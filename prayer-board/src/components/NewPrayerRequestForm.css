@@ -66,10 +66,12 @@
               color var(--dur-short) var(--ease-out);
 }
 
-.close-btn:hover {
-  border-color: var(--color-rule);
-  background-color: var(--color-paper-3);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .close-btn:hover {
+    border-color: var(--color-rule);
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
 }
 
 .close-btn:disabled {
@@ -139,11 +141,12 @@
 .wizard-step-container {
   display: flex;
   flex-direction: column;
-  min-height: 280px;
+  min-height: min(280px, 40dvh);
 }
 
 .wizard-step-content {
   flex: 1;
+  min-height: 0;
   padding: var(--space-xl) var(--space-lg);
   overflow-y: auto;
 }
@@ -173,7 +176,7 @@
   width: 100%;
   min-height: 160px;
   padding: var(--space-sm);
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--color-border-default);
   border-radius: var(--radius-input);
   outline: 2px solid transparent;
   outline-offset: -3px;
@@ -226,9 +229,11 @@
               border-color var(--dur-short) var(--ease-out);
 }
 
-.identity-card:hover:not(:disabled) {
-  border-color: var(--color-muted);
-  background-color: var(--color-paper-3);
+@media (hover: hover) {
+  .identity-card:hover:not(:disabled) {
+    border-color: var(--color-muted);
+    background-color: var(--color-paper-3);
+  }
 }
 
 .identity-card.active {
@@ -244,7 +249,7 @@
   height: 16px;
   margin-top: var(--space-3xs);
   flex-shrink: 0;
-  border: 1px solid var(--color-muted);
+  border: 1px solid var(--color-border-default);
   border-radius: 50%;
 }
 
@@ -400,6 +405,7 @@
 /* Footer */
 .wizard-footer {
   display: flex;
+  flex-shrink: 0;
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-xs);
@@ -417,9 +423,11 @@
   color: var(--color-ink-2);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+  }
 }
 
 .btn-ghost:disabled {
@@ -438,7 +446,7 @@
     left: 0;
     width: 100%;
     max-width: 100%;
-    max-height: 94dvh;
+    max-height: 100dvh;
     border-bottom: 0;
     border-radius: 10px 10px 0 0;
     transform: none;

@@ -23,10 +23,12 @@
               transform var(--dur-micro) var(--ease-out);
 }
 
-.ripple-button:hover:not(:disabled) {
-  background-color: var(--color-paper-2);
-  border-color: var(--color-rule);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .ripple-button:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-rule);
+    color: var(--color-ink);
+  }
 }
 
 .ripple-button:active:not(:disabled) {
@@ -39,6 +41,7 @@
 }
 
 .ripple-button:disabled,
+.ripple-button[aria-disabled="true"],
 .ripple-button-disabled {
   opacity: 0.55;
   cursor: not-allowed;

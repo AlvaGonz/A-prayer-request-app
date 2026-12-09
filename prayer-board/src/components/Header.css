@@ -31,9 +31,11 @@
   transition: opacity var(--dur-short) var(--ease-out);
 }
 
-.header-logo:hover {
-  color: var(--color-ink);
-  opacity: 0.82;
+@media (hover: hover) {
+  .header-logo:hover {
+    color: var(--color-ink);
+    opacity: 0.82;
+  }
 }
 
 .header-logo .logo-icon {
@@ -75,7 +77,13 @@
               border-color var(--dur-short) var(--ease-out);
 }
 
-.user-menu-trigger:hover,
+@media (hover: hover) {
+  .user-menu-trigger:hover {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-rule);
+  }
+}
+
 .user-menu-trigger[data-state="open"] {
   background-color: var(--color-paper-2);
   border-color: var(--color-rule);
@@ -164,15 +172,23 @@
               color var(--dur-micro) var(--ease-out);
 }
 
-.dropdown-item:hover,
 .dropdown-item:focus-visible {
   background-color: var(--color-paper-3);
   color: var(--color-ink);
 }
 
-.logout-btn:hover {
-  background-color: color-mix(in oklab, var(--color-error) 10%, transparent);
-  color: var(--color-error);
+@media (hover: hover) {
+  .dropdown-item:hover {
+    background-color: var(--color-paper-3);
+    color: var(--color-ink);
+  }
+}
+
+@media (hover: hover) {
+  .logout-btn:hover {
+    background-color: color-mix(in oklab, var(--color-error) 10%, transparent);
+    color: var(--color-error);
+  }
 }
 
 .auth-buttons {
@@ -195,9 +211,11 @@
   cursor: pointer;
 }
 
-.mobile-menu-btn:hover {
-  background-color: var(--color-paper-2);
-  border-color: var(--color-rule);
+@media (hover: hover) {
+  .mobile-menu-btn:hover {
+    background-color: var(--color-paper-2);
+    border-color: var(--color-rule);
+  }
 }
 
 .mobile-only-group {

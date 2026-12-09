@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { X } from 'lucide-react';
-import { SendIcon } from './ui/animated-state-icons';
+import { X, Send, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { motion as m, AnimatePresence } from 'framer-motion';
@@ -17,6 +16,10 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   const { t } = useTranslation();
   const { showToast } = useToast();
   const commentsListRef = useRef(null);
+  // The outer section animates to a measured height so the list can load and
+  // swap inside without the panel snapping mid-transition.
+  const panelRef = useRef(null);
+  const [panelHeight, setPanelHeight] = useState(0);
   // Created after mount, once per browser; every later mount reuses the
   // persisted identity. The list waits for it so canEdit is answered correctly.
   const [guestId, setGuestId] = useState('');
@@ -45,13 +48,24 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
     control,
     setValue,
     setFocus,
-    formState: { isSubmitting, isValid }
+    formState: { errors, isSubmitting }
   } = useForm({
     defaultValues: { newComment: '' },
     mode: 'onChange'
   });
 
   const newCommentContent = useWatch({ control, name: 'newComment', defaultValue: '' });
+
+  useLayoutEffect(() => {
+    if (!isOpen || !panelRef.current) return undefined;
+    const panel = panelRef.current;
+    const measure = () => setPanelHeight(panel.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [isOpen]);
 
   // Quick comment options
   const quickOptions = [
@@ -79,6 +93,7 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
   };
 
   const onFormSubmit = async (data) => {
+    if (createMutation.isPending) return;
     const text = data.newComment.trim();
     if (!text || text.length > 300) return;
 
@@ -157,101 +172,115 @@ const CommentSection = ({ requestId, isOpen, onToggle, id, viewerName = '' }) =>
             className="comment-section"
             id={id}
             aria-label={t('comments.sectionAria', { count: comments.length })}
-            initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
-            animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
-            exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: panelHeight }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
           >
-            <div className="comment-section-header">
-              <h2>{t('comments.title', { count: comments.length })}</h2>
-              <button className="close-comments" onClick={onToggle} aria-label={t('comments.close')}>
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="comments-list" ref={commentsListRef}>
-              {loading ? (
-                <p className="loading-text">{t('comments.loading')}</p>
-              ) : comments.length === 0 ? (
-                <p className="empty-comments">
-                  {t('comments.empty')}
-                </p>
-              ) : (
-                comments.map(comment => (
-                  <CommentItem
-                    key={comment.id}
-                    comment={comment}
-                    onDelete={handleDelete}
-                    onEdit={handleEdit}
-                    canDelete={Boolean(comment.canEdit)}
-                    canEdit={Boolean(comment.canEdit)}
-                  />
-                ))
-              )}
-            </div>
-
-            <form className="comment-form" onSubmit={handleSubmit(onFormSubmit)}>
-              {!isAuthenticated && (
-                <>
-                  <label htmlFor={`guest-name-${requestId}`} className="sr-only">
-                    {t('comments.namePlaceholder')}
-                  </label>
-                  <input
-                    type="text"
-                    id={`guest-name-${requestId}`}
-                    value={guestName}
-                    onChange={(e) => {
-                      setGuestName(e.target.value);
-                      saveGuestDisplayName(e.target.value);
-                    }}
-                    placeholder={t('comments.namePlaceholder')}
-                    maxLength={50}
-                    className="guest-name-input"
-                  />
-                </>
-              )}
-
-              <div className="comment-section__quick-replies">
-                {quickOptions.map((option, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    className="comment-section__chip"
-                    onClick={() => handleQuickOption(option.text)}
-                    disabled={isSubmitting || createMutation.isPending}
-                  >
-                    {option.text}
-                  </button>
-                ))}
+            <div className="comment-section__inner" ref={panelRef}>
+              <div className="comment-section-header">
+                <h2>{t('comments.title', { count: comments.length })}</h2>
+                <button className="close-comments" onClick={onToggle} aria-label={t('comments.close')}>
+                  <X size={18} />
+                </button>
               </div>
 
-              <div className="comment-section__input-area">
-                <div className="comment-input-row">
-                  <label htmlFor={`new-comment-${requestId}`} className="sr-only">
-                    {t('comments.placeholder')}
-                  </label>
-                  <textarea
-                    id={`new-comment-${requestId}`}
-                    {...register('newComment', { required: true, maxLength: 300 })}
-                    maxLength={300}
-                    placeholder={t('comments.placeholder')}
-                    rows={2}
-                    disabled={isSubmitting || createMutation.isPending}
-                  />
-                  <button
-                    type="submit"
-                    disabled={!newCommentContent?.trim() || isSubmitting || !isValid || createMutation.isPending}
-                    className="submit-comment-btn"
-                    aria-label={t('comments.send')}
-                  >
-                    <SendIcon size={18} isSent={createMutation.isPending} />
-                  </button>
-                </div>
-                <div className={`comment-section__char-count ${newCommentContent?.length >= 300 ? 'comment-section__char-count--warning' : ''}`}>
-                  {newCommentContent?.length || 0} / 300
-                </div>
+              <div className="comments-list" ref={commentsListRef}>
+                {loading ? (
+                  <p className="loading-text">{t('comments.loading')}</p>
+                ) : comments.length === 0 ? (
+                  <p className="empty-comments">
+                    {t('comments.empty')}
+                  </p>
+                ) : (
+                  comments.map(comment => (
+                    <CommentItem
+                      key={comment.id}
+                      comment={comment}
+                      onDelete={handleDelete}
+                      onEdit={handleEdit}
+                      canDelete={Boolean(comment.canEdit)}
+                      canEdit={Boolean(comment.canEdit)}
+                    />
+                  ))
+                )}
               </div>
-            </form>
+
+              <form className="comment-form" onSubmit={handleSubmit(onFormSubmit, () => setFocus('newComment'))} noValidate>
+                {!isAuthenticated && (
+                  <>
+                    <label htmlFor={`guest-name-${requestId}`} className="sr-only">
+                      {t('comments.namePlaceholder')}
+                    </label>
+                    <input
+                      type="text"
+                      id={`guest-name-${requestId}`}
+                      name="guestName"
+                      autoComplete="nickname"
+                      value={guestName}
+                      onChange={(e) => {
+                        setGuestName(e.target.value);
+                        saveGuestDisplayName(e.target.value);
+                      }}
+                      placeholder={t('comments.namePlaceholder')}
+                      maxLength={50}
+                      className="guest-name-input"
+                    />
+                  </>
+                )}
+
+                <div className="comment-section__quick-replies">
+                  {quickOptions.map((option, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      className="comment-section__chip"
+                      onClick={() => handleQuickOption(option.text)}
+                      disabled={isSubmitting || createMutation.isPending}
+                    >
+                      {option.text}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="comment-section__input-area">
+                  <div className="comment-input-row">
+                    <label htmlFor={`new-comment-${requestId}`} className="sr-only">
+                      {t('comments.placeholder')}
+                    </label>
+                    <textarea
+                      id={`new-comment-${requestId}`}
+                      {...register('newComment', { required: true, maxLength: 300 })}
+                      maxLength={300}
+                      placeholder={t('comments.placeholder')}
+                      rows={2}
+                      disabled={isSubmitting || createMutation.isPending}
+                      aria-invalid={errors.newComment ? 'true' : 'false'}
+                      aria-describedby={errors.newComment ? `new-comment-error-${requestId}` : undefined}
+                    />
+                    <button
+                      type="submit"
+                      aria-disabled={createMutation.isPending || isSubmitting}
+                      aria-busy={createMutation.isPending || isSubmitting}
+                      className="submit-comment-btn"
+                      aria-label={t('comments.send')}
+                    >
+                      {createMutation.isPending
+                        ? <Loader2 size={18} className="spinner" aria-hidden="true" />
+                        : <Send size={18} aria-hidden="true" />}
+                    </button>
+                  </div>
+                  {errors.newComment && (
+                    <p id={`new-comment-error-${requestId}`} className="comment-field-error" role="alert">
+                      {t('comments.required')}
+                    </p>
+                  )}
+                  <div className={`comment-section__char-count ${newCommentContent?.length >= 300 ? 'comment-section__char-count--warning' : ''}`}>
+                    {newCommentContent?.length || 0} / 300
+                  </div>
+                </div>
+              </form>
+            </div>
           </m.section>
         )}
       </AnimatePresence>
