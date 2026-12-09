@@ -176,21 +176,24 @@ const PrayerWallPage = () => {
   }[statusFilter] || t('prayerWall.empty');
   const isModerationFilter = statusFilter === 'hidden' || statusFilter === 'archived';
 
-  // One warm entrance for the wall lead: a short stagger, settled quickly,
-  // with no travel or blur when the reader prefers reduced motion.
+  // One warm entrance for the wall lead: role beats rather than a uniform
+  // stagger, and no travel at all when the reader prefers reduced motion.
   const reduceMotion = useReducedMotion();
-  const entranceItem = {
-    hidden: { opacity: 0, y: reduceMotion ? 0 : 12, filter: reduceMotion ? 'blur(0px)' : 'blur(4px)' },
+  const beat = (delay, duration, distance) => ({
+    hidden: { opacity: 0, y: reduceMotion ? 0 : distance },
     visible: {
       opacity: 1,
       y: 0,
-      filter: 'blur(0px)',
-      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
+      transition: { duration, delay, ease: [0.16, 1, 0.3, 1] },
     },
-  };
-  const entranceParent = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } },
+  });
+  const entranceParent = { hidden: {}, visible: {} };
+  const titleBeat = beat(0, 0.3, 10);
+  const intentionsBeat = beat(0.04, 0.26, 6);
+  const supportBeat = beat(0.08, 0.22, 4);
+  const candleBeat = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: 0.2 } },
   };
 
   return (
@@ -205,8 +208,8 @@ const PrayerWallPage = () => {
           animate="visible"
         >
           <div className="wall-intro">
-            <m.h1 className="wall-title" variants={entranceItem}>{t('prayerWall.title')}</m.h1>
-            <m.div className="wall-intentions" variants={entranceItem}>
+            <m.h1 className="wall-title" variants={titleBeat}>{t('prayerWall.title')}</m.h1>
+            <m.div className="wall-intentions" variants={intentionsBeat}>
               {t('prayerWall.loopPrefix')}
               <TextLoop interval={6} paused={loopPaused} advance={intentionAdvance}>
                 <span>{t('prayerWall.loopItems.enemies')}</span>
@@ -261,7 +264,7 @@ const PrayerWallPage = () => {
                 <span>{t('prayerWall.loopItems.all')}</span>
               </TextLoop>
             </m.div>
-            <m.div className="wall-subtitle-row" variants={entranceItem}>
+            <m.div className="wall-subtitle-row" variants={supportBeat}>
               <p className="wall-subtitle">{t('prayerWall.subtitle')}</p>
               <div className="intentions-controls">
                 <button
@@ -284,7 +287,7 @@ const PrayerWallPage = () => {
             </m.div>
           </div>
 
-          <m.div className="wall-votive" variants={entranceItem}>
+          <m.div className="wall-votive" variants={candleBeat}>
             <AnimatedCandle size={112} className="wall-candle" />
             <button
               className="btn btn--primary new-request-btn"

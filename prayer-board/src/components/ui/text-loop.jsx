@@ -6,7 +6,7 @@ export function TextLoop({
     children,
     className = '',
     interval = 2.5,
-    transition = { duration: 0.3, ease: 'easeOut' },
+    transition,
     variants,
     onIndexChange,
     paused = false,
@@ -35,11 +35,18 @@ export function TextLoop({
         return () => clearInterval(timer);
     }, [items.length, interval, onIndexChange, isPaused]);
 
-    const motionVariants = {
-        initial: { opacity: 0 },
-        animate: { opacity: 1 },
-        exit: { opacity: 0 },
-    };
+    const motionVariants = reduceMotion
+        ? {
+            initial: { opacity: 0 },
+            animate: { opacity: 1 },
+            exit: { opacity: 0 },
+        }
+        : {
+            initial: { opacity: 0 },
+            // Crossfade in place: the leaving word never holds an empty line.
+            animate: { opacity: 1, transition: transition || { duration: 0.2, ease: 'easeOut' } },
+            exit: { opacity: 0, transition: { duration: 0.15, ease: 'easeOut' } },
+        };
 
     return (
         <div
@@ -49,13 +56,12 @@ export function TextLoop({
             onFocusCapture={() => setIsFocused(true)}
             onBlurCapture={() => setIsFocused(false)}
         >
-            <AnimatePresence initial={false} mode="wait">
+            <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                     key={visibleIndex}
                     initial={reduceMotion ? false : 'initial'}
                     animate="animate"
                     exit="exit"
-                    transition={reduceMotion ? { duration: 0 } : transition}
                     variants={variants || motionVariants}
                     className="text-loop-item"
                 >

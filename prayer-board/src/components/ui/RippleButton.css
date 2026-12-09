@@ -76,8 +76,13 @@
   position: absolute;
   border-radius: 50%;
   transform: scale(0);
-  animation: rippling 600ms var(--ease-out) forwards;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ripple-button-ripple {
+    animation: rippling 600ms var(--ease-out) forwards;
+  }
 }
 
 @media (pointer: coarse) {

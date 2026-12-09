@@ -142,14 +142,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dropdown-menu-content {
-    animation: slideDownAndFade var(--dur-short) var(--ease-out);
+  /* Frequent menu: opens instantly, only the exit animates. */
+  .dropdown-menu-content[data-state="closed"] {
+    animation: slideUpAndFade var(--dur-micro) var(--ease-out) forwards;
   }
 }
 
-@keyframes slideDownAndFade {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes slideUpAndFade {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-4px); }
 }
 
 .dropdown-item {

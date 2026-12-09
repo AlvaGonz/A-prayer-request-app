@@ -254,6 +254,7 @@
     "createAccountBtn": "Crear cuenta"
   },
   "notifications": {
+    "containerAria": "Notificaciones",
     "prayed": "Tu oración ha sido registrada. Gracias por elevarla."
   },
   "errors": {

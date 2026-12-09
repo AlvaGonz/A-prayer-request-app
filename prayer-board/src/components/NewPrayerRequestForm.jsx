@@ -30,7 +30,7 @@ const contentVariants = {
     scale: 0.97,
     x: "-50%",
     y: "-40%",
-    transition: { duration: 0.2, ease: 'easeIn' },
+    transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
@@ -46,7 +46,7 @@ const mobileContentVariants = {
     opacity: 0,
     x: 0,
     y: '100%',
-    transition: { duration: 0.25, ease: 'easeIn' },
+    transition: { duration: 0.15, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
@@ -58,12 +58,12 @@ const stepVariants = {
   center: {
     x: 0,
     opacity: 1,
-    transition: { duration: 0.3, ease: 'easeOut' }
+    transition: { duration: 0.2, ease: [0.16, 1, 0.3, 1] }
   },
   exit: (direction) => ({
     x: direction < 0 ? 20 : -20,
     opacity: 0,
-    transition: { duration: 0.2, ease: 'easeIn' }
+    transition: { duration: 0.12, ease: [0.16, 1, 0.3, 1] }
   })
 };
 
@@ -191,7 +191,7 @@ const NewPrayerRequestForm = ({ isOpen, onClose, onSuccess }) => {
   return (
     <Dialog.Root open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
       <Dialog.Portal forceMount>
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {isOpen && (
             <>
               <Dialog.Overlay asChild forceMount>

@@ -165,6 +165,7 @@
     }
   },
   "notifications": {
+    "containerAria": "Notifications",
     "prayed": "Your prayer has been noted. Thank you for lifting this up."
   },
   "prayerCard": {

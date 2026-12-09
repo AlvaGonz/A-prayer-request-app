@@ -17,14 +17,17 @@ const PrayedControl = ({ count, hasPrayed, isPending, togglePray }) => {
 
     const wasPrayed = hasPrayed;
 
+    // Celebrate with the optimistic count, not after the network settles.
+    if (!wasPrayed) setShowSparkles(true);
+
     try {
       const result = await togglePray();
 
       if (!wasPrayed) {
         showToast(result.message || t('notifications.prayed'), 'success');
-        setShowSparkles(true);
       }
     } catch (error) {
+      if (!wasPrayed) setShowSparkles(false);
       console.error('Prayer response failed:', error);
       if (error.statusCode === 429) {
         showToast(t('auth.errors.rateLimit'), 'warning');
