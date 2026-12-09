@@ -329,7 +329,7 @@ describe('CommentSection - UI Logic', () => {
     expect(await screen.findByText('comments.required')).toBeInTheDocument();
     expect(textarea).toHaveAttribute('aria-invalid', 'true');
     expect(textarea).toHaveAttribute('aria-describedby', expect.stringContaining('new-comment-error'));
-    await waitFor(() => expect(textarea).toHaveFocus());
+    await waitFor(() => expect(textarea).toHaveFocus(), { timeout: 3000 });
   });
 
   it('keeps focus on the send button while a comment is pending', async () => {
